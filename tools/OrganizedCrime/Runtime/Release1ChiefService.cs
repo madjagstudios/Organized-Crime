@@ -161,10 +161,9 @@ public sealed class Release1ChiefService : IDisposable, IRelease1ChiefProtection
     public void OnSaveComplete() { if (!_disposed) _throttle.Clear(); }
 
     /// <summary>
-    /// Holds the forced Wanted level on every call. The rest runs once per game minute, or sooner
-    /// if the story changed. Pending payments finish first and hold everything after them, so a
-    /// tier event is never handled in the middle of a payment. If the clock can't be read, the pass
-    /// runs anyway.
+    /// Checks the forced Wanted hold on every call. The rest runs once per game minute, or sooner
+    /// if the story changed. Pending payments come before tier events; a blocked demand payment
+    /// still lets the lockdown lift. If the clock can't be read, the pass runs anyway.
     /// </summary>
     public void Update()
     {

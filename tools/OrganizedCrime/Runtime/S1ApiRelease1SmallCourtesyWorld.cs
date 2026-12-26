@@ -394,7 +394,7 @@ public sealed class S1ApiRelease1SmallCourtesyWorld : IRelease1SmallCourtesyWorl
 
     /// <summary>
     /// NeedsOptionB maps to Unavailable, the status that means "not right now", so the caller tries
-    /// again on a later pass instead of rolling back.
+    /// again on a later pass.
     /// </summary>
     private static Release1SmallCourtesyWorldMutationStatus Map(Release1StagingHarnessResult result, out string reason)
     {

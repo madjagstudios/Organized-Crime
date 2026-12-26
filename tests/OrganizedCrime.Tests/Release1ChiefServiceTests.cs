@@ -251,9 +251,9 @@ public sealed class Release1ChiefServiceTests
     [Fact]
     public void An_unavailable_debit_is_logged_blocked_and_reopens_the_demand_without_taking_any_money()
     {
-        // Unavailable means no cash moved, so the demand can reopen. Any other failed debit may
-        // have taken the money, so the next test expects it to stay blocked. Either way this effect
-        // is never retried.
+        // Unavailable means no cash moved, so the demand can reopen. Any other failed debit is
+        // treated as if it may have taken the money and stays blocked, so the player can't be
+        // charged twice.
         using var harness = Harness.Create();
         harness.Service.Update();
         harness.Arrest();
@@ -303,9 +303,6 @@ public sealed class Release1ChiefServiceTests
     [InlineData(Release1SmallCourtesyWorldMutationStatus.Rejected)]
     public void An_ambiguous_or_rejected_debit_blocks_the_effect_and_never_reopens_the_demand(Release1SmallCourtesyWorldMutationStatus debitResult)
     {
-        // Neither Ambiguous nor Rejected is treated as proof that the wallet was untouched, so the
-        // demand isn't handed back for a second Pay press. The effect is blocked and the record
-        // stays Paying.
         using var harness = Harness.Create();
         harness.Service.Update();
         harness.Arrest();

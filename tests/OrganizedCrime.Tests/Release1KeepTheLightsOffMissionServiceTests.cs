@@ -780,7 +780,8 @@ internal static class Release1KeepTheLightsOffHarness
         public float CashBalance { get; set; } = 500f;
         public bool SubscribeCalled { get; private set; }
 
-        // Drop and hold room state. Unavailable by default; this mission doesn't use either.
+        // Drops read as Ready with no slots, and the hold room as Unavailable. This mission uses
+        // neither.
         public Dictionary<string, IReadOnlyList<Release1SmallCourtesySlotSnapshot>> DropSlots { get; } = new(StringComparer.Ordinal);
         public Release1HoldRoomSnapshot HoldRoom { get; set; } = Release1HoldRoomSnapshot.Unavailable();
         public bool ThrowOnMutation { get; set; }

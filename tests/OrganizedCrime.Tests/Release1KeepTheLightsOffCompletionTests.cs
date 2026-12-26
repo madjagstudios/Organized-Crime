@@ -6,9 +6,7 @@ namespace OrganizedCrime.Tests;
 
 /// <summary>
 /// Completion once the shutdown window has fully elapsed. The mission pays nothing, so completing
-/// it is one durable transition with no cash change and no native effect. Uses the harness from
-/// <see cref="Release1KeepTheLightsOffMissionServiceTests"/> and
-/// <see cref="Release1KeepTheLightsOffCensusTests"/>.
+/// it is one durable transition with no cash change and no native effect.
 /// </summary>
 public sealed class Release1KeepTheLightsOffCompletionTests
 {

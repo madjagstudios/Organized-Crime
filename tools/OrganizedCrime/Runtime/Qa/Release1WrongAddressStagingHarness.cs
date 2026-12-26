@@ -17,9 +17,9 @@ public enum Release1StagingHarnessStatus
     // case; Ambiguous is an expected, non exceptional outcome the owner protocol's own PASS bar
     // already names, so it must be a status this enum can actually print.
     Ambiguous,
-    // The curfew change the lockdown needs could not be made: this session isn't the host, there is
-    // no local connection, or the game refused it. Nothing was left half changed, and the world
-    // reports Unavailable so the caller can retry.
+    // Curfew could not be switched on or off, because this session isn't the host, or there is no
+    // local connection or curfew manager. On engage nothing changes. On release the lockdown is
+    // already off, but curfew stays enabled on the save.
     NeedsOptionB
 }
 

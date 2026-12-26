@@ -90,7 +90,8 @@ public sealed class Release1ChiefForcedWantedTests
     public void A_fire_waits_an_hour_of_game_time_after_the_warning()
     {
         // A newly recorded warning starts an hour's grace, so the two can't land on the same pass.
-        // The lockdown holds curfew on all day, so a morning warning isn't held back until 21:00.
+        // The lockdown holds curfew on all day, so after a morning warning the fire doesn't wait
+        // until 21:00.
         var engaged = Open(1) with
         {
             LockdownEngaged = true, LockdownAnnouncements = 1,
@@ -113,8 +114,6 @@ public sealed class Release1ChiefForcedWantedTests
     [Fact]
     public void A_save_with_earlier_lifts_is_warned_once_not_once_per_lift()
     {
-        // One paid and one cooled lift are already on the record. They must not cause more than one
-        // warning in this lockdown.
         var engaged = Open(1) with
         {
             LockdownEngaged = true, LockdownAnnouncements = 3, PaidLifts = 1, CooledLifts = 1,

@@ -485,7 +485,6 @@ public sealed class SyndicateHqRuntimeServiceTests
     [Fact]
     public void Composition_evicts_the_retained_door_identity_once_per_real_load_complete_never_on_a_save_only_boundary()
     {
-        // A real load drops the cached door, because it can restore a second one. A save keeps it.
         var context = new FakeContext();
         var source = new FakeDoorSource();
         var interior = new FakeInterior();

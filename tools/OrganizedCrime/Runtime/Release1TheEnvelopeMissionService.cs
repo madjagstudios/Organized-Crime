@@ -429,9 +429,8 @@ public sealed class Release1TheEnvelopeMissionService : IDisposable
 
     /// <summary>
     /// Reads the whole Syndicate HQ hold room, compares the cash it holds with the frozen
-    /// assignment amount, and either records a shortfall or spread or starts the deposit. Slot
-    /// locks and cash changes, for new and recovered deposits alike, happen in
-    /// <c>ConsumeEnvelope</c>.
+    /// assignment amount, and either records a shortfall or spread or starts the deposit. Slots are
+    /// locked and cash is taken only in <c>ConsumeEnvelope</c>.
     /// </summary>
     public Release1TheEnvelopeDepositStatus ReconcileDeposit()
     {
