@@ -29,8 +29,8 @@ public sealed class Release1ChiefCampbellNpc : NPC, IRelease1MessagingNpc
 #pragma warning restore CS0618
 
     /// <summary>
-    /// The vanilla NPC whose portrait the Chief borrows by default. This id was picked before it
-    /// was checked against the game's NPC list. If it finds no icon, the Chief keeps the S1API one.
+    /// The vanilla NPC whose portrait the Chief borrows by default. Not confirmed against the
+    /// game's NPC list. If it finds no icon, the Chief keeps the S1API one.
     /// </summary>
     private const string DefaultPortraitNpcId = "officerdavis";
 

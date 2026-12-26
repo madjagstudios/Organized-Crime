@@ -1,5 +1,5 @@
-// The fish warehouse property host as the composition modules see it. Composition tests use this
-// interface, because RuntimePropertyHost needs the game's assemblies.
+// The fish warehouse property host as the composition modules see it. Composition tests implement
+// it with a stub instead of using RuntimePropertyHost.
 using Il2CppScheduleOne.Persistence.Datas;
 using Il2CppScheduleOne.Property;
 using OrganizedCrime.Runtime.Multiplayer;

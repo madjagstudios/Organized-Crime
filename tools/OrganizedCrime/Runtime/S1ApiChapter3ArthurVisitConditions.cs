@@ -6,7 +6,7 @@ namespace OrganizedCrime.Runtime;
 /// The game reads behind <see cref="IChapter3ArthurVisitConditions"/>. The player reads (on foot,
 /// outdoors, pursuit level) come from the shared <see cref="IChapter3PlayerExposureReader"/>. Clear
 /// of pursuit means a None level, which rules out wanted, investigating and lethal in one check.
-/// Any fault reads as blocked; nothing here throws.
+/// A failed read blocks the visit.
 /// </summary>
 public sealed class S1ApiChapter3ArthurVisitConditions : IChapter3ArthurVisitConditions
 {

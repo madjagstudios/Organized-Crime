@@ -6,8 +6,7 @@ namespace OrganizedCrime.Tests;
 
 /// <summary>
 /// The shutdown census: quiet periods, breaches, baseline reads and migration recovery, through
-/// <see cref="Release1KeepTheLightsOffMissionService.ReconcileCensus"/>. Uses the harness from
-/// <see cref="Release1KeepTheLightsOffMissionServiceTests"/>.
+/// <see cref="Release1KeepTheLightsOffMissionService.ReconcileCensus"/>.
 /// </summary>
 public sealed class Release1KeepTheLightsOffCensusTests
 {

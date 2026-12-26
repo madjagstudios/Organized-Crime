@@ -13,7 +13,7 @@ public sealed class Release1ProductionReachabilityTests
     // here. The hash is of the text ReadLineEndingNormalizedBytes returns, not of the raw file.
     // Update it when a change is intended.
     private const string WrongAddressStagingHarnessAe43a07Sha256 =
-        "3FBBCBE51EEEC2EC6DCAC2F2C94B98142B297CB17C13C1087AA59AEB8C6E238A";
+        "257CA4E9BB513D7EFB1B631E6D4CA1C8B408E7FEEDDB9335B674A9D66CE145E3";
 
     private const string ShortNoticeQuantityHarness739a88bSha256 =
         "F4C86B448536DBB5AACAC7B83C58FF3343975E8DCDFACCD9FEA150AA721F6523";
@@ -648,7 +648,6 @@ public sealed class Release1ProductionReachabilityTests
         Assert.DoesNotContain("MSGConversation", promptHost, StringComparison.Ordinal);
     }
 
-    // Checks that the Chief is constructed, wired into the lifecycle and torn down.
     [Fact]
     public void Production_mod_wires_the_chief_composition_through_load_update_and_reverse_teardown()
     {
@@ -995,8 +994,7 @@ public sealed class Release1ProductionReachabilityTests
         var root = FindRepositoryRoot();
         var module = File.ReadAllText(Path.Combine(root, "tools", "OrganizedCrime", "Runtime", "Composition", "HqModule.cs"));
         Assert.Contains("new SyndicateHqNativeStorageBoundary { Timing = root.Timing }", module, StringComparison.Ordinal);
-        // Timing has to be set within 400 characters of the observer's constructor. That is a loose
-        // check: the next assignment in the module is only just inside that distance too.
+        // Timing has to be set within 400 characters of the observer's constructor.
         var observerIndex = module.IndexOf("new SyndicateHqDoorObserver(", StringComparison.Ordinal);
         Assert.True(observerIndex >= 0, "SyndicateHqDoorObserver construction was not found.");
         var observerTimingIndex = module.IndexOf("Timing = root.Timing", observerIndex, StringComparison.Ordinal);

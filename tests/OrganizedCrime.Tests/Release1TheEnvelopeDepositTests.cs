@@ -7,7 +7,7 @@ namespace OrganizedCrime.Tests;
 
 /// <summary>
 /// Deposits taken from several closet slots: blocking on the first failure, recovery, and
-/// completion with no payout. <c>A</c> is the first closet in
+/// completion with no payout. <c>closetA</c> is the first closet in
 /// <see cref="Release1TheEnvelopeHarness.FakeWorld.AllClosetGuids"/> throughout.
 /// </summary>
 public sealed class Release1TheEnvelopeDepositTests
