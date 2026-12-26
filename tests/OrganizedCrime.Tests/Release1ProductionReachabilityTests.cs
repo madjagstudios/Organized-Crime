@@ -13,7 +13,7 @@ public sealed class Release1ProductionReachabilityTests
     // here. The hash is of the text ReadLineEndingNormalizedBytes returns, not of the raw file.
     // Update it when a change is intended.
     private const string WrongAddressStagingHarnessAe43a07Sha256 =
-        "0E6AE7BD5EF48743674D6CCA711C513BFCD8080B39F6A57CE22CFFB537A6C3FD";
+        "3FBBCBE51EEEC2EC6DCAC2F2C94B98142B297CB17C13C1087AA59AEB8C6E238A";
 
     private const string ShortNoticeQuantityHarness739a88bSha256 =
         "F4C86B448536DBB5AACAC7B83C58FF3343975E8DCDFACCD9FEA150AA721F6523";
@@ -247,7 +247,8 @@ public sealed class Release1ProductionReachabilityTests
     public void Try_change_dead_drop_slot_cash_balance_has_no_production_call_site_outside_the_harness()
     {
         // The Envelope takes its cash from the hold room closets through
-        // TryChangeHoldRoomSlotCashBalance, tested below, so only the QA harness calls this member.
+        // TryChangeHoldRoomSlotCashBalance, tested below, so no Release 1 mission calls this
+        // member. The QA harness does.
         var root = FindRepositoryRoot();
         var runtimeDir = Path.Combine(root, "tools", "OrganizedCrime", "Runtime");
         var sites = 0;
@@ -302,7 +303,9 @@ public sealed class Release1ProductionReachabilityTests
             if (name == "S1ApiRelease1SmallCourtesyWorld.cs") continue;
             sites += Count(File.ReadAllText(file), ".TryChangeHoldRoomSlotCashBalance(");
         }
-        // One mission-facing caller: ConsumeEnvelope in Release1TheEnvelopeMissionService.cs.
+        // The one Release 1 mission caller: ConsumeEnvelope in
+        // Release1TheEnvelopeMissionService.cs. Chapter 3 has its own, outside the folders scanned
+        // here.
         Assert.Equal(1, sites);
 
         var envelopeText = File.ReadAllText(Path.Combine(runtimeDir, "Release1TheEnvelopeMissionService.cs"));
@@ -595,7 +598,6 @@ public sealed class Release1ProductionReachabilityTests
         Assert.DoesNotContain("is not yet available; falling back", release1, StringComparison.Ordinal);
         Assert.DoesNotContain("is not yet available; falling back", chapter3, StringComparison.Ordinal);
 
-        // The production engine must read the real preferences, not only the fake seam.
         var melon = File.ReadAllText(Path.Combine(root, "tools", "OrganizedCrime", "Runtime", "Composition", "MelonEngineAdapters.cs"));
         Assert.Contains("Release1PresentationModePreference.Read()", melon, StringComparison.Ordinal);
         Assert.Contains("Release1QuestPersistencePolicyPreference.Read()", melon, StringComparison.Ordinal);
@@ -646,9 +648,7 @@ public sealed class Release1ProductionReachabilityTests
         Assert.DoesNotContain("MSGConversation", promptHost, StringComparison.Ordinal);
     }
 
-    // Every one of Release1ChiefService, Release1ChiefComposition, Release1ChiefTierObserver and
-    // LocalPressureTierTransitionFanOut is reached from the mod shell, so none can become dead code
-    // unnoticed.
+    // Checks that the Chief is constructed, wired into the lifecycle and torn down.
     [Fact]
     public void Production_mod_wires_the_chief_composition_through_load_update_and_reverse_teardown()
     {
@@ -726,7 +726,6 @@ public sealed class Release1ProductionReachabilityTests
         Assert.True(portraitReadIndex >= 0 && catchIndex > portraitReadIndex,
             "The portrait preference read and the icon borrow must both be inside TryApplyPortrait's try block.");
 
-        // The constructor uses "Nell", her display name.
         Assert.Contains("base(Release1NativePresentationSupport.NellNpcId, \"Nell\", \"Grey\", null)", nellNpc, StringComparison.Ordinal);
         Assert.DoesNotContain("\"Eleanor\"", nellNpc, StringComparison.Ordinal);
     }
@@ -879,8 +878,8 @@ public sealed class Release1ProductionReachabilityTests
         Assert.Equal(0, Count(plan, "Release1ConditionWindow"));
         Assert.Equal(0, Count(plan, "Release1WindowCopy"));
 
-        // The engine has exactly three production callers: the two shims plus Keep the Lights Off's
-        // own direct call.
+        // Release 1 has three callers: the two shims and Keep the Lights Off. Chapter 3 calls it
+        // too, from a folder this doesn't scan.
         var callers = 0;
         var qaDir = Path.Combine(runtimeDir, "Qa");
         var scanned = Directory.EnumerateFiles(runtimeDir, "*.cs", SearchOption.TopDirectoryOnly)
@@ -996,9 +995,8 @@ public sealed class Release1ProductionReachabilityTests
         var root = FindRepositoryRoot();
         var module = File.ReadAllText(Path.Combine(root, "tools", "OrganizedCrime", "Runtime", "Composition", "HqModule.cs"));
         Assert.Contains("new SyndicateHqNativeStorageBoundary { Timing = root.Timing }", module, StringComparison.Ordinal);
-        // Pin the door observer's own object initializer by proximity to its own constructor
-        // call, so the other Timing assignments in the module cannot mask a deleted observer
-        // wiring.
+        // Timing has to be set within 400 characters of the observer's constructor. That is a loose
+        // check: the next assignment in the module is only just inside that distance too.
         var observerIndex = module.IndexOf("new SyndicateHqDoorObserver(", StringComparison.Ordinal);
         Assert.True(observerIndex >= 0, "SyndicateHqDoorObserver construction was not found.");
         var observerTimingIndex = module.IndexOf("Timing = root.Timing", observerIndex, StringComparison.Ordinal);

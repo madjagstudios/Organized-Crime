@@ -514,9 +514,7 @@ public sealed class Release1TheEnvelopeMissionServiceTests
 
         var status = harness.Service.ReconcileDeposit();
 
-        // The closet has enough unspread cash, so it is consumed. What this test proves is that closet B's
-        // non-cash product doesn't make the room read as Spread. Release1TheEnvelopeDepositTests covers the
-        // consumption slot by slot.
+        // The non-cash items in closet B don't count as a spread.
         Assert.Equal(Release1TheEnvelopeDepositStatus.AwaitingAppliedSave, status);
         Assert.DoesNotContain(harness.Logs, line => line.Contains("more than one closet", StringComparison.Ordinal));
     }
@@ -552,7 +550,6 @@ public sealed class Release1TheEnvelopeMissionServiceTests
             Assert.Equal(0d, plan.Slots[slotIndex].PostBalance);
         }
 
-        // The consumption's encoded payload matches this independently built plan exactly.
         Assert.Equal(plan.Serialize(), harness.Consumption().AmountOrCargoIdentity);
         Assert.Equal(closetA, harness.Consumption().SourceIdentity);
     }
@@ -572,9 +569,8 @@ public sealed class Release1TheEnvelopeMissionServiceTests
         Assert.Empty(harness.World.ClosetCashChangeCalls);
     }
 
-    // An encoded plan can't exceed 256 characters. With five digit slot indices, 21 groups come to
-    // 266, so the cash sits at slots 10000-10020. At $999 a slot, twenty leave $20 of the $20,000
-    // for a 21st.
+    // The serialized plan is limited to 256 characters. Twenty-one stacks at slots 10000-10020,
+    // twenty of $999 and one paying the last $20 of the $20,000, come to 266.
     [Fact]
     public void A_plan_that_cannot_be_encoded_within_the_bound_holds()
     {

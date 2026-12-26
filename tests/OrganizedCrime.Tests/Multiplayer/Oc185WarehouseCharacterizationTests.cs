@@ -60,9 +60,9 @@ public sealed class Oc185WarehouseCharacterizationTests
             "Property.UnownedProperties.Contains(property)", "Property.UnownedProperties.Add(property)");
     }
 
-    // Native allocation cannot run headless. The precondition forbids an existing
-    // bucket and AddObject(..., true) assigns its first slot, 0. The native
-    // assignment itself needs a check in the game.
+    // Registration expects slot 0 in an empty collection, and OcPrefabRegistry checks the assigned
+    // ID and both lookups when the game runs. These tests read the source only; the native
+    // allocation needs a check in the game.
     [Fact]
     public void Oc185_fresh_collection_first_slot_is_zero()
     {

@@ -532,8 +532,6 @@ public sealed class Release1PresentationProjectorTests
     [Fact]
     public void Quest_with_an_active_entry_and_no_native_quest_is_still_created()
     {
-        // A desired quest carrying any non-Complete entry must still be created when native has
-        // none.
         var harness = new Harness();
         var story = WithSmallCourtesyState(AcceptedStory(), Release1MissionState.Active);
         harness.ActivateStory(story);

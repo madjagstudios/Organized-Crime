@@ -5,11 +5,10 @@ using Xunit;
 namespace OrganizedCrime.Tests;
 
 /// <summary>
-/// The once per game minute throttle on the two convergence passes that read the whole world every
-/// frame. Keep the Lights Off resolves every owned property's employees and production stations on
-/// every census, and The Envelope resolves the hold room plus every occupied closet slot's cash on
-/// every deposit reconciliation, both through IL2CPP. Those passes are throttled to one per game
-/// minute, and every lifecycle boundary still converges on its own pass.
+/// The throttle on the two passes that make expensive world reads: Keep the Lights Off checks every
+/// owned property's employees and stations, and The Envelope checks the hold room and its closets.
+/// Repeated updates in one game minute skip those reads while the story revision is unchanged. Save
+/// and load boundaries run their own passes.
 /// </summary>
 public sealed class Release1ConvergenceThrottleTests
 {

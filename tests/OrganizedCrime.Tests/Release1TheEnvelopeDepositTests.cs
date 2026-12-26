@@ -6,10 +6,9 @@ using Xunit;
 namespace OrganizedCrime.Tests;
 
 /// <summary>
-/// The multi slot closet consumption transaction, blocking on the first failure, and completion
-/// with no payout. Every money assertion below names the exact per slot pre and post balance.
-/// <c>A</c> is <see cref="Release1TheEnvelopeHarness.FakeWorld.AllClosetGuids"/>'s first closet
-/// GUID throughout.
+/// Deposits taken from several closet slots: blocking on the first failure, recovery, and
+/// completion with no payout. <c>A</c> is the first closet in
+/// <see cref="Release1TheEnvelopeHarness.FakeWorld.AllClosetGuids"/> throughout.
 /// </summary>
 public sealed class Release1TheEnvelopeDepositTests
 {
@@ -189,7 +188,7 @@ public sealed class Release1TheEnvelopeDepositTests
     }
 
     [Fact]
-    public void A_lock_failure_on_any_planned_slot_releases_the_locks_taken_and_holds_without_blocking()
+    public void A_lock_failure_holds_the_deposit_and_moves_no_cash()
     {
         using var harness = Release1TheEnvelopeHarness.RecoveryActive();
         var closetA = Release1TheEnvelopeHarness.FakeWorld.AllClosetGuids[0];
@@ -199,9 +198,8 @@ public sealed class Release1TheEnvelopeDepositTests
 
         var status = harness.Service.ReconcileDeposit();
 
-        // A lock failure takes no slot, so it is never the one irreversible mid plan failure. Every
-        // lock taken so far is released, the effect stays Prepared and unblocked (not Ambiguous),
-        // and the pass holds so a later pass with locks available can re-run the plan from scratch.
+        // Failing to lock the slots leaves the effect Prepared and unblocked and moves no cash, so
+        // a later pass can try again.
         Assert.Equal(Release1TheEnvelopeDepositStatus.Held, status);
         for (var slotIndex = 0; slotIndex <= 4; slotIndex++)
             Assert.Equal(1000f, harness.World.ReadClosetCash(closetA, slotIndex));

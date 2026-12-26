@@ -5,8 +5,8 @@ using Il2CppInterop.Runtime.Injection;
 
 namespace OrganizedCrime.Runtime.Multiplayer;
 
-// FishNet hashes broadcast type names, so these names have to be unlike anyone else's. They are
-// registered explicitly before use, because MelonLoader would otherwise register them mid-construction.
+// FishNet hashes broadcast type names, so keep these simple names distinct. Registration is
+// explicit and must finish before a broadcast is constructed.
 public sealed class OrganizedCrimeOcHelloBroadcastV1 : Il2CppSystem.Object
 {
     public OrganizedCrimeOcHelloBroadcastV1(IntPtr pointer) : base(pointer) { }

@@ -272,9 +272,8 @@ public sealed class SyndicateHqNativeStorageBoundary : ISyndicateHqNativeStorage
                     return;
                 }
 
-                // A cached closet still gets renamed, registered with the culling guard and deactivated
-                // for the load window, like a freshly scanned one. The guard is reset every load cycle,
-                // so skipping this would leave the closet out of it.
+                // Prepare a cached closet like a freshly scanned one: out of the visible set and
+                // inactive until the HQ is ready.
                 PrepareCompleteCloset(retained, definition, enabled: false);
                 if (!TryValidate(retained, definition, out localReason))
                 {

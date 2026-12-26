@@ -314,7 +314,7 @@ public sealed class Release1ShortNoticePresentationTests
         Assert.False(presenter.View.Visible);
     }
 
-    // ---- Every card stage carries the shared Active-shape invariants -------------------------
+    // ---- The active stages share these card invariants -------------------------
 
     [Theory]
     [MemberData(nameof(ActiveShapedViews))]

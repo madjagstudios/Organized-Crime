@@ -29,18 +29,17 @@ public sealed class Release1ChiefCampbellNpc : NPC, IRelease1MessagingNpc
 #pragma warning restore CS0618
 
     /// <summary>
-    /// The vanilla NPC whose portrait the Chief borrows by default. If the id is ever wrong,
-    /// <see cref="TryApplyPortrait"/> logs it once and the Chief keeps the S1API icon.
+    /// The vanilla NPC whose portrait the Chief borrows by default. This id was picked before it
+    /// was checked against the game's NPC list. If it finds no icon, the Chief keeps the S1API one.
     /// </summary>
     private const string DefaultPortraitNpcId = "officerdavis";
 
     /// <summary>
-    /// Borrows a vanilla NPC's portrait. When <see cref="Release1ChiefPortraitNpcIdPreference"/> names
-    /// a vanilla NPC id, this borrows that NPC's current <see cref="NPC.Icon"/> sprite for the Chief's
-    /// own icon and repaints the conversation list through <see cref="NPC.RefreshMessagingIcons"/>.
-    /// Every step is wrapped in one try/catch: any failure (unknown id, no icon on that NPC, a future
-    /// S1API change) is logged once and the Chief silently keeps the S1API default icon. An empty
-    /// preference uses the fixed default.
+    /// Borrows a vanilla NPC's portrait: the one named by
+    /// <see cref="Release1ChiefPortraitNpcIdPreference"/>, or the default. Copies its
+    /// <see cref="NPC.Icon"/> and repaints the conversation list through
+    /// <see cref="NPC.RefreshMessagingIcons"/>. If the NPC or its icon can't be found, that is
+    /// logged and the Chief keeps the S1API icon. A failed repaint is logged too.
     /// </summary>
     private void TryApplyPortrait()
     {

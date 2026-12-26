@@ -10,7 +10,6 @@ public sealed class Release1RoomWithNoNameStoryTests
     [Fact]
     public void The_schema_is_version_fourteen_and_reads_versions_one_to_fourteen()
     {
-        // These are the current version's literals. Each story version bump updates them.
         Assert.Equal(14, Release1StorySaveCodec.CurrentSchemaVersion);
         foreach (var version in new[] { 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14 })
         {

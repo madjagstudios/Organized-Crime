@@ -484,9 +484,8 @@ internal static class Release1RoomWithNoNameHarness
         return harness;
     }
 
-    // Seeds a story whose Small Courtesy mission (and, when requested, Wrong Address too) is Satisfied
-    // through the same pure Release1StoryTransitions path the Satisfy helper uses, then loads it into
-    // a fresh runtime service backed by the given repository.
+    // Seeds a story with Small Courtesy (and, when requested, Wrong Address) Satisfied, then loads
+    // it into a fresh runtime service backed by the given repository.
     private static Release1StoryRuntimeService SeededStory(FakeContext context, FakeRepository repository, bool satisfyWrongAddress)
     {
         var state = Release1StoryState.CreateAccepted(context.Snapshot.PlayerId, Release1LogicalCorrelation.Create(
@@ -673,8 +672,8 @@ internal static class Release1RoomWithNoNameHarness
         // count, the same way ResetAllDropsToEmpty never touches QuantityChanges.
         public int ClosetMutations { get; private set; }
 
-        // Counts closet subscriptions made by production code. The mod never subscribes to a
-        // closet, so this stays zero.
+        // The world interface has no way to subscribe to a closet, so nothing raises this above
+        // zero.
         public int ClosetSubscriptions { get; private set; }
 
         // Simulates an unrelated, out-of-band cash change (not one of ours) that lands between the

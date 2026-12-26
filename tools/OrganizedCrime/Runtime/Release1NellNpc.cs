@@ -37,17 +37,17 @@ public sealed class Release1NellNpc : NPC, IRelease1MessagingNpc
 
     /// <summary>
     /// The vanilla NPC whose portrait Nell borrows by default: Lily Turner. The
-    /// <c>OrganizedCrime.NellPortraitNpcId</c> preference overrides it. If the id is ever wrong,
-    /// <see cref="TryApplyPortrait"/> logs it once and Nell keeps the S1API icon.
+    /// <c>OrganizedCrime.NellPortraitNpcId</c> preference overrides it. If it finds no icon, Nell
+    /// keeps the S1API one.
     /// </summary>
     private const string DefaultPortraitNpcId = "lily_turner";
 
     /// <summary>
-    /// Borrows a vanilla NPC's portrait. When <see cref="Release1NellPortraitNpcIdPreference"/> names
-    /// an NPC id, this copies that NPC's current <see cref="NPC.Icon"/> to Nell and repaints the
-    /// conversation list through <see cref="NPC.RefreshMessagingIcons"/>. An empty preference uses the
-    /// fixed default. Any failure (unknown id, no icon on that NPC, a future S1API change) is logged
-    /// once and Nell keeps the S1API icon.
+    /// Borrows a vanilla NPC's portrait: the one named by
+    /// <see cref="Release1NellPortraitNpcIdPreference"/>, or the default. Copies its
+    /// <see cref="NPC.Icon"/> and repaints the conversation list through
+    /// <see cref="NPC.RefreshMessagingIcons"/>. If the NPC or its icon can't be found, that is
+    /// logged and Nell keeps the S1API icon. A failed repaint is logged too.
     /// </summary>
     private void TryApplyPortrait()
     {

@@ -393,9 +393,8 @@ public sealed class S1ApiRelease1SmallCourtesyWorld : IRelease1SmallCourtesyWorl
     }
 
     /// <summary>
-    /// NeedsOptionB holds, it does not fail. It maps to Unavailable, the same recoverable status
-    /// every other read member on this boundary uses for "not right now", so the pass retries and
-    /// the record stays announced and not engaged rather than being rolled back.
+    /// NeedsOptionB maps to Unavailable, the status that means "not right now", so the caller tries
+    /// again on a later pass instead of rolling back.
     /// </summary>
     private static Release1SmallCourtesyWorldMutationStatus Map(Release1StagingHarnessResult result, out string reason)
     {
