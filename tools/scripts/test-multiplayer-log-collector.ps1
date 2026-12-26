@@ -23,11 +23,14 @@ try {
     if ($manifest.buildKind -ne 'Diagnostic' -or $manifest.scenario -ne 'LateJoin') { throw 'Identity lost.' }
     if (@(Get-ChildItem -LiteralPath $first -Filter '*.dll').Count -ne 0) { throw 'DLLs must only be hashed.' }
     if ((Get-Content -LiteralPath (Join-Path $first 'errors-first.txt') -Raw) -notmatch 'ERROR: simulated failure') { throw 'Error index missing.' }
+    $saveFolder = New-Item -ItemType Directory -Path (Join-Path $fixture 'Saves/SaveGame_5')
     $before = @(Get-ChildItem -LiteralPath $fixture -Directory).Count
-    $options.LogPath = @((Join-Path $fixture 'Saves/SaveGame_5/Player.log'))
-    $rejected = $false
-    try { & $collector @options | Out-Null } catch { $rejected = $true }
-    if (-not $rejected) { throw 'Save path was not rejected before access.' }
+    $saveLog = Join-Path $saveFolder.FullName 'Player.log'
+    Set-Content -LiteralPath $saveLog -Value 'a real file, so only the path check can reject it'
+    $options.LogPath = @($saveLog)
+    $message = ''
+    try { & $collector @options | Out-Null } catch { $message = $_.Exception.Message }
+    if ($message -ne 'Save and Cloud paths are forbidden.') { throw "Save path was not rejected: '$message'" }
     $options.LogPath = @($dll)
     $rejected = $false
     try { & $collector @options | Out-Null } catch { $rejected = $true }

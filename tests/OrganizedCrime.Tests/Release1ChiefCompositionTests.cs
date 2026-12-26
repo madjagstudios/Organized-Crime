@@ -8,11 +8,10 @@ using Xunit;
 namespace OrganizedCrime.Tests;
 
 /// <summary>
-/// OC-73 Task 5. Drives Chief Campbell's whole beat end to end through
-/// <see cref="Release1ChiefComposition"/> against the real story runtime, the real
-/// <see cref="Release1ChiefService"/>, a fake world and a fake ledger, with a native presentation
-/// fake standing in for S1API so the composition's own projector is exercised too, not just the
-/// service underneath it.
+/// Drives Chief Campbell's whole beat end to end through <see cref="Release1ChiefComposition"/>
+/// against the real story runtime, the real <see cref="Release1ChiefService"/>, a fake world and
+/// a fake ledger, with a native presentation fake standing in for S1API so the composition's own
+/// projector is exercised too, not just the service underneath it.
 /// </summary>
 public sealed class Release1ChiefCompositionTests
 {
@@ -30,10 +29,9 @@ public sealed class Release1ChiefCompositionTests
         Assert.Null(h.Native.ObservedDecision);
 
         // 2. First arrest: the first contact prompt is sent exactly once, as the decision's own
-        // prompt, never also as a separate passive message (OC-73 review fix: the boundary already
-        // sends a decision prompt as a message on its own behalf, so queuing DemandText a second time
-        // as a passive message would show it in the phone twice). Counted, not merely Contains, so a
-        // regression that reintroduces the duplicate fails this assertion.
+        // prompt, never also as a separate passive message: the boundary already sends a decision
+        // prompt as a message, so queuing DemandText again would show it on the phone twice. Counted,
+        // because Contains would miss a duplicate.
         h.Arrest();
         h.Tick();
         Assert.Equal(Release1ChiefState.DemandOpen, h.Record!.State);
@@ -198,15 +196,9 @@ public sealed class Release1ChiefCompositionTests
     [Fact]
     public void A_decline_after_a_ladder_restart_is_delivered_with_a_distinct_correlation()
     {
-        // OC-73 review fix (finding 1), the core regression, driven end to end through the real
-        // composition and projector rather than just the pure planner. DeclineReceipt used to fold in
-        // record.DemandRound alone: decline, pay, settle, arrest (Release1ChiefLedger.Observe's
-        // Adopted-or-Settled branch restarts the ladder at round 1), decline again minted the identical
-        // chief-decline-r1 correlation the first cycle's decline already earned a receipt for, so the
-        // real projector silently suppressed the second reply and the player who picked "Not today" got
-        // nothing back. DeclineRepliesSent (a non-resetting counter, mirroring WatchLinesSent and
-        // PaidLifts) is the fix: both declines below now get sent, and this test would have failed
-        // before the fix (the second SentMessages count would have stayed at one).
+        // Both declines must get a reply. The receipt counts replies sent, because the demand round
+        // restarts at 1 after a payment: keyed on the round, the second decline would match the first
+        // one's receipt and the projector would drop its reply.
         using var h = Harness.Create();
         h.Composition.Update();
         h.Arrest();

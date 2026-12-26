@@ -32,7 +32,7 @@ public sealed class Oc185ObserverNativeContractTests
         Assert.Contains("if (lease.Object.IsSpawned) return;", source);
     }
     [Fact]
-    public void Oc185_runtime_only_match_proof_is_not_a_null_connection_callback()
+    public void Oc185_match_membership_calls_are_present_in_the_hold_source()
     {
         var source = CompositionAssertions.ReadProductionSource("tools", "OrganizedCrime", "Runtime", "Multiplayer", "OcPeerObserverHold.cs");
         Assert.Contains("clone = condition.Clone()", source);

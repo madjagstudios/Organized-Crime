@@ -445,7 +445,7 @@ internal static class Release1ShortNoticeHarness
     }
 
     // Seeds a story whose Small Courtesy and Wrong Address missions (and, when requested, Room With
-    // No Name too) are Satisfied through the same pure Release1StoryTransitions path Task 3's Satisfy
+    // No Name too) are Satisfied through the same pure Release1StoryTransitions path the Satisfy
     // helper uses, then loads it into a fresh runtime service backed by the given repository.
     private static Release1StoryRuntimeService SeededStory(FakeContext context, FakeRepository repository, bool satisfyRoomWithNoName)
     {

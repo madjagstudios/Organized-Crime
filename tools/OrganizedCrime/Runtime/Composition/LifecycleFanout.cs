@@ -1,11 +1,7 @@
-// OC-151: the lifecycle fan-out. Each game phase runs an explicit, ordered step table
-// (built from the composition root); the tables pin today's per-phase participant order
-// and every timing name. SaveComplete is host-gated as a whole, LoadComplete gates its
-// HQ step on the prepare result and its warehouse step on host, PreLoad begins the
-// storage cycle untimed first, and the OC-52 staging tail runs untimed after the
-// load-complete block. Update keeps today's participants, timers, host section and
-// QA-last order verbatim. A throwing step aborts the rest of its phase (after the
-// timing receipt reports it), exactly like the Mod.cs handlers it replaces.
+// Runs each game phase as an ordered list of named steps. SaveComplete runs on the host only.
+// LoadComplete runs its HQ step only if prepare succeeded, and its warehouse step on the host only.
+// PreLoad begins the storage cycle first, untimed. Update runs the QA keys last. A step that throws
+// ends its phase, after the timing receipt has reported it.
 using OrganizedCrime.Model;
 using OrganizedCrime.Persistence;
 using OrganizedCrime.Runtime;

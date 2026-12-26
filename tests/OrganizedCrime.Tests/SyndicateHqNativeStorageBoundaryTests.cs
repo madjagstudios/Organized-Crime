@@ -181,9 +181,8 @@ public sealed class SyndicateHqNativeStorageBoundaryTests
     [Fact]
     public void Scan_and_retain_closets_takes_exactly_one_scene_pass_mapped_by_guid_for_every_definition()
     {
-        // Final review fix (finding 1). OC-63's own recommended fix (OC-63.md line 113): one
-        // Resources.FindObjectsOfTypeAll pass mapped by GUID for all nine definitions, kept per load,
-        // in place of the nine separate per-definition scans this used to cost every load boundary.
+        // One Resources.FindObjectsOfTypeAll pass per load finds all nine closets by GUID, instead of
+        // one scan for each.
         var source = Source;
         var start = source.IndexOf("private void ScanAndRetainClosets()", StringComparison.Ordinal);
         var end = source.IndexOf("public bool TryCreate(", start, StringComparison.Ordinal);

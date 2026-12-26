@@ -27,9 +27,8 @@ public sealed class Release1NellNpc : NPC, IRelease1MessagingNpc
 {
     public static IReadOnlyList<Native.NativeContract> Contracts => Native.NativeStoryContracts.Release1NellNpc();
 
-#pragma warning disable CS0618 // The installed S1API build deprecates this ctor in favor of ConfigurePrefab/NPCPrefabBuilder.WithIdentity,
-    // which targets physical NPCs (prefab, avatar, nav mesh); the obsolete message itself says this
-    // ctor remains the supported path for a non-physical contact like Nell. See task-5-report.md.
+#pragma warning disable CS0618 // S1API deprecates this constructor for physical NPCs. Its own message says it is
+// still the supported one for a contact with no body, like Nell.
     public Release1NellNpc() : base(Release1NativePresentationSupport.NellNpcId, "Nell", "Grey", null)
     {
         TryApplyPortrait();
@@ -37,25 +36,18 @@ public sealed class Release1NellNpc : NPC, IRelease1MessagingNpc
 #pragma warning restore CS0618
 
     /// <summary>
-    /// OC-70: the vanilla NPC id Nell's portrait borrows from by default. Ratified by the owner on
-    /// 2026-09-06 after one look in game (morning protocol item 130): Lily Turner's face is Nell's
-    /// default, and <c>OrganizedCrime.NellPortraitNpcId</c> stays an override for anyone who wants a
-    /// different one. An NPC id is game data, not a game or S1API member, so it was verified live, not
-    /// by reflection. If it is ever wrong, <see cref="TryApplyPortrait"/> still fails soft, same as a
-    /// bad preference does.
+    /// The vanilla NPC whose portrait Nell borrows by default: Lily Turner. The
+    /// <c>OrganizedCrime.NellPortraitNpcId</c> preference overrides it. If the id is ever wrong, <see
+    /// cref="TryApplyPortrait"/> logs it once and Nell keeps the S1API icon.
     /// </summary>
     private const string DefaultPortraitNpcId = "lily_turner";
 
     /// <summary>
-    /// Owner-configured portrait borrowing (OC-56 spec, section 5). When
-    /// <see cref="Release1NellPortraitNpcIdPreference"/> names a vanilla NPC id, this borrows that
-    /// NPC's current <see cref="NPC.Icon"/> sprite for Nell's own icon and repaints the conversation
-    /// list through <see cref="NPC.RefreshMessagingIcons"/>. The spec's reflection note describes
-    /// <c>RefreshMessagingIcons</c> as static; the installed build (S1API 3.2.0.0) actually declares
-    /// it an instance method, so it is called on this instance, not on the type. Every step is wrapped
-    /// in one try/catch: any failure (unknown id, no icon on that NPC, a future S1API change) is
-    /// logged once and Nell silently keeps the S1API default icon. No art ships in this ticket; an
-    /// empty preference no longer skips the borrow (OC-70), it falls back to a fixed default instead.
+    /// Borrows a vanilla NPC's portrait. When <see cref="Release1NellPortraitNpcIdPreference"/> names
+    /// an NPC id, this copies that NPC's current <see cref="NPC.Icon"/> to Nell and repaints the
+    /// conversation list through <see cref="NPC.RefreshMessagingIcons"/>. An empty preference uses the
+    /// fixed default. Any failure (unknown id, no icon on that NPC, a future S1API change) is logged
+    /// once and Nell keeps the S1API icon.
     /// </summary>
     private void TryApplyPortrait()
     {

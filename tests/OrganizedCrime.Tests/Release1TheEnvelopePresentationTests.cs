@@ -266,7 +266,7 @@ public sealed class Release1TheEnvelopePresentationTests
         Assert.Equal(Release1TheEnvelopeCardStage.Hidden, view.Stage);
     }
 
-    // ---- OC-61 Task 5 Step 1: the closet copy table -------------------------------------------
+    // ---- The closet copy table ----------------------------------------------------------------
 
     [Fact]
     public void Every_envelope_string_passes_player_copy_normalization_unchanged()

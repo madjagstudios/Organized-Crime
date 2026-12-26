@@ -34,8 +34,8 @@ public sealed record NativeEnumContract(string Consumer, Type EnumType,
     IReadOnlyDictionary<string, long> Members) : NativeContract(Consumer);
 public sealed record NativeTypeNameContract(string Consumer, string AssemblyQualifiedOrFullName) : NativeContract(Consumer);
 
-// Extra shapes preserve pins which assert inheritance, static classes, constructors,
-// negative assignability and absent members, beyond the Task 11 interface sketch.
+// These cover inheritance, static classes, constructors, negative assignability and
+// absent members.
 public sealed record NativeConstructorContract(string Consumer, Type DeclaringType, Type[] Parameters) : NativeContract(Consumer);
 public sealed record NativeTypeShapeContract(string Consumer, Type Type, Type? BaseType,
     bool IsAbstract, bool IsSealed, bool IsEnum) : NativeContract(Consumer);

@@ -91,8 +91,8 @@ public sealed record Release1FieldContactSnapshot(
 }
 
 /// <summary>
-/// The one place S1API entity, movement, combat, and law types are touched for the OC-69 spike, the
-/// mirror of <see cref="ISyndicateHqStorageRuntime"/> for closets. Implemented in Task 2 by
+/// The one place S1API entity, movement, combat, and law types are touched, the mirror of <see
+/// cref="ISyndicateHqStorageRuntime"/> for closets. Implemented by
 /// <c>S1ApiRelease1FieldContactRuntime</c>; when it is absent the world access layer answers
 /// Unavailable or Rejected, exactly as it does for a null hold room storage runtime.
 /// </summary>

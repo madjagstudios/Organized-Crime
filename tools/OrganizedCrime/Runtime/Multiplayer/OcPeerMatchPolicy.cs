@@ -2,11 +2,11 @@ namespace OrganizedCrime.Runtime.Multiplayer;
 
 internal static class OcPeerMatchPolicy
 {
-    // A candidate namespace, never a claim of global reservation. The boundary
-    // checks all four live maps before choosing and checks foreign members again.
     internal static bool IsHqLocker(string? guid) =>
         Guid.TryParse(guid, out var id) && Model.SyndicateHqStorageContract.Definitions.Any(d => d.Guid == id);
 
+    // The game or another mod may already use these IDs, so the caller checks all four live maps
+    // before choosing one.
     internal static int SelectUnused(Func<int, bool> used)
     {
         for (var i = 0; i < 16; i++)

@@ -1,7 +1,7 @@
-// OC-151: the composition seam's view of the fish warehouse property host.
-// RuntimePropertyHost implements this (1-line decl change); the test seam never names
-// the concrete host, which is engine-bound and not linked into the test project.
-// IRuntimePropertyHost cannot be extended instead: three test fakes implement it.
+// The fish warehouse property host as the composition modules see it.
+// RuntimePropertyHost implements it. Tests never name that class, because it needs
+// the game's assemblies. IRuntimePropertyHost stays separate because three test fakes
+// implement it.
 using Il2CppScheduleOne.Persistence.Datas;
 using Il2CppScheduleOne.Property;
 using OrganizedCrime.Runtime.Multiplayer;

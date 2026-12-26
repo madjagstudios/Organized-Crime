@@ -375,7 +375,7 @@ public sealed class Release1KeepTheLightsOffPresentationTests
         yield return new object[] { Release1KeepTheLightsOffPresentation.Build(blocked, Release1KeepTheLightsOffOfferStatus.Inactive, null, null) };
     }
 
-    // ---- Task 5: the shutdown copy, and the assignment free Completed stage ------------------
+    // ---- The shutdown copy, and the assignment free Completed stage --------------------------
 
     [Theory]
     [InlineData(Release1KeepTheLightsOffPresentation.Title)]

@@ -48,7 +48,6 @@ internal static class OcPeerObserverHold
     }
     internal static bool RegisterAndSelfTest()
     {
-        // No injection and no null-connection virtual callback probe.
         var condition = CreateCondition();
         ObserverCondition? clone = null;
         try

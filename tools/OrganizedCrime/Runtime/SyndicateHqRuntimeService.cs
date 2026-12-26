@@ -104,16 +104,10 @@ public sealed class SyndicateHqRuntimeService : IDisposable
     public bool IsDisposed => _disposed;
 
     /// <summary>
-    /// OC-70 final review fix (finding 5). Evicts the door observer's retained identity so the very
-    /// next resolve (triggered by the <see cref="OnLoadComplete"/> call that
-    /// <see cref="SyndicateHqRuntimeComposition.OnLoadComplete"/> makes right after this) is forced
-    /// through the door observer's fresh scene scan, doors.Length != 1 and
-    /// <see cref="SyndicateHqIdentity"/>.Validate included, instead of trusting a possibly-stale
-    /// retained reference. Deliberately not called from inside <see cref="OnLoadComplete"/> itself:
-    /// <see cref="OnSaveComplete"/> also falls through to <see cref="OnLoadComplete"/> whenever the
-    /// runtime is not yet prepared (unsafe save-start boundaries tear the runtime down), and
-    /// evicting there too would force a full scene scan at every save, undoing Task 3's retained-identity
-    /// performance fix. Composition calls this only from the mod's real load-complete handler.
+    /// Makes the next door resolve scan the scene, because a load can restore a second door. Called only
+    /// by <see cref="SyndicateHqRuntimeComposition.OnLoadComplete"/>. It isn't inside <see
+    /// cref="OnLoadComplete"/> because <see cref="OnSaveComplete"/> can fall through to that, and a save
+    /// should keep the cached door.
     /// </summary>
     public void EvictRetainedDoorIdentityForLoad() => _doorObserver.EvictRetainedForLoad();
 

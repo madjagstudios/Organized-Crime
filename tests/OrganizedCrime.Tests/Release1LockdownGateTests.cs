@@ -56,12 +56,9 @@ public sealed class Release1LockdownGatePatchReachabilityTests
     [Fact]
     public void Exactly_one_production_site_calls_into_the_lockdown_gate_patch_from_the_world_boundary()
     {
-        // OC-73 Task 4. The End key handler no longer reaches Release1LockdownGatePatch directly: it
-        // is a second caller of the two world boundary members, exactly as
-        // S1ApiRelease1SmallCourtesyWorld.TryEngageLockdown/TryReleaseLockdown are. This replaces the
-        // pre-Task-4 pin that required Mod.cs to be the one and only call site.
-        // OC-151: the handler moved verbatim into OwnerQaKeys; the flag read and the
-        // teardown reset route through the engine adapters.
+        // The End key handler goes through the two world boundary members, as
+        // S1ApiRelease1SmallCourtesyWorld.TryEngageLockdown and TryReleaseLockdown do. It never calls
+        // Release1LockdownGatePatch directly.
         var root = FindRepositoryRoot();
         var qaKeys = File.ReadAllText(Path.Combine(root, "tools", "OrganizedCrime", "Runtime", "Qa", "OwnerQaKeys.cs"));
         var melon = File.ReadAllText(Path.Combine(root, "tools", "OrganizedCrime", "Runtime", "Composition", "MelonEngineAdapters.cs"));

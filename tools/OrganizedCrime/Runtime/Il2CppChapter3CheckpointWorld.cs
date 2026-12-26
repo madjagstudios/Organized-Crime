@@ -204,12 +204,12 @@ public sealed class Il2CppChapter3CheckpointWorld : IChapter3CheckpointWorld, IO
             var desiredRotation = Quaternion.Euler(0f, yawDegrees, 0f);
             var rotationChange = desiredRotation * Quaternion.Inverse(checkpoint.transform.rotation);
             cloneObject.transform.rotation = rotationChange * cloneObject.transform.rotation;
-            // Review fix (owner run 1: "a bit in the air", root 0.5-0.7 m over the
-            // road). Resting the lowest child bound on the road lifted the barrier,
-            // because the lowest bound isn't the barrier's footing. Copy the native
-            // Docks height instead: the RoadCheckpoint transform sits a measured
-            // distance above the road at the Docks, so place it the same distance
-            // above the road at the spot. The lowest-child rule is the fallback.
+            // Resting the lowest child bound on the road left the barrier 0.5-0.7 m
+            // in the air, because the lowest bound isn't the barrier's footing.
+            // Copy the native Docks height instead: the RoadCheckpoint transform
+            // sits a measured distance above the road at the Docks, so place it the
+            // same distance above the road at the spot. The lowest-child rule is
+            // the fallback.
             if (TryNativeRoadOffset(source, copyRoot, out var nativeOffset))
             {
                 cloneObject.transform.position += new Vector3(x, groundY + nativeOffset, z) - checkpoint.transform.position;
@@ -404,9 +404,9 @@ public sealed class Il2CppChapter3CheckpointWorld : IChapter3CheckpointWorld, IO
                 return Chapter3CheckpointWorldStatus.NotHost;
             if (!TryParseLocation(location, out var parsed))
                 return Chapter3CheckpointWorldStatus.InvalidHandle;
-            // Review fix: the service re-asserts every game minute, and each native
-            // enable pulls officers from the station pool even when the checkpoint is
-            // already on (the D2 EnableIfOff lesson). Only write a real change.
+            // The service re-asserts every game minute, and each native enable pulls
+            // officers from the station pool even when the checkpoint is already on.
+            // Only write a real change.
             if (ApiCheckpoints.IsCheckpointEnabled(parsed) != enabled)
                 ApiCheckpoints.SetCheckpointEnabled(parsed, enabled);
             return ApiCheckpoints.IsCheckpointEnabled(parsed) == enabled
@@ -767,15 +767,15 @@ public sealed class Il2CppChapter3CheckpointWorld : IChapter3CheckpointWorld, IO
         }
     }
 
-    // How far the native Docks RoadCheckpoint transform sits above its own road:
-    // the nearest upward-facing, non-trigger hit below it that isn't part of the
+    // How far the native Docks RoadCheckpoint transform sits above its own road: the
+    // nearest upward-facing, non-trigger hit below it that isn't part of the
     // checkpoint's own hierarchy. Cached once per session.
     //
-    // OC-141 owner run 7 (0.4.7f12): the live Docks root measured -1.90 m (f9 runs
-    // measured -0.03 m) while the copied geometry was unchanged (lowest child 0.68 m
-    // below the root on both builds), so every OC barrier sank under the road. The
-    // native checkpoint's live height isn't a stable reference; a reading outside
-    // +/-0.5 m falls back to the f9 measurement.
+    // On 0.4.7f12 the live Docks root measured -1.90 m (-0.03 m on f9) while the
+    // copied geometry was unchanged (lowest child 0.68 m below the root on both
+    // builds), so every barrier sank under the road. The native checkpoint's live
+    // height isn't a stable reference; a reading outside +/-0.5 m falls back to the
+    // f9 measurement.
     private const float KnownDocksRoadOffset = -0.03f;
     private const float MaxPlausibleRoadOffset = 0.5f;
     private float? _nativeRoadOffset;

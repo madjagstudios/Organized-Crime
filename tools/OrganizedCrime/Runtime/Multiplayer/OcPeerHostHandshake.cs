@@ -99,8 +99,8 @@ public sealed class OcPeerHostHandshake
         }
         if (!p.HelloSeen)
         {
-            // Explicit finality pins one manifest and the later connection/final deadline.
-            // Already-final callers retain their original connection deadline.
+            // Built now so it uses the final manifest. The deadline counts from the later of the peer
+            // connecting and the manifest becoming final.
             p.Admission = CreateAdmission(id, p.ConnectedAt);
             p.HelloSeen = true;
         }

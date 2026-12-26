@@ -85,8 +85,7 @@ public interface IRelease1DecisionPromptPlatform
 public static class Release1PlayerCopy
 {
     /// <summary>
-    /// The recognized organization's name, used by The Envelope's recognition message (OC-56 owner
-    /// edit). Proposed by the owner; the name may still change before ship.
+    /// The organization's name, used by The Envelope's recognition message.
     /// </summary>
     public const string FamilyName = "the Cheeky Blinders";
 
@@ -100,12 +99,11 @@ public static class Release1PlayerCopy
     }
 
     /// <summary>
-    /// The shared attempt header convention (OC-56 spec, section 3): a primary offer gets no header
-    /// line at all; a make-good offer gets "Make good, attempt {n}"; a recovery offer gets
-    /// "Recovery, attempt {n}". Every mission's assignment-mode enum shares the same three member
-    /// names (Primary, MakeGood, Recovery) but is its own distinct type, so this is generic over any
-    /// of them rather than duplicated per mission. Replaces the six near-identical StageLabel helpers
-    /// that used to live one per mission presentation file.
+    /// The shared attempt header convention: a primary offer gets no header line at all; a make-good
+    /// offer gets "Make good, attempt {n}"; a recovery offer gets "Recovery, attempt {n}". Every
+    /// mission's assignment-mode enum shares the same three member names (Primary, MakeGood,
+    /// Recovery) but is its own distinct type, so this is generic over any of them rather than
+    /// duplicated per mission.
     /// </summary>
     public static string? AttemptHeader<TMode>(TMode mode, int attempt) where TMode : struct, Enum =>
         mode.ToString() switch
@@ -117,11 +115,10 @@ public static class Release1PlayerCopy
         };
 
     /// <summary>
-    /// The shared deadline convention (OC-56 spec, section 2.3): the actual window in whole (or, on
-    /// the rare fractional case, trimmed) hours, "one day" when that window is exactly 24 hours, and
-    /// "none" when there is no deadline at all. Every mission's Deadline line goes through this one
-    /// implementation so a make-good or recovery window can never again render the primary mission's
-    /// constant by accident.
+    /// The shared deadline convention: the actual window in whole (or, on the rare fractional case,
+    /// trimmed) hours, "one day" when that window is exactly 24 hours, and "none" when there is no
+    /// deadline at all. Every mission's Deadline line goes through this one implementation so a
+    /// make-good or recovery window shows its own hours.
     /// </summary>
     public static string Deadline(double? hours)
     {

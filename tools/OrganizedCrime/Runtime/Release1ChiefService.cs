@@ -6,18 +6,15 @@ using OrganizedCrime.Model;
 namespace OrganizedCrime.Runtime;
 
 /// <summary>
-/// OC-73's convergence pass for Chief Campbell. Reads Foundation B's Local Pressure ledger, the
-/// story's own Chief record, and his queued tier events, and moves the one record forward: adopt,
-/// open a demand, decline, pay (prepare, debit, read back, mark applied), settle (wipe, then commit
-/// once a save has persisted it), and the ladder lines. The lockdown engage and lift path on the
-/// proven curfew seam is <see cref="ReconcileLockdown"/> (engage and the cooled lift) plus the paid
-/// lift branch inside <see cref="ContinuePayment"/> (the payment settling is itself the other lift
-/// cause), added in OC-73 Task 4.
+/// The convergence pass for Chief Campbell. Reads the Local Pressure ledger, the story's Chief record
+/// and his queued tier events, and moves the one record forward: adopt, open a demand, decline, pay
+/// (prepare, debit, read back, mark applied), settle (wipe, then commit once a save has persisted
+/// it), and the ladder lines. <see cref="ReconcileLockdown"/> engages the lockdown and lifts it once
+/// it cools; <see cref="ContinuePayment"/> lifts it when a payment settles.
 ///
-/// OC-73 settled drain fix. Committing a settled payoff (<see cref="CommitAppliedChiefCashEffects"/>)
-/// no longer gates the rest of the pass: a Settled record used to hold DrainOne and ReconcileLockdown
-/// hostage for the entire window between the settle and the next save, so an arrest or a tier
-/// crossing observed in that window queued silently instead of ever being acted on.
+/// Committing a settled payoff (<see cref="CommitAppliedChiefCashEffects"/>) doesn't hold up the rest
+/// of the pass, so an arrest or a tier crossing between the payment and the next save is still
+/// handled.
 /// </summary>
 public sealed class Release1ChiefService : IDisposable, IRelease1ChiefProtectionQa, IRelease1ChiefForcedWantedQa
 {
@@ -164,14 +161,14 @@ public sealed class Release1ChiefService : IDisposable, IRelease1ChiefProtection
     public void OnSaveComplete() { if (!_disposed) _throttle.Clear(); }
 
     /// <summary>
-    /// The once per game minute convergence pass (OC-63), in order: adopt on a record free save and
-    /// send nothing; continue an in flight payment (debit already applied, wipe, or the post save
-    /// commit); otherwise drain at most one queued tier event; then reconcile the lockdown (Task 4).
-    /// A clock that cannot be read fails open, same as every other mission service's own gate.
-    /// OC-118 threads the protection retainer through the same pass: the in flight purchase
-    /// continues first (holding like a demand payment), covered passes discard rather than drain,
-    /// and the offer, warning, lapse and checkpoint reconciles run on the fresh record.
-    /// OC-74 runs the forced-Wanted warning and fire reconciles last, after the lockdown.
+    /// The once per game minute convergence pass, in order: adopt on a record free save and send
+    /// nothing; continue an in flight payment (debit already applied, wipe, or the post save
+    /// commit); otherwise drain at most one queued tier event; then reconcile the lockdown. A clock
+    /// that cannot be read fails open, same as every other mission service's own gate. The
+    /// protection retainer goes through the same pass: the in flight purchase continues first
+    /// (holding like a demand payment), covered passes discard rather than drain, and the offer,
+    /// warning, lapse and checkpoint reconciles run on the fresh record. The forced-Wanted warning
+    /// and fire reconciles run last, after the lockdown.
     /// </summary>
     public void Update()
     {

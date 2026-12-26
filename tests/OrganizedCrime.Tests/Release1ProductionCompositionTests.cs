@@ -677,13 +677,12 @@ public sealed class Release1ProductionCompositionTests
         Assert.Null(repository.StoredState);
     }
 
-    // Task 6: the production composition never reaches into the shared window engine or reads
-    // production activity directly; the mission service owns both, and this composition only ever
-    // calls through Release1KeepTheLightsOffComposition/Service.
+    // The production composition never reaches into the shared window engine or reads production
+    // activity directly. The mission service owns both, and this composition only calls
+    // Release1KeepTheLightsOffComposition and its service.
     //
-    // OC-73 Task 5: the production composition also never mentions Chief Campbell. He is composed
-    // beside it in Mod.cs (Release1ChiefComposition), never inside it, so the mission ladder, the
-    // Standing table and the quest projection this file owns stay entirely untouched by him.
+    // It never mentions Chief Campbell either. Release1ChiefComposition is composed beside it, so
+    // the missions, the Standing table and the quests stay untouched by him.
     [Fact]
     public void The_composition_never_reaches_the_shared_window_engine_or_the_production_read_directly()
     {

@@ -381,8 +381,8 @@ internal static class CompositionAssertions
 
     public static void AssertForRootSlotNeedles()
     {
-        // OC-151 Blocker 5: each needle binds its callback to its slot assignment, so
-        // swapping two callbacks between slots fails even though both calls still appear.
+        // Each needle binds its callback to its slot assignment, so swapping two
+        // callbacks between slots fails even though both calls still appear.
         var fanout = ReadProductionSource("tools", "OrganizedCrime", "Runtime", "Composition", "LifecycleFanout.cs");
         var tables = Slice(fanout, "public static LifecycleTables ForRoot", "public LifecycleFanout(");
 

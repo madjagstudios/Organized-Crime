@@ -4,7 +4,7 @@ namespace OrganizedCrime.Tests.Multiplayer;
 public sealed class Oc185BroadcastLifecycleTests
 {
     [Fact]
-    public void Identity_wait_is_driven_by_the_live_session_without_registering_a_peer()
+    public void Unknown_identity_keeps_the_activity_pump_running_without_registering_a_peer()
     {
         var calls = new List<string>();
         var activity = Activity(calls);

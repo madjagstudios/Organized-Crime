@@ -1,11 +1,6 @@
-// OC-151: the fish warehouse setup module. Builds the warehouse patches, property
-// host, runtime, acquisition link, snapshot store, replay lifecycle, persistence,
-// capture, banner sender, capacity source and replay services as one ordered method,
-// in today's order, with the Chapter 3 wiring inline exactly where Mod.cs does it.
-// captureService stays a method local captured by deferred lambdas, as in Mod.cs;
-// the defensive field-alias locals are unnecessary for locals and inlined. Deferred
-// lambdas that read Mod.cs fields read the composition root at fire time instead.
-// The log/warn parameters are the raw sinks; service delegates prefix "[Organized Crime] ".
+// Sets up the fish warehouse in one ordered method, with the Chapter 3 wiring inline where it depends
+// on that order. Deferred lambdas read the composition root when they run, not when they are created.
+// The log and warn parameters are the raw sinks; service delegates add the "[Organized Crime] " prefix.
 using OrganizedCrime.Model;
 using OrganizedCrime.Persistence;
 using OrganizedCrime.Runtime;

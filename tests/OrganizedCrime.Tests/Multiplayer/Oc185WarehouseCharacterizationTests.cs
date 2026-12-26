@@ -61,8 +61,8 @@ public sealed class Oc185WarehouseCharacterizationTests
     }
 
     // Native allocation cannot run headless. The precondition forbids an existing
-    // bucket and AddObject(..., true) assigns its first slot, 0. Live verification
-    // of the native assignment remains an owner check; Task 3 will read it back.
+    // bucket and AddObject(..., true) assigns its first slot, 0. The native
+    // assignment itself needs a check in the game.
     [Fact]
     public void Oc185_fresh_collection_first_slot_is_zero()
     {

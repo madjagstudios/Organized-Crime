@@ -1,8 +1,5 @@
-// OC-151: the production engine adapters. News up the real S1API/Il2Cpp adapters,
-// reads the real MelonLoader preferences, applies the real Harmony patches through
-// the mod's Harmony instance, and subscribes the real S1API lifecycle events. Every
-// call mirrors the Mod.cs line it replaces, with the same instance, arguments and
-// order. This file is engine-bound and is NOT linked into the test project.
+// The real engine adapters: S1API and Il2Cpp objects, MelonLoader preferences, Harmony patches and
+// S1API lifecycle events. Needs the game's assemblies, so it isn't linked into the test project.
 using Il2CppScheduleOne.GameTime;
 using OrganizedCrime.Model;
 using Il2CppScheduleOne.Persistence;

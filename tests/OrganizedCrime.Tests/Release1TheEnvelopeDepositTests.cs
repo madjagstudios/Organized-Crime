@@ -6,10 +6,9 @@ using Xunit;
 namespace OrganizedCrime.Tests;
 
 /// <summary>
-/// OC-61 Task 4: the multi slot closet consumption transaction, blocking on the first failure, and
-/// completion with no payout. Every money assertion below names the exact per slot pre and post
-/// balance, per the task brief. <c>A</c> is <see cref="Release1TheEnvelopeHarness.FakeWorld.AllClosetGuids"/>'s
-/// first closet GUID throughout.
+/// The multi slot closet consumption transaction, blocking on the first failure, and completion with no
+/// payout. Every money assertion below names the exact per slot pre and post balance. <c>A</c> is <see
+/// cref="Release1TheEnvelopeHarness.FakeWorld.AllClosetGuids"/>'s first closet GUID throughout.
 /// </summary>
 public sealed class Release1TheEnvelopeDepositTests
 {
@@ -199,10 +198,9 @@ public sealed class Release1TheEnvelopeDepositTests
 
         var status = harness.Service.ReconcileDeposit();
 
-        // OC-61 decision 7: a lock failure takes no slot, so it is never the one irreversible mid
-        // plan failure. Every lock taken so far is released, the effect stays Prepared and unblocked
-        // (not Ambiguous), and the pass holds so a later pass with locks available can re-run the
-        // plan from scratch.
+        // A lock failure takes no slot, so it is never the one irreversible mid plan failure. Every
+        // lock taken so far is released, the effect stays Prepared and unblocked (not Ambiguous),
+        // and the pass holds so a later pass with locks available can re-run the plan from scratch.
         Assert.Equal(Release1TheEnvelopeDepositStatus.Held, status);
         for (var slotIndex = 0; slotIndex <= 4; slotIndex++)
             Assert.Equal(1000f, harness.World.ReadClosetCash(closetA, slotIndex));

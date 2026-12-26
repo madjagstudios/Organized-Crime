@@ -116,14 +116,9 @@ public sealed class SyndicateHqDoorObserver : ISyndicateHqDoorSource, IDisposabl
         UnityLife.IsAlive(_resolution?.InteractableObject);
 
     /// <summary>
-    /// OC-70 final review fix (finding 2). Its only caller,
-    /// <see cref="SyndicateHqRuntimeService.TryReturnForTeardown"/>, resolves through here exactly when
-    /// <c>_recoveryRequiresFreshAccessPoint</c> is set, i.e. after a teardown-time return already
-    /// failed once, which is exactly the case where the world may have changed under the mod and the
-    /// planned teleport must not target a retained-but-superseded access point. Evicting
-    /// <see cref="_retainedResolution"/> first forces <see cref="TryResolveRetainedOrScan"/> through
-    /// <see cref="TryResolveExact"/>'s full scene scan and identity check every time this is called,
-    /// so the name and the contract agree: this always resolves fresh, never a cached hit.
+    /// Always scans, never answers from the cache. <see
+    /// cref="SyndicateHqRuntimeService.TryReturnForTeardown"/> calls it after a return has already
+    /// failed once, when the world may have changed and the teleport must not aim at an old door.
     /// </summary>
     public bool TryResolveFresh(out SyndicateHqDoorFingerprint fingerprint)
     {
@@ -204,16 +199,10 @@ public sealed class SyndicateHqDoorObserver : ISyndicateHqDoorSource, IDisposabl
     }
 
     /// <summary>
-    /// OC-70 final review fix (finding 5). Evicts <see cref="_retainedResolution"/> so the very next
-    /// <see cref="TryResolveRetainedOrScan"/> call is forced through <see cref="TryResolveExact"/> (the
-    /// <c>doors.Length != 1</c> duplicate-identity check and <see cref="SyndicateHqIdentity.Validate"/>
-    /// included), instead of trusting a possibly-stale retained reference. Call exactly once at each
-    /// real vanilla load boundary (<see cref="SyndicateHqRuntimeComposition.OnLoadComplete"/>, which
-    /// unlike <see cref="SyndicateHqRuntimeService.OnSaveComplete"/>'s own internal fallback is reached
-    /// only from the mod's real load-complete handler), so a vanilla restore that produces a second
-    /// in-scene door object for the same identity is still caught. Retention resumes immediately after:
-    /// the forced fresh scan repopulates <see cref="_retainedResolution"/>, so every save-only boundary
-    /// in between two loads keeps the OC-70 performance win untouched.
+    /// Forgets the cached door, so the next <see cref="TryResolveRetainedOrScan"/> scans the scene and
+    /// checks for duplicates. Call it once per real load (<see
+    /// cref="SyndicateHqRuntimeComposition.OnLoadComplete"/>), because a load can restore a second door
+    /// for the same identity. Saves keep the cache.
     /// </summary>
     public void EvictRetainedForLoad() => _retainedResolution = null;
 

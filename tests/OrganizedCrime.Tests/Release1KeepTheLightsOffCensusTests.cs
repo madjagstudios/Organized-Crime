@@ -5,9 +5,9 @@ using Xunit;
 namespace OrganizedCrime.Tests;
 
 /// <summary>
-/// Task 4: the shutdown census reconciliation, window start, breach handling, and the migration
-/// recovery. Covers every row of the spec's production census table through
-/// <see cref="Release1KeepTheLightsOffMissionService.ReconcileCensus"/>, reusing the offer/accept
+/// The shutdown census reconciliation, window start, breach handling, and the migration recovery.
+/// Covers every row of the production census table through <see
+/// cref="Release1KeepTheLightsOffMissionService.ReconcileCensus"/>, reusing the offer/accept
 /// harness from <see cref="Release1KeepTheLightsOffMissionServiceTests"/> so every stage transition
 /// and every mission-key/attempt wiring stays identical to the rest of the suite.
 /// </summary>

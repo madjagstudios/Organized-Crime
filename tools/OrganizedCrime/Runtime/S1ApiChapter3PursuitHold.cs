@@ -15,8 +15,8 @@ public sealed class S1ApiChapter3PursuitHold : IChapter3PursuitHold
     public static IReadOnlyList<Native.NativeContract> Contracts => Native.NativeForcedWantedContracts.PursuitHold();
 
     private readonly Action<string> _warn;
-    // Review fix: the hold runs every tick, so a persistent fault would warn every frame.
-    // The adapter warns once per instance; the service keeps its own once-per-session line.
+    // The hold runs every tick, so a persistent fault would warn every frame. The adapter
+    // warns once per instance; the service keeps its own once-per-session line.
     private const string FaultKey = "pursuit-hold";
     private readonly OnceLog _reportedFaults;
     private bool _disposed;

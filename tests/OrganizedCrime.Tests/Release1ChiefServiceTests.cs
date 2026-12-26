@@ -29,9 +29,7 @@ public sealed class Release1ChiefServiceTests
     [Fact]
     public void Adopting_logs_the_tier_and_known_offender_it_observed()
     {
-        // OC-73 review fix. Adopt used to be the one Chief transition with no log line at all, so
-        // the owner protocol's own step 1 asked for evidence the code never produced. This pins that
-        // adoption now writes an ordinary Receipt line naming both observed values.
+        // Adoption writes an ordinary Receipt line naming both observed values.
         using var harness = Harness.Create();
         harness.Ledger.State = new LocalPressureState(80, true, null, null, null, harness.PlayerId, null, null, 0);
         var expectedTier = LocalPressureTransitions.GetTier(80, LocalPressureProfile.Moderate);
@@ -61,9 +59,8 @@ public sealed class Release1ChiefServiceTests
         Assert.Equal(0, harness.World.ReadCashCalls);
 
         var plan = Release1ChiefPresentation.BuildPlan(harness.Story.State);
-        // OC-73 review fix. The demand text is the decision's own prompt, not also a passive
-        // message (the boundary sends the prompt as a message on its own behalf), so the plan
-        // carries no message at all here.
+        // The demand text is the decision's own prompt, and the boundary sends that prompt as
+        // a message, so the plan carries no message here.
         Assert.Empty(plan.Messages);
         Assert.NotNull(plan.Decision);
         Assert.Equal(Release1PlayerCopy.Normalize(Release1ChiefCampbellCopy.FirstDemandText), plan.Decision!.Prompt);
@@ -87,8 +84,7 @@ public sealed class Release1ChiefServiceTests
         Assert.Equal(1, record.DemandRound);
         Assert.Equal(1, record.WatchLinesSent);
         var plan = Release1ChiefPresentation.BuildPlan(harness.Story.State);
-        // OC-73 review fix. The demand text is carried only by the decision's own prompt now, not
-        // also queued as a message; the watch line is a genuine passive message.
+        // The demand text is only the decision's prompt. The watch line is a passive message.
         Assert.Equal(Release1PlayerCopy.Normalize(Release1ChiefCampbellCopy.FirstDemandText), plan.Decision!.Prompt);
         Assert.Contains(plan.Messages, m => m.Text == Release1PlayerCopy.Normalize(Release1ChiefCampbellCopy.WatchListText));
         Assert.DoesNotContain(plan.Messages, m => m.Text == Release1PlayerCopy.Normalize(Release1ChiefCampbellCopy.FirstDemandText));
@@ -153,7 +149,7 @@ public sealed class Release1ChiefServiceTests
         Assert.Equal(3, harness.Record!.DemandRound);
 
         var plan = Release1ChiefPresentation.BuildPlan(harness.Story.State);
-        // OC-73 review fix. ThirdDemandText is the decision's own prompt now, not also a message.
+        // ThirdDemandText is the decision's prompt, so it isn't a message too.
         Assert.Equal(Release1PlayerCopy.Normalize(Release1ChiefCampbellCopy.ThirdDemandText), plan.Decision!.Prompt);
         Assert.Contains(plan.Decision!.Options, o => o.Label == Release1PlayerCopy.Normalize(Release1ChiefCampbellCopy.PayLabel(35_000)));
     }
@@ -258,15 +254,9 @@ public sealed class Release1ChiefServiceTests
     [Fact]
     public void An_unavailable_debit_is_logged_blocked_and_reopens_the_demand_without_taking_any_money()
     {
-        // OC-73 review fix. Release1ChiefService.RunPay used to treat every non-Succeeded debit status
-        // the same: reopen the demand, on the theory that TryDebitCashBalance only ever mutates the
-        // wallet on Succeeded. That is true of Unavailable (its own pre balance read never completed,
-        // so the native mutation call was never even reached) but not of Ambiguous, which
-        // S1ApiRelease1SmallCourtesyWorld.TryDebitCashBalance returns only from the catch wrapping the
-        // native mutation call itself: the money may already be gone. RunPay now reopens only for
-        // Unavailable (this test), and blocks everything else in place instead of reopening (the next
-        // test) so a second Pay press can never debit the wallet twice for one demand. Either way the
-        // effect is blocked (TryRecordNativeEffectIssuance with Ambiguous) so it is never revisited.
+        // Unavailable means the balance read before the debit never completed, so no cash moved and
+        // the demand can reopen. Ambiguous comes from a failure around the debit call itself, so the
+        // money may already be gone (next test). Either way the effect is blocked and never retried.
         using var harness = Harness.Create();
         harness.Service.Update();
         harness.Arrest();
@@ -316,12 +306,9 @@ public sealed class Release1ChiefServiceTests
     [InlineData(Release1SmallCourtesyWorldMutationStatus.Rejected)]
     public void An_ambiguous_or_rejected_debit_blocks_the_effect_and_never_reopens_the_demand(Release1SmallCourtesyWorldMutationStatus debitResult)
     {
-        // OC-73 review fix (finding 1). Unlike Unavailable, neither Ambiguous nor a native Rejected
-        // proves the wallet was untouched, so RunPay must not hand the demand back for a second Pay
-        // press: that would risk a second debit for the same money. It blocks the prepared effect
-        // instead (ExecutionBlocked, permanently) and leaves the record Paying, matching
-        // Release1SmallCourtesyMissionService.ApplyPreparedReward's own convention (Unavailable alone
-        // retries; every other outcome blocks).
+        // Neither Ambiguous nor Rejected proves the wallet was untouched, so the demand is not handed
+        // back for a second Pay press. The effect is blocked for good and the record stays Paying, as
+        // in Release1SmallCourtesyMissionService.ApplyPreparedReward.
         using var harness = Harness.Create();
         harness.Service.Update();
         harness.Arrest();
@@ -367,12 +354,9 @@ public sealed class Release1ChiefServiceTests
     [InlineData(Release1SmallCourtesyWorldMutationStatus.Rejected)]
     public void A_permanently_blocked_debit_notifies_the_player_exactly_once(Release1SmallCourtesyWorldMutationStatus debitResult)
     {
-        // OC-73 review fix (finding 2). The player must be told the demand still stands once a
-        // payment's debit is permanently blocked (Ambiguous or Rejected, never Unavailable, which
-        // reopens the demand in the same call instead). PaymentBlockedNotices is a durable, non-
-        // resetting counter (BlockEffect only bumps it the first time this exact effect is durably
-        // blocked), so a later convergence pass holding the same blocked effect must not send a
-        // second copy of the line.
+        // The player is told the demand still stands once a payment is permanently blocked.
+        // PaymentBlockedNotices is durable and only counts the first block of an effect, so a
+        // later pass must not send the line again.
         using var harness = Harness.Create();
         harness.Service.Update();
         harness.Arrest();
@@ -394,10 +378,8 @@ public sealed class Release1ChiefServiceTests
     [Fact]
     public void An_unavailable_debit_reopens_the_demand_without_a_blocked_notice()
     {
-        // OC-73 review fix (finding 2). Unavailable is excluded from the notice: RunPay reopens the
-        // demand in this same call (BlockEffect is called with notifyPlayer: false), so the decision
-        // prompt itself already shows the demand still open and a second "it stands" line would be
-        // redundant.
+        // No notice for Unavailable: the demand reopens in the same call, so the prompt already
+        // shows it.
         using var harness = Harness.Create();
         harness.Service.Update();
         harness.Arrest();
@@ -415,12 +397,8 @@ public sealed class Release1ChiefServiceTests
     [InlineData(Release1SmallCourtesyWorldMutationStatus.Rejected)]
     public void A_blocked_debit_with_a_lockdown_engaged_still_lifts_on_cooling(Release1SmallCourtesyWorldMutationStatus debitResult)
     {
-        // OC-73 review fix (finding 2). ContinuePayment used to return straight out of Update() the
-        // instant it found a permanently blocked effect (effect.ExecutionBlocked), which also skipped
-        // ReconcileLockdown for that whole pass, forever: a lockdown already engaged before the blocked
-        // payment could never lift again, not by payment (RunPay refuses; the record is not
-        // DemandOpen) and not by cooling (ReconcileLockdown was unreachable). This pins that the
-        // cooled-lift path is reached, and eventually fires, even while the blocked effect is held.
+        // A blocked payment must not stop ReconcileLockdown from running. Otherwise a lockdown engaged
+        // before the payment could never lift, by paying or by cooling.
         using var harness = Harness.Create();
         EngageLockdown(harness);
 
@@ -445,8 +423,7 @@ public sealed class Release1ChiefServiceTests
         Assert.False(harness.Record!.LockdownEngaged);
         Assert.Equal(1, harness.Record!.CooledLifts);
         Assert.Equal(1, harness.World.ReleaseCalls);
-        // The payment itself stays permanently blocked (money safety, finding 1's own fix, untouched):
-        // only the lockdown lifts.
+        // The payment itself stays permanently blocked: only the lockdown lifts.
         Assert.Equal(Release1ChiefState.Paying, harness.Record!.State);
         Assert.Equal(1, harness.World.DebitCalls);
         var plan = Release1ChiefPresentation.BuildPlan(harness.Story.State);
@@ -456,13 +433,10 @@ public sealed class Release1ChiefServiceTests
     [Fact]
     public void A_refused_blocking_write_is_not_later_marked_applied()
     {
-        // OC-73 review fix (finding 2). If the blocking write itself is refused right after a
-        // non-Succeeded debit (here: a save starts in the same instant, so the block's own gate check
-        // sees DeferredSaving), the effect is left Prepared and not ExecutionBlocked, exactly as a
-        // genuinely successful, unconfirmed debit would leave it. Before this fix, ContinuePayment
-        // treated any Prepared, non-blocked effect on a Paying record as "the debit already returned
-        // Succeeded, just retry the confirm", and would have marked this one Applied on the very next
-        // pass, for money that was never confirmed to move.
+        // If the blocking write is itself refused right after a failed debit (here because a save
+        // starts at that instant), the effect stays Prepared and unblocked, which is also how a
+        // successful but unconfirmed debit looks. The next pass must not mark it Applied, because the
+        // money was never confirmed to move.
         using var harness = Harness.Create();
         harness.Service.Update();
         harness.Arrest();
@@ -503,15 +477,9 @@ public sealed class Release1ChiefServiceTests
     [Fact]
     public void An_abandoned_debit_that_later_pays_and_settles_survives_the_next_arrest()
     {
-        // OC-73 review fix (finding 2). Release1ChiefLedger.AbandonUnappliedPayment reopens the demand
-        // but leaves its own now-blocked effect in the journal and (until the ladder restart) in
-        // ChiefRecord.NativeEffectIds. A later successful payoff appends a second effect and settles;
-        // the next arrest's Adopted-or-Settled reset then clears NativeEffectIds and
-        // AcceptedLogicalCorrelations entirely. Before this fix, Release1StoryState.Validate's Chief
-        // branch could no longer find the abandoned effect linked to the record and threw, which
-        // TrySetChiefRecord (via Release1StoryRuntimeService) caught and rejected, wedging every
-        // arrest after it. The widened closedCycle relaxation (Committed or ExecutionBlocked) is what
-        // survives this.
+        // An abandoned payment leaves its blocked effect in the journal. A later payoff settles, and
+        // the next arrest clears NativeEffectIds, so the abandoned effect is no longer linked to the
+        // record. Validate must accept that, or every later arrest is rejected.
         using var harness = Harness.Create();
         harness.Service.Update();
         harness.Arrest();
@@ -576,11 +544,8 @@ public sealed class Release1ChiefServiceTests
     [Fact]
     public void An_interrupted_read_back_after_a_succeeded_debit_retries_and_completes_without_a_second_debit()
     {
-        // OC-73 review fix. Once the debit itself has returned Succeeded, cash is already gone; RunPay
-        // used to simply return false and leave the record Paying with its effect Prepared forever,
-        // since ContinuePayment only ever looked at effects already Applied. The convergence pass now
-        // retries exactly the read-back-and-mark-applied tail on this Prepared effect (never the
-        // debit) until it completes.
+        // Once the debit has returned Succeeded the cash is gone. Later passes retry only the
+        // read-back and the applied mark on the Prepared effect, never the debit.
         using var harness = Harness.Create();
         harness.Service.Update();
         harness.Arrest();
@@ -979,14 +944,9 @@ public sealed class Release1ChiefServiceTests
     [Fact]
     public void A_rejected_chief_record_write_in_drain_one_is_logged_instead_of_silently_discarded()
     {
-        // OC-73 review fix. DrainOne used to discard TrySetChiefRecord's result outright, so a
-        // rejected write (a stale revision, a failed Validate) froze the record with no signal
-        // anywhere. This pins that a rejection is now surfaced through OrganizedCrimeLog.Warning.
-        // Reproduced with a genuinely stale snapshot (every individual decision below is otherwise
-        // valid on its own): DrainOne is invoked directly (it is private; every other path to it
-        // goes through Update(), which re-reads state.ChiefRecord fresh and so can never hand it a
-        // stale record within one call) with a record captured before the live one advanced twice
-        // underneath it, exactly the shape a future regression in the calling order could reintroduce.
+        // A rejected write is reported through OrganizedCrimeLog.Warning, so the record can't freeze
+        // silently. DrainOne is private and Update always passes it a fresh record, so this calls it
+        // directly with a record captured before the live one moved on.
         using var harness = Harness.Create();
         harness.Service.Update();
         harness.Arrest();
@@ -1022,7 +982,7 @@ public sealed class Release1ChiefServiceTests
         finally { OrganizedCrimeLog.Warning = previous; }
     }
 
-    // OC-73 Task 4. The lockdown engage and lift path on the proven curfew seam.
+    // The lockdown engage and lift path on the proven curfew seam.
 
     [Fact]
     public void The_lockdown_only_engages_once_its_own_announcement_receipt_exists()
@@ -1288,10 +1248,10 @@ public sealed class Release1ChiefServiceTests
         public int DebitCalls { get; private set; }
         public float? LastDebitAmount { get; private set; }
         public Release1SmallCourtesyWorldMutationStatus DebitResult { get; set; } = Release1SmallCourtesyWorldMutationStatus.Succeeded;
-        // OC-73 review fix. Lets a test simulate the debit succeeding while the very next read-back
-        // is interrupted (a native hiccup, not a wallet problem): ReadCashResultAfterDebit overrides
-        // only reads that happen once at least one debit call has been made, so the pre-debit
-        // sufficiency read RunPay itself performs is never affected by it.
+        // Lets a test simulate the debit succeeding while the very next read-back is interrupted (a
+        // native hiccup, not a wallet problem): ReadCashResultAfterDebit overrides only reads that
+        // happen once at least one debit call has been made, so the pre-debit sufficiency read
+        // RunPay itself performs is never affected by it.
         public Release1SmallCourtesyWorldReadStatus? ReadCashResultAfterDebit { get; set; }
 
         public override Release1SmallCourtesyWorldReadStatus TryReadCanonicalTotalMinutes(out double totalMinutes)
@@ -1313,9 +1273,9 @@ public sealed class Release1ChiefServiceTests
             return Release1SmallCourtesyWorldReadStatus.Ready;
         }
 
-        // OC-73 review fix (finding 2). Lets a test put the story runtime into Saving in the same
-        // instant the debit itself returns, so RunPay's very next call (the blocking write for a
-        // non-Succeeded debit) hits a real DeferredSaving gate rejection instead of a fake shortcut.
+        // Lets a test put the story runtime into Saving in the same instant the debit itself
+        // returns, so RunPay's very next call (the blocking write for a non-Succeeded debit) hits a
+        // real DeferredSaving gate rejection instead of a fake shortcut.
         public Action? OnDebitCalled { get; set; }
 
         public override Release1SmallCourtesyWorldMutationStatus TryDebitCashBalance(float amount)

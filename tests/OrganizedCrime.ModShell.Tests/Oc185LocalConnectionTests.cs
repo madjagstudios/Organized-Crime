@@ -16,8 +16,8 @@ public sealed class Oc185NativeSessionCollection { }
 [Collection("OC-185 native session")]
 public sealed class Oc185LocalConnectionTests
 {
-    // Simulate the held-before-authentication state, not a native condition.
-    // Native MatchCondition delivery needs the separate live owner matrix.
+    // Stands in for the game's own observer check, so these tests cover what the session does after a
+    // connection is held. Whether the game holds it needs a live test.
     private sealed class PreAuthenticationObservation
     {
         internal bool ConditionMet(NetworkConnection connection, bool added, out bool notProcessed)

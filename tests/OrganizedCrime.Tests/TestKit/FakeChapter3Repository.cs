@@ -4,7 +4,6 @@ using OrganizedCrime.Runtime;
 
 namespace OrganizedCrime.Tests.TestKit;
 
-// OC-157: preserves the characterized chapter variant; see OC-157-steps.md.
 internal sealed class FakeChapter3Repository : IChapter3Repository, IChapter3SaveFolderBoundRepository, IChapter3RawContentPreservingRepository
 {
     public string BoundSaveFolder { get; } = System.IO.Path.GetFullPath(System.IO.Path.GetTempPath());

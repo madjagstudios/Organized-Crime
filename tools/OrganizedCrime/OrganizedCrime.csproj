@@ -20,12 +20,7 @@
     <GameAssemblyPath Condition="'$(GameAssemblyPath)' == ''">$(ScheduleOnePath)\Schedule I_Data\Managed</GameAssemblyPath>
     <MelonLoaderNet6Path>$(ScheduleOnePath)\MelonLoader\net6</MelonLoaderNet6Path>
 
-    <!-- OC-70: the OC-69 Arthur spike (Release1ArthurNpc, its native runtime, its harness, its ready
-         pump, its load reconcile, and Mod.cs's F3/F4/F5 keys) compiles only when this symbol is
-         defined. Debug defines it so the spike stays reachable for local owner QA; Release does not,
-         so the shipped Release DLL contains no Arthur NPC subclass. (Final review correction: this
-         comment previously said "no NPC subclass" without qualification; Release1NellNpc, Nell's own
-         S1API NPC subclass, ships in every configuration and is unrelated to this spike.) -->
+    <!-- Debug builds only. For experimental code that must not ship; nothing uses it at the moment. -->
     <DefineConstants Condition="'$(Configuration)'=='Debug'">$(DefineConstants);OC_OWNER_SPIKES</DefineConstants>
   </PropertyGroup>
 
