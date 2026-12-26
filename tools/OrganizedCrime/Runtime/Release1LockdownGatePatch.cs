@@ -115,9 +115,10 @@ public static class Release1LockdownGatePatch
     }
 
     /// <summary>
-    /// Second press. Clears the lockdown flag so the very next native per-minute recompute restores
-    /// the vanilla schedule with no extra call needed for the hour based flags, then disables curfew
-    /// on the save through the game's own Disable path if this gate itself had enabled it on engage.
+    /// Second press. Disables curfew on the save through the game's own Disable path if this gate
+    /// itself had enabled it on engage, then clears the lockdown flag so the very next native
+    /// per-minute recompute restores the vanilla schedule with no extra call needed for the hour based
+    /// flags. If curfew can't be disabled, the lockdown stays engaged and the next call tries again.
     /// </summary>
     public static Release1StagingHarnessResult TryRelease(Func<bool> isAuthoritativeHost)
     {
@@ -133,21 +134,13 @@ public static class Release1LockdownGatePatch
                 return new(Release1StagingHarnessStatus.Succeeded, lines);
             }
 
-            var shouldDisableCurfew = State.Release();
-            Throttle.Reset();
-
-            if (shouldDisableCurfew)
+            var shouldDisableCurfew = State.CurfewEnabledByGate;
+            if (!State.TryRelease(() => TryDisableCurfew(manager, isAuthoritativeHost)))
             {
-                if (manager is not null && isAuthoritativeHost())
-                {
-                    manager.Disable();
-                }
-                else
-                {
-                    lines.Add("NEEDS OPTION B: curfew was enabled by this gate but could not be disabled again because this session is not the authoritative host or the manager was unavailable.");
-                    return new(Release1StagingHarnessStatus.NeedsOptionB, lines);
-                }
+                lines.Add("NEEDS OPTION B: curfew was enabled by this gate but could not be disabled again because this session is not the authoritative host or the manager was unavailable. The lockdown is still engaged.");
+                return new(Release1StagingHarnessStatus.NeedsOptionB, lines);
             }
+            Throttle.Reset();
 
             lines.Add(manager is null
                 ? "released."
@@ -167,7 +160,7 @@ public static class Release1LockdownGatePatch
     /// <summary>
     /// Mod teardown safety net. Best effort: if the lockdown was left engaged (a mod reload without a
     /// game restart), releases it the same way a second End press would, swallowing any exception so
-    /// deinitialization never throws. Clears the throttle either way.
+    /// deinitialization never throws. Clears the lockdown and the throttle either way.
     /// </summary>
     public static void Reset()
     {
@@ -181,9 +174,27 @@ public static class Release1LockdownGatePatch
         }
         finally
         {
-            Throttle.Reset();
+            ClearForLoad();
             _log = _ => { };
         }
+    }
+
+    /// <summary>
+    /// Forgets the previous save's lockdown before another save loads. The game doesn't save its
+    /// curfew switch and each load gets a new curfew manager, so there is nothing to disable. A save
+    /// with a live lockdown engages it again from its own chief record.
+    /// </summary>
+    public static void ClearForLoad()
+    {
+        State.Clear();
+        Throttle.Reset();
+    }
+
+    private static bool TryDisableCurfew(CurfewManager? manager, Func<bool> isAuthoritativeHost)
+    {
+        if (manager is null || !isAuthoritativeHost()) return false;
+        manager.Disable();
+        return true;
     }
 
     private static bool EnsurePatched(HarmonyLib.Harmony harmony)

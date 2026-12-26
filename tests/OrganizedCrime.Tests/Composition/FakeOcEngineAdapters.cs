@@ -299,6 +299,7 @@ internal sealed class FakeOcEngineAdapters : IOcEngineAdapters
         Patch("configure:ProtectionGate");
     }
 
+    public void ClearLockdownForLoad() => Reset("load:ClearLockdown");
     public void ResetLockdownGate() => Reset("reset:LockdownGate");
     public void ResetProtectionGate() => Reset("reset:ProtectionGate");
     public void ResetHqStorageLoad() => Reset("reset:HqStorageLoad");

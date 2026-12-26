@@ -215,6 +215,7 @@ internal sealed class MelonEngineAdapters : IOcEngineAdapters
         Release1ProtectionGateState.Today = today;
     }
 
+    public void ClearLockdownForLoad() => Release1LockdownGatePatch.ClearForLoad();
     public void ResetLockdownGate() => Release1LockdownGatePatch.Reset();
     public void ResetProtectionGate() => Release1ProtectionGateState.Reset();
     public void ResetHqStorageLoad() => SyndicateHqStorageLoadPatch.Reset();

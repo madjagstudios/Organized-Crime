@@ -267,6 +267,7 @@ internal static class CompositionAssertions
             "pre-load/hq",
             "pre-load/production",
             "pre-load/chief",
+            "pre-load/lockdown",
             "pre-load/story",
             "pre-load/chapter3",
             "pre-load/chapter3-projector",
