@@ -25,6 +25,7 @@ public interface ISyndicateHqInterior
     bool IsReadyForSave => IsCreated && !IsDestroyPending;
     bool TryEnsure(SyndicateHqVector3 exteriorAnchor);
     bool TryGetMarker(string name, out SyndicateHqVector3 position);
+    void Present() { }
     // An interior without a verified storage suspension path must use boundary teardown.
     bool TrySetSaveInteractions(bool enabled) => false;
     void Destroy();
@@ -96,6 +97,8 @@ public sealed class SyndicateHqRuntimeService : IDisposable
 
     public SyndicateHqEntryState State => _machine.State;
     public SyndicateHqPrompt Prompt => _prompt;
+    internal bool PresentedOffice => _runtimePrepared && !_disposed && !_teardownBlocked;
+    internal bool PresentedAccess => PresentedOffice && !_saveInProgress && _authority.Evaluate().IsUnlocked;
     public bool IsInside => _machine.State == SyndicateHqEntryState.Inside;
     public bool IsTeardownBlocked => _teardownBlocked;
     public bool IsDisposed => _disposed;
@@ -237,6 +240,7 @@ public sealed class SyndicateHqRuntimeService : IDisposable
 
     public void Update()
     {
+        if (IsInside && !_disposed) _interior.Present();
         if (_disposed || _saveInProgress) return;
         try
         {
@@ -589,7 +593,8 @@ public sealed class SyndicateHqNativePlayerTransport : ISyndicateHqPlayerTranspo
             Player? found = null;
             foreach (var player in players)
             {
-                if (UnityLife.IsAlive(player) && player!.IsServerInitialized && player.Connection is not null && string.Equals(player.PlayerCode?.Trim(), playerId, StringComparison.Ordinal))
+                if (UnityLife.IsAlive(player) && FishNetHostGate.IsHostPlayer(player!.IsServerInitialized, player.IsLocalPlayer, player.Connection) &&
+                    string.Equals(player.PlayerCode?.Trim(), playerId, StringComparison.Ordinal))
                 {
                     if (found is not null) return null;
                     found = player;

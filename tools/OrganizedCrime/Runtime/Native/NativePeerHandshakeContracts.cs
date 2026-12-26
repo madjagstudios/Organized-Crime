@@ -11,6 +11,22 @@ namespace OrganizedCrime.Runtime.Native;
 
 public static class NativePeerHandshakeContracts
 {
+    public static IReadOnlyList<NativeContract> OcPeerConnectionClassifier()
+    {
+        const string c = "OcPeerConnectionClassifier";
+        return new NativeContract[]
+        {
+            new NativePropertyContract(c, typeof(InstanceFinder), "TransportManager", typeof(Il2CppFishNet.Managing.Transporting.TransportManager), true, false, true),
+            new NativeMethodContract(c, typeof(Il2CppFishNet.Managing.Transporting.TransportManager), "IsLocalTransport", new[] { typeof(int) }, typeof(bool), false, false),
+            new NativePropertyContract(c, typeof(InstanceFinder), "ClientManager", typeof(ClientManager), true, false, true),
+            new NativePropertyContract(c, typeof(ClientManager), "Started", typeof(bool), true, false, false),
+            new NativePropertyContract(c, typeof(ClientManager), "Connection", typeof(NetworkConnection), true, false, false),
+            new NativePropertyContract(c, typeof(NetworkConnection), "Authenticated", typeof(bool), true, false, false),
+            new NativePropertyContract(c, typeof(NetworkConnection), "IsLocalClient", typeof(bool), true, false, false),
+            new NativePropertyContract(c, typeof(NetworkConnection), "ClientId", typeof(int), true, false, false),
+        };
+    }
+
     public static IReadOnlyList<NativeContract> OcHelloBroadcast()
     {
         const string c = "OcHelloBroadcast";
@@ -28,7 +44,9 @@ public static class NativePeerHandshakeContracts
             new NativePropertyContract(c, typeof(GenericWriter<OrganizedCrimeOcHelloBroadcastV1>), "Write", typeof(Il2CppSystem.Action<Writer, OrganizedCrimeOcHelloBroadcastV1>), true, true, true),
             new NativePropertyContract(c, typeof(GenericReader<OrganizedCrimeOcHelloBroadcastV1>), "Read", typeof(Il2CppSystem.Func<Reader, OrganizedCrimeOcHelloBroadcastV1>), true, true, true),
             new NativePropertyContract(c, typeof(GenericWriter<OrganizedCrimeOcRejectBroadcastV1>), "Write", typeof(Il2CppSystem.Action<Writer, OrganizedCrimeOcRejectBroadcastV1>), true, true, true),
+            new NativePropertyContract(c, typeof(GenericWriter<OrganizedCrimeOcWorldBroadcastV1>), "Write", typeof(Il2CppSystem.Action<Writer, OrganizedCrimeOcWorldBroadcastV1>), true, true, true),
             new NativePropertyContract(c, typeof(GenericReader<OrganizedCrimeOcRejectBroadcastV1>), "Read", typeof(Il2CppSystem.Func<Reader, OrganizedCrimeOcRejectBroadcastV1>), true, true, true),
+            new NativePropertyContract(c, typeof(GenericReader<OrganizedCrimeOcWorldBroadcastV1>), "Read", typeof(Il2CppSystem.Func<Reader, OrganizedCrimeOcWorldBroadcastV1>), true, true, true),
         };
     }
     public static IReadOnlyList<NativeContract> OcPeerNetworkSession()
@@ -54,8 +72,11 @@ public static class NativePeerHandshakeContracts
             new NativeMethodContract(c, typeof(ServerManager), "RegisterBroadcast", new[] { typeof(Il2CppSystem.Action<NetworkConnection, OrganizedCrimeOcHelloBroadcastV1>), typeof(bool) }, typeof(void), false, false) { GenericArguments = new[] { typeof(OrganizedCrimeOcHelloBroadcastV1) } },
             new NativeMethodContract(c, typeof(ServerManager), "UnregisterBroadcast", new[] { typeof(Il2CppSystem.Action<NetworkConnection, OrganizedCrimeOcHelloBroadcastV1>) }, typeof(void), false, false) { GenericArguments = new[] { typeof(OrganizedCrimeOcHelloBroadcastV1) } },
             new NativeMethodContract(c, typeof(ClientManager), "RegisterBroadcast", new[] { typeof(Il2CppSystem.Action<OrganizedCrimeOcRejectBroadcastV1>) }, typeof(void), false, false) { GenericArguments = new[] { typeof(OrganizedCrimeOcRejectBroadcastV1) } },
+            new NativeMethodContract(c, typeof(ClientManager), "RegisterBroadcast", new[] { typeof(Il2CppSystem.Action<OrganizedCrimeOcWorldBroadcastV1>) }, typeof(void), false, false) { GenericArguments = new[] { typeof(OrganizedCrimeOcWorldBroadcastV1) } },
             new NativeMethodContract(c, typeof(ClientManager), "UnregisterBroadcast", new[] { typeof(Il2CppSystem.Action<OrganizedCrimeOcRejectBroadcastV1>) }, typeof(void), false, false) { GenericArguments = new[] { typeof(OrganizedCrimeOcRejectBroadcastV1) } },
+            new NativeMethodContract(c, typeof(ClientManager), "UnregisterBroadcast", new[] { typeof(Il2CppSystem.Action<OrganizedCrimeOcWorldBroadcastV1>) }, typeof(void), false, false) { GenericArguments = new[] { typeof(OrganizedCrimeOcWorldBroadcastV1) } },
             new NativeMethodContract(c, typeof(ServerManager), "Broadcast", new[] { typeof(NetworkConnection), typeof(OrganizedCrimeOcRejectBroadcastV1), typeof(bool), typeof(Channel) }, typeof(void), false, false) { GenericArguments = new[] { typeof(OrganizedCrimeOcRejectBroadcastV1) } },
+            new NativeMethodContract(c, typeof(ServerManager), "Broadcast", new[] { typeof(NetworkConnection), typeof(OrganizedCrimeOcWorldBroadcastV1), typeof(bool), typeof(Channel) }, typeof(void), false, false) { GenericArguments = new[] { typeof(OrganizedCrimeOcWorldBroadcastV1) } },
             new NativeMethodContract(c, typeof(ClientManager), "Broadcast", new[] { typeof(OrganizedCrimeOcHelloBroadcastV1), typeof(Channel) }, typeof(void), false, false) { GenericArguments = new[] { typeof(OrganizedCrimeOcHelloBroadcastV1) } },
             new NativeMethodContract(c, typeof(NetworkConnection), "Disconnect", new[] { typeof(bool) }, typeof(void), false, false),
             new NativeMethodContract(c, typeof(ClientManager), "StopConnection", Type.EmptyTypes, typeof(bool), false, false),

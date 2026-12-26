@@ -45,6 +45,14 @@ public sealed class Oc185WarehouseCompositionTests
             "FindAnchor(definition.AnchorPath)", "FindProperty(DocksWarehouseCode)",
             "WarehouseNetworkPrefab.Create(", "WarehouseNetworkPrefab.ApplyIdentity(",
             "WarehouseNetworkPrefab.UpdateBehaviours(", "_prefabs.RegisterWarehouse(");
+        // Native Property.Awake needs these local anchors before FishNet
+        // activates a guest copy. Any other attachment is still forbidden.
+        const string bounds = "bounds.TryAttach(_guestPrefab.Property)";
+        const string spawns = "spawns.TryAttach(new FishWarehousePropertySpawnTarget(_guestPrefab.Property), LogWarning)";
+        const string points = "points.TryAttach(new FishWarehousePropertyInfrastructureTarget(_guestPrefab.Property))";
+        Oc185WarehouseCharacterizationTests.Ordered(guest, bounds, spawns, points, "_prefabs.RegisterWarehouse(");
+        Assert.Equal(3, guest.Split("TryAttach(", StringSplitOptions.None).Length - 1);
+        guest = guest.Replace(bounds, "").Replace(spawns, "").Replace(points, "");
         foreach (var forbidden in new[] { "Start(", "StartProperty", "RegisterPropertyCollections", ".Spawn(",
             "InitializeSaveable", "SetActive(true)", "NetworkInitializeIfDisabled", "File.", "Save(",
             "FishWarehouseLighting", "TryAttach(", "_buildSurface", "_interiorRoom" })

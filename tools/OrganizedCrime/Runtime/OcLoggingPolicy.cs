@@ -26,8 +26,8 @@ internal sealed class OcLoggingPolicy
         return message;
     }
 
-    internal void Startup(string version) =>
-        _information($"v{version} ready; diagnostics={(DiagnosticsEnabled ? "on" : "off")} (OwnerQaKeys).");
+    internal void Startup(string version, string? detail = null) =>
+        _information($"v{version} ready; diagnostics={(DiagnosticsEnabled ? "on" : "off")} (OwnerQaKeys)." + (detail is null ? "" : " " + detail));
 
     // A command's output is its response, even when it looks like a routine receipt.
     internal void CommandResponse(string message) => _information(WithoutPrefix(message));

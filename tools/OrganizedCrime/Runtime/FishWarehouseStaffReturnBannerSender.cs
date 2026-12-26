@@ -53,8 +53,15 @@ public sealed class FishWarehouseStaffReturnBannerSender : IFishWarehouseStaffRe
     private bool _shown;
     private bool _lost;
 
+    private readonly string _prefix;
+
     public FishWarehouseStaffReturnBannerSender(IFishWarehouseHudBannerTarget target, Action<string>? log = null)
+        : this(target, log, FishWarehouseStaffReturnBanner.TextPrefix) { }
+
+    internal FishWarehouseStaffReturnBannerSender(IFishWarehouseHudBannerTarget target, Action<string>? log, string prefix)
     {
+        if (string.IsNullOrWhiteSpace(prefix)) throw new ArgumentException(nameof(prefix));
+        _prefix = prefix;
         _target = target ?? throw new ArgumentNullException(nameof(target));
         _log = log ?? (_ => { });
     }
@@ -153,6 +160,5 @@ public sealed class FishWarehouseStaffReturnBannerSender : IFishWarehouseStaffRe
         _lost = false;
     }
 
-    private static bool IsOwnText(string current) =>
-        current.StartsWith(FishWarehouseStaffReturnBanner.TextPrefix, StringComparison.Ordinal);
+    private bool IsOwnText(string current) => current.StartsWith(_prefix, StringComparison.Ordinal);
 }

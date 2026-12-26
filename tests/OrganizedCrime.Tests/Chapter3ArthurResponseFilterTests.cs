@@ -3,6 +3,7 @@ using Xunit;
 
 namespace OrganizedCrime.Tests;
 
+[Collection("OC-168 checkpoint swap map")]
 public sealed class Chapter3ArthurResponseFilterTests
 {
     [Theory]

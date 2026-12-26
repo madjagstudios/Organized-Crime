@@ -8,6 +8,14 @@ public static class NativePoliceHqContracts
         const string c = "FishNetHostGate";
         return new NativeContract[]
         {
+            new NativePropertyContract(c, typeof(Il2CppFishNet.InstanceFinder), "ClientManager", typeof(Il2CppFishNet.Managing.Client.ClientManager), true, false, true),
+            new NativePropertyContract(c, typeof(Il2CppFishNet.Managing.Server.ServerManager), "Started", typeof(bool), true, false, false),
+            new NativePropertyContract(c, typeof(Il2CppFishNet.Managing.Server.ServerManager), "Clients", typeof(Il2CppSystem.Collections.Generic.Dictionary<int, Il2CppFishNet.Connection.NetworkConnection>), true, false, false),
+            new NativePropertyContract(c, typeof(Il2CppFishNet.Managing.Client.ClientManager), "Started", typeof(bool), true, false, false),
+            new NativePropertyContract(c, typeof(Il2CppFishNet.Managing.Client.ClientManager), "Connection", typeof(Il2CppFishNet.Connection.NetworkConnection), true, false, false),
+            new NativePropertyContract(c, typeof(Il2CppFishNet.Connection.NetworkConnection), "ClientId", typeof(int), true, false, false),
+            new NativePropertyContract(c, typeof(Il2CppFishNet.Connection.NetworkConnection), "IsLocalClient", typeof(bool), true, false, false),
+            new NativePropertyContract(c, typeof(Il2CppFishNet.Connection.NetworkConnection), "Authenticated", typeof(bool), true, false, false),
             new NativeMethodContract(c, typeof(global::Il2CppFishNet.Managing.Server.ServerManager), "OneServerStarted", new Type[] {  }, typeof(bool), false, false),
             new NativePropertyContract(c, typeof(global::Il2CppFishNet.InstanceFinder), "ServerManager", typeof(global::Il2CppFishNet.Managing.Server.ServerManager), true, false, true),
         };
@@ -93,6 +101,11 @@ public static class NativePoliceHqContracts
             new NativePropertyContract(c, typeof(global::Il2CppFishNet.InstanceFinder), "ServerManager", typeof(global::Il2CppFishNet.Managing.Server.ServerManager), true, false, true),
             new NativePropertyContract(c, typeof(global::Il2CppFishNet.Object.NetworkObject), "IsSpawned", typeof(bool), true, false, false),
             new NativePropertyContract(c, typeof(global::Il2CppFishNet.Object.NetworkObject), "SceneId", typeof(ulong), true, true, false),
+            new NativePropertyContract(c, typeof(global::Il2CppFishNet.Object.NetworkObject), "IsNested", typeof(bool), true, true, false),
+            new NativePropertyContract(c, typeof(global::Il2CppFishNet.Object.NetworkObject), "ParentNetworkObject", typeof(global::Il2CppFishNet.Object.NetworkObject), true, true, false),
+            new NativePropertyContract(c, typeof(global::Il2CppFishNet.Object.NetworkObject), "RuntimeParentNetworkObject", typeof(global::Il2CppFishNet.Object.NetworkObject), true, true, false),
+            new NativePropertyContract(c, typeof(global::Il2CppFishNet.Object.NetworkObject), "ComponentIndex", typeof(byte), true, true, false),
+            new NativeMethodContract(c, typeof(global::Il2CppFishNet.Object.NetworkObject), "UpdateNetworkBehaviours", new Type[] { typeof(global::Il2CppFishNet.Object.NetworkObject), typeof(byte).MakeByRefType() }, typeof(void), false, false),
             new NativePropertyContract(c, typeof(global::Il2CppInterop.Runtime.InteropTypes.Arrays.Il2CppArrayBase<global::Il2CppScheduleOne.Police.RoadCheckpoint>), "Length", typeof(int), true, false, false),
             new NativePropertyContract(c, typeof(global::Il2CppInterop.Runtime.InteropTypes.Arrays.Il2CppArrayBase<global::UnityEngine.Collider>), "Item", typeof(global::UnityEngine.Collider), true, true, false) { IndexParameters = new Type[] { typeof(int) } },
             new NativePropertyContract(c, typeof(global::Il2CppInterop.Runtime.InteropTypes.Arrays.Il2CppArrayBase<global::UnityEngine.Collider>), "Length", typeof(int), true, false, false),
@@ -642,6 +655,7 @@ public static class NativePoliceHqContracts
             new NativeMethodContract(c, typeof(Il2CppFishNet.Managing.NetworkManager), "RemoveSpawnableCollection", new Type[] { typeof(ushort) }, typeof(bool), false, false),
             new NativeMethodContract(c, typeof(Il2CppFishNet.Managing.Object.PrefabObjects), "GetObjectCount", Type.EmptyTypes, typeof(int), false, false),
             new NativePropertyContract(c, typeof(Il2CppFishNet.Object.NetworkObject), "NetworkBehaviours", typeof(Il2CppInterop.Runtime.InteropTypes.Arrays.Il2CppReferenceArray<Il2CppFishNet.Object.NetworkBehaviour>), true, true, false),
+            new NativePropertyContract(c, typeof(Il2CppFishNet.Object.NetworkBehaviour), "NetworkObject", typeof(Il2CppFishNet.Object.NetworkObject), true, false, false),
             new NativeMethodContract(c, typeof(UnityEngine.GameObject), "GetComponentsInChildren", new Type[] { typeof(bool) }, typeof(Il2CppInterop.Runtime.InteropTypes.Arrays.Il2CppArrayBase<Il2CppFishNet.Object.NetworkBehaviour>), false, false) { GenericArguments = new Type[] { typeof(Il2CppFishNet.Object.NetworkBehaviour) } },
             new NativeMethodContract(c, typeof(Il2CppSystem.Object), "GetIl2CppType", Type.EmptyTypes, typeof(Il2CppSystem.Type), false, false),
             new NativePropertyContract(c, typeof(Il2CppSystem.Type), "FullName", typeof(string), true, false, false),
@@ -798,6 +812,22 @@ public static class NativePoliceHqContracts
         const string c = "SyndicateHqInteriorRuntime";
         return new NativeContract[]
         {
+            new NativePropertyContract(c, typeof(global::UnityEngine.Renderer), "isPartOfStaticBatch", typeof(bool), true, false, false) { LookupFlags = NativeContract.PublicMembers },
+            new NativePropertyContract(c, typeof(global::UnityEngine.MeshRenderer), "subMeshStartIndex", typeof(int), true, false, false) { LookupFlags = NativeContract.PublicMembers },
+            new NativePropertyContract(c, typeof(global::UnityEngine.Mesh), "subMeshCount", typeof(int), true, true, false) { LookupFlags = NativeContract.PublicMembers },
+            new NativePropertyContract(c, typeof(global::UnityEngine.Rendering.SubMeshDescriptor), "indexCount", typeof(int), true, true, false) { LookupFlags = NativeContract.PublicMembers },
+            new NativePropertyContract(c, typeof(global::UnityEngine.Rendering.SubMeshDescriptor), "bounds", typeof(global::UnityEngine.Bounds), true, true, false) { LookupFlags = NativeContract.PublicMembers },
+            new NativePropertyContract(c, typeof(global::UnityEngine.Bounds), "max", typeof(global::UnityEngine.Vector3), true, true, false) { LookupFlags = NativeContract.PublicMembers },
+            new NativePropertyContract(c, typeof(global::UnityEngine.Bounds), "size", typeof(global::UnityEngine.Vector3), true, true, false) { LookupFlags = NativeContract.PublicMembers },
+            new NativePropertyContract(c, typeof(global::UnityEngine.Transform), "worldToLocalMatrix", typeof(global::UnityEngine.Matrix4x4), true, false, false) { LookupFlags = NativeContract.PublicMembers },
+            new NativePropertyContract(c, typeof(global::UnityEngine.Transform), "localToWorldMatrix", typeof(global::UnityEngine.Matrix4x4), true, false, false) { LookupFlags = NativeContract.PublicMembers },
+            new NativePropertyContract(c, typeof(global::UnityEngine.Camera), "main", typeof(global::UnityEngine.Camera), true, false, true) { LookupFlags = NativeContract.PublicMembers },
+            new NativePropertyContract(c, typeof(global::UnityEngine.Vector3), "sqrMagnitude", typeof(float), true, false, false) { LookupFlags = NativeContract.PublicMembers },
+            new NativeMethodContract(c, typeof(global::UnityEngine.Mesh), "GetSubMesh", new Type[] { typeof(int) }, typeof(global::UnityEngine.Rendering.SubMeshDescriptor), false, false) { LookupFlags = NativeContract.PublicMembers },
+            new NativeMethodContract(c, typeof(global::UnityEngine.Bounds), "Encapsulate", new Type[] { typeof(global::UnityEngine.Vector3) }, typeof(void), false, false) { LookupFlags = NativeContract.PublicMembers },
+            new NativeMethodContract(c, typeof(global::UnityEngine.Matrix4x4), "op_Multiply", new Type[] { typeof(global::UnityEngine.Matrix4x4), typeof(global::UnityEngine.Matrix4x4) }, typeof(global::UnityEngine.Matrix4x4), true, false) { LookupFlags = NativeContract.PublicMembers },
+            new NativeMethodContract(c, typeof(global::UnityEngine.Matrix4x4), "MultiplyPoint3x4", new Type[] { typeof(global::UnityEngine.Vector3) }, typeof(global::UnityEngine.Vector3), false, false) { LookupFlags = NativeContract.PublicMembers },
+            new NativeMethodContract(c, typeof(global::UnityEngine.Graphics), "DrawMesh", new Type[] { typeof(global::UnityEngine.Mesh), typeof(global::UnityEngine.Matrix4x4), typeof(global::UnityEngine.Material), typeof(int), typeof(global::UnityEngine.Camera), typeof(int) }, typeof(void), true, false) { LookupFlags = NativeContract.PublicMembers },
             new NativeAssignableContract(c, typeof(global::UnityEngine.Component), typeof(global::UnityEngine.Transform), true),
             new NativeAssignableContract(c, typeof(global::UnityEngine.Object), typeof(global::UnityEngine.GameObject), true),
             new NativeAssignableContract(c, typeof(global::UnityEngine.Object), typeof(global::UnityEngine.Transform), true),
@@ -1125,6 +1155,9 @@ public static class NativePoliceHqContracts
         const string c = "SyndicateHqStorageLoadPatch";
         return new NativeContract[]
         {
+            new NativeMethodContract(c, typeof(Il2CppScheduleOne.ObjectScripts.PlaceableStorageEntity), "InitializeGridItem",
+                new[] { typeof(Il2CppScheduleOne.ItemFramework.ItemInstance), typeof(Il2CppScheduleOne.Tiles.Grid), typeof(UnityEngine.Vector2), typeof(int), typeof(string) }, typeof(void), false, false),
+            new NativePropertyContract(c, typeof(Il2CppScheduleOne.Tiles.Grid), "GUID", typeof(Il2CppSystem.Guid), true, false, false),
             new NativeAssignableContract(c, typeof(global::Il2CppScheduleOne.EntityFramework.BuildableItem), typeof(global::Il2CppScheduleOne.ObjectScripts.PlaceableStorageEntity), true),
             new NativeConstructorContract(c, typeof(global::HarmonyLib.HarmonyMethod), new Type[] { typeof(global::System.Reflection.MethodInfo) }),
             new NativeMethodContract(c, typeof(global::HarmonyLib.AccessTools), "Method", new Type[] { typeof(global::System.Type), typeof(string), typeof(global::System.Type[]), typeof(global::System.Type[]) }, typeof(global::System.Reflection.MethodInfo), true, false),

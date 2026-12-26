@@ -210,7 +210,7 @@ public static class Release1LockdownGatePatch
 
     private static void OnUncappedMinPassPostfix(CurfewManager __instance)
     {
-        if (!State.LockdownActive || __instance is null) return;
+        if (!State.LockdownActive || __instance is null || !Platform.FishNetHostGate.IsHostNow()) return;
         try
         {
             var activeSetter = AccessTools.PropertySetter(typeof(CurfewManager), nameof(CurfewManager.IsCurrentlyActive));

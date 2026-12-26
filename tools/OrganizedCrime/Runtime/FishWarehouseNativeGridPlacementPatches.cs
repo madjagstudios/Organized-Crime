@@ -126,7 +126,8 @@ internal static class FishWarehouseNativeGridPlacementPatches
     }
 
     private static bool IsActiveGrid(Grid? grid) =>
-        grid is not null && GetPointer(grid) != IntPtr.Zero && GetPointer(grid) == _gridPointer;
+        grid is not null && GetPointer(grid) != IntPtr.Zero && GetPointer(grid) == _gridPointer &&
+        Platform.FishNetHostGate.IsHostNow();
 
     private static IntPtr GetPointer(Il2CppObjectBase value) => value.Pointer;
 }

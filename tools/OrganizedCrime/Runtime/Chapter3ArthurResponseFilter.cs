@@ -29,6 +29,8 @@ public static class Chapter3ArthurResponseFilter
     /// </summary>
     public static void NoteImpact() => Interlocked.Exchange(ref _impactFlag, 1);
 
+    internal static void Reset() => Interlocked.Exchange(ref _impactFlag, 0);
+
     /// <summary>
     /// Drains one recorded impact: true once per recorded hit, false
     /// when nothing was recorded since the last poll.

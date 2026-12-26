@@ -25,6 +25,7 @@ internal sealed record LifecycleGateStep(string Name, Func<bool> Run);
 internal sealed class LifecycleSlots
 {
     public Action? PrefabUpdate { get; set; }
+    public Action<float>? GuestUpdate { get; set; }
     public Action? HqUpdate { get; set; }
     public Action? ProductionUpdate { get; set; }
     public Action? ProjectorReconcile { get; set; }
@@ -50,6 +51,7 @@ internal sealed class LifecycleSlots
 
 internal sealed class LifecycleTables
 {
+    public Action? PeerHoldRetry { get; init; }
     public Action? PeerStart { get; init; }
     public Action? PeerStop { get; init; }
     public Action? PrefabReset { get; init; }
@@ -74,9 +76,18 @@ internal sealed class LifecycleTables
         var warn = root.Warn;
         return new LifecycleTables
         {
+            PeerHoldRetry = () => Multiplayer.OcPeerHoldStartup.RetryAtSceneLoad(log, warn),
             PeerStart = () => root.PeerSession?.Start(),
             PeerStop = () => root.PeerSession?.Stop(),
-            PrefabReset = () => { root.Prefabs.ResetPreparation(); root.WarehousePrefabClient?.Reset(); root.OfficerPrefabClient?.Reset(); root.CheckpointPrefabClient?.Reset(); },
+            PrefabReset = () =>
+            {
+                LifecycleFanout.ResetSessionFlags();
+                root.PeerSession?.ClearWorld();
+                root.Prefabs.ResetPreparation();
+                root.WarehousePrefabClient?.Reset();
+                root.OfficerPrefabClient?.Reset();
+                root.CheckpointPrefabClient?.Reset();
+            },
             PrefabLoadComplete = () => { root.WarehousePrefabClient?.OnLoadComplete(); root.OfficerPrefabClient?.OnLoadComplete(); root.CheckpointPrefabClient?.OnLoadComplete(); root.FinalizePrefabPreparation(); },
             SaveComplete = new[]
             {
@@ -168,6 +179,7 @@ internal sealed class LifecycleTables
             Update = new LifecycleSlots
             {
                 PrefabUpdate = () => { root.WarehousePrefabClient?.Update(); root.OfficerPrefabClient?.Update(); root.CheckpointPrefabClient?.Update(); root.FinalizePrefabPreparation(); root.PeerSession?.Pump?.Invoke(); },
+                GuestUpdate = delta => root.PeerSession?.UpdateGuest(delta),
                 HqUpdate = () => root.Hq?.Update(),
                 ProductionUpdate = () => root.Production?.Update(),
                 ProjectorReconcile = () => root.Chapter3Projector?.Reconcile(),
@@ -230,12 +242,29 @@ internal sealed class LifecycleFanout
     public void HandleSaveStart()
     {
         OrganizedCrimeLog.FlushWarningSummaries();
+        if (_engine.ReadPeerRole() == "Client") return;
         var timing = _timing();
         timing.Measure("save-start", () =>
         {
             foreach (var step in _tables.SaveStart)
                 timing.Measure(step.Name, step.Run);
         });
+    }
+
+    // A remote joining a running world can receive Main before any local
+    // load callbacks. Prepare only network templates, never local progression.
+    public void HandleMainScene()
+    {
+        if (_engine.ReadPeerRole() != "Client") return;
+        ResetSessionFlags();
+        _tables.PeerStart?.Invoke();
+        _tables.PrefabLoadComplete?.Invoke();
+    }
+
+    internal static void ResetSessionFlags()
+    {
+        Chapter3ArthurResponseFilter.Reset();
+        OcCheckpointSwapState.Clear();
     }
 
     public void HandlePreLoad()
@@ -258,8 +287,11 @@ internal sealed class LifecycleFanout
 
     public void HandleLoadComplete()
     {
+        // Fallback if the scene callback was missed; the shared retry is one-shot.
+        _tables.PeerHoldRetry?.Invoke();
         _tables.PeerStart?.Invoke();
         _tables.PrefabLoadComplete?.Invoke();
+        if (_engine.ReadPeerRole() == "Client") return;
         var timing = _timing();
         timing.Measure("load-complete", () =>
         {
@@ -296,6 +328,12 @@ internal sealed class LifecycleFanout
     {
         var slots = _tables.Update;
         slots.PrefabUpdate?.Invoke();
+        if (_engine.ReadPeerRole() == "Client")
+        {
+            slots.GuestUpdate?.Invoke(_engine.DeltaTime());
+            slots.QaPoll?.Invoke();
+            return;
+        }
         slots.HqUpdate?.Invoke();
         // Chapter 3 reconciles after Release 1 every frame: Nell's decision toasts must
         // defer to vanilla or Release 1 ownership decided this same frame.
@@ -359,6 +397,7 @@ internal sealed class LifecycleFanout
 
     public void OnGUI()
     {
+        if (_engine.ReadPeerRole() == "Client") return;
         _tables.Update.HqGui?.Invoke();
         _tables.Update.ProductionGui?.Invoke();
         _tables.Update.DockGui?.Invoke();

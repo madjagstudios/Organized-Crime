@@ -51,9 +51,9 @@ internal sealed record Chapter4Site(Release1WorldPoint Root, Release1WorldPoint 
     internal bool NeedsLanding => Loading && Valid && Player.Y is > -4 and < 1 &&
         (Player.X is >= -42 and <= -36 && Player.Z is >= 178 and <= 186 ||
          Player.X is >= -64 and <= -28 && Player.Z is >= 186 and <= 222);
-    internal static bool CanUseSlot(string? folder, bool solo)
+    internal static bool CanUseSlot(string? folder, bool hostOwned)
     {
-        if (!solo || string.IsNullOrWhiteSpace(folder) || !System.IO.Path.IsPathFullyQualified(folder) ||
+        if (!hostOwned || string.IsNullOrWhiteSpace(folder) || !System.IO.Path.IsPathFullyQualified(folder) ||
             !LocalPressureHostIdentity.TryGetCanonicalHostIdentity(folder, out _)) return false;
         var name = System.IO.Path.GetFileName(System.IO.Path.TrimEndingDirectorySeparator(folder));
         return int.TryParse(name.AsSpan("SaveGame_".Length), System.Globalization.NumberStyles.None,

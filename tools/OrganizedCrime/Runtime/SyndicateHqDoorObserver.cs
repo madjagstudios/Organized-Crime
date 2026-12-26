@@ -262,8 +262,10 @@ public sealed class SyndicateHqDoorObserver : ISyndicateHqDoorSource, IDisposabl
         resolution = null;
         try
         {
+            const string shell = SyndicateHqContract.NightclubShellPath;
+            var name = shell[(shell.LastIndexOf('/') + 1)..];
             var shellPaths = Resources.FindObjectsOfTypeAll<GameObject>()
-                .Where(gameObject => !UnityLife.IsUnityNull(gameObject) && gameObject.scene.IsValid())
+                .Where(gameObject => !UnityLife.IsUnityNull(gameObject) && gameObject.name == name && gameObject.scene.IsValid())
                 .Select(gameObject => GetTransformPath(gameObject.transform))
                 .Where(path => string.Equals(path, SyndicateHqContract.NightclubShellPath, StringComparison.Ordinal))
                 .ToArray();

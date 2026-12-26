@@ -14,11 +14,11 @@ internal sealed class FederalEnforcement
     // prefixes affect only the exact components suspended by this host.
     private static readonly HashSet<IntPtr> Paused = new();
     private static bool _installed;
-    private static bool PermitWork(Il2CppScheduleOne.Employees.Employee __instance) => !Paused.Contains(__instance.Pointer);
-    private static bool PermitContract(Dealer __instance) => !Paused.Contains(__instance.Pointer);
-    private static bool PermitSchedule(NPCScheduleManager __instance) => !Paused.Contains(__instance.Pointer);
+    private static bool PermitWork(Il2CppScheduleOne.Employees.Employee __instance) => !Paused.Contains(__instance.Pointer) || !Platform.FishNetHostGate.IsHostNow();
+    private static bool PermitContract(Dealer __instance) => !Paused.Contains(__instance.Pointer) || !Platform.FishNetHostGate.IsHostNow();
+    private static bool PermitSchedule(NPCScheduleManager __instance) => !Paused.Contains(__instance.Pointer) || !Platform.FishNetHostGate.IsHostNow();
     private static bool PermitBehaviour(Il2CppScheduleOne.NPCs.Behaviour.NPCBehaviour __instance) =>
-        !Paused.Contains(__instance.Pointer);
+        !Paused.Contains(__instance.Pointer) || !Platform.FishNetHostGate.IsHostNow();
 
     private static void Install()
     {

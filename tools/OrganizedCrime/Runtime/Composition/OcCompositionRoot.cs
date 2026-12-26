@@ -204,6 +204,10 @@ internal sealed class OcCompositionRoot
 
         WarehouseModule.Build(this, engine, chapter3, log, warn);
         PeerSession = engine.CreatePeerSession(Prefabs);
+        PeerSession?.BindWorld(() => new Core.Multiplayer.OcWorldState(
+            Hq?.Service.PresentedOffice == true, Hq?.Service.PresentedAccess == true,
+            PropertyHost?.PresentedRoom == true, PropertyHost?.PresentedBays == true,
+            Dock?.PresentedPier ?? default));
 
         engine.SubscribeSaveComplete(Lifecycle.HandleSaveComplete);
         engine.SubscribeSaveStart(Lifecycle.HandleSaveStart);
@@ -231,6 +235,7 @@ internal sealed class OcCompositionRoot
 
     public void Teardown()
     {
+        LifecycleFanout.ResetSessionFlags();
         PeerSession?.Dispose();
         PeerSession = null;
         MultiplayerQaAccess.ReadServices = null;

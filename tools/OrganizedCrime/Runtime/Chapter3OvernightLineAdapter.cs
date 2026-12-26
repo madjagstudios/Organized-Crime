@@ -58,13 +58,17 @@ public sealed class Chapter3OvernightLineAdapter : IDisposable
 
     private void HandlePreLoad() => UnsubscribeSleep();
 
-    private void HandleLoadComplete() => SubscribeSleep();
+    private void HandleLoadComplete()
+    {
+        if (Platform.FishNetHostGate.IsHostNow()) SubscribeSleep();
+        else UnsubscribeSleep();
+    }
 
     private void HandlePreSceneChange() => UnsubscribeSleep();
 
     private void HandleSleepStart()
     {
-        if (_disposed)
+        if (_disposed || !Platform.FishNetHostGate.IsHostNow())
             return;
 
         try

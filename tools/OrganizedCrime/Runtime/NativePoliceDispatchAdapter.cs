@@ -25,9 +25,12 @@ internal sealed class OcNativeDispatchPoolGuard
     }
 
     internal void Dispatch<T>(Func<int> count, Func<int, T?> read,
-        Func<T, long> pointer, Action dispatch) where T : class
+        Func<T, long> pointer, Action dispatch, Action<string>? trace = null) where T : class
     {
+        void Trace(string stage) { try { if (trace is not null) trace(stage); } catch { } }
+        Trace("pool sweep enter");
         _pools?.PollOfficerPools();
+        Trace("pool sweep return");
         // Native Dispatch chooses from its real pool, not our filtered snapshot.
         // If sweep/removal failed, refuse rather than expose an owned clone to it.
         for (var i = 0; i < count(); i++)
@@ -36,7 +39,10 @@ internal sealed class OcNativeDispatchPoolGuard
             if (officer is not null && (_pools?.IsOwnedOfficer(pointer(officer)) ?? false))
                 throw new InvalidOperationException("OC-owned officer remains in native dispatch pool.");
         }
+        Trace("pool guard return");
+        Trace("native Dispatch enter");
         dispatch();
+        Trace("native Dispatch return");
     }
 }
 
@@ -86,7 +92,7 @@ internal sealed class NativePoliceDispatchBoundary : INativePoliceDispatchBounda
         try
         {
             var player = (Player)canonicalTarget;
-            isServerInitialized = player.IsServerInitialized;
+            isServerInitialized = Platform.FishNetHostGate.IsHostPlayer(player.IsServerInitialized, player.IsLocalPlayer, player.Connection);
             connection = player.Connection;
             playerCode = player.PlayerCode?.Trim();
             failure = string.Empty;
@@ -142,7 +148,8 @@ internal sealed class NativePoliceDispatchBoundary : INativePoliceDispatchBounda
         var canonicalTarget = (Player)canonicalTargetHandle;
         PoolGuard.Dispatch(() => station.OfficerPool.Count, i => station.OfficerPool[i],
             officer => officer.Pointer.ToInt64(),
-            () => { station.Dispatch(2, canonicalTarget, PoliceStation.EDispatchType.UseVehicle, false); });
+            () => { station.Dispatch(2, canonicalTarget, PoliceStation.EDispatchType.UseVehicle, false); },
+            stage => OrganizedCrimeLog.Receipt("OC dispatch trace: " + stage));
     }
 }
 
@@ -151,23 +158,26 @@ public sealed class NativePoliceDispatchAdapter : INativeLawResponseAdapter
     private readonly ILocalPressureRuntimeHostAdapter _runtimeHost;
     private readonly INativePoliceDispatchBoundary _nativeBoundary;
     private readonly Action<string> _log;
+    private readonly Action<string>? _trace;
     private bool _morePatrolsSuppressionLogged;
 
     public NativePoliceDispatchAdapter(
         ILocalPressureRuntimeHostAdapter runtimeHost,
         Action<string>? log = null)
-        : this(runtimeHost, new NativePoliceDispatchBoundary(), log)
+        : this(runtimeHost, new NativePoliceDispatchBoundary(), log,
+            stage => OrganizedCrimeLog.Receipt("OC dispatch trace: " + stage))
     {
     }
 
     internal NativePoliceDispatchAdapter(
         ILocalPressureRuntimeHostAdapter runtimeHost,
         INativePoliceDispatchBoundary nativeBoundary,
-        Action<string>? log = null)
+        Action<string>? log = null, Action<string>? trace = null)
     {
         _runtimeHost = runtimeHost ?? throw new ArgumentNullException(nameof(runtimeHost));
         _nativeBoundary = nativeBoundary ?? throw new ArgumentNullException(nameof(nativeBoundary));
         _log = log ?? (_ => { });
+        _trace = trace;
     }
 
     internal void ConfigureOfficerPools(IOcOfficerPoolRecoveryWorld? pools)
@@ -176,8 +186,11 @@ public sealed class NativePoliceDispatchAdapter : INativeLawResponseAdapter
             native.PoolGuard.Configure(pools);
     }
 
+    private void Trace(string stage) { try { if (_trace is not null) _trace(stage); } catch { } }
+
     public NativeLawResponseResult TryRequest(NativeLawResponseRequest request)
     {
+        Trace("adapter enter");
         if (!TryReadAuthoritativeSinglePlayerHost(request, out var sample, out var hostFailure))
             return hostFailure!;
         if (IsMorePatrolsPresent())
@@ -188,7 +201,9 @@ public sealed class NativePoliceDispatchAdapter : INativeLawResponseAdapter
         object? station;
         try
         {
+            Trace("station lookup enter");
             station = _nativeBoundary.GetClosestPoliceStation(target);
+            Trace("station lookup return");
         }
         catch (Exception exception)
         {
@@ -198,8 +213,10 @@ public sealed class NativePoliceDispatchAdapter : INativeLawResponseAdapter
         if (station is null)
             return Result(NativeLawResponseResultState.AdapterUnavailable, request, "closest police station was unavailable");
 
+        Trace("preflight enter");
         if (!_nativeBoundary.TrySnapshot(station, out var before))
             return Result(NativeLawResponseResultState.AdapterUnavailable, request, "station preflight could not be observed");
+        Trace("preflight return");
         if (before.OfficerIdentities.Count < 2 || before.AvailableVehicleCount < 1)
             return UnavailableCapacity(request, before);
 
@@ -212,7 +229,10 @@ public sealed class NativePoliceDispatchAdapter : INativeLawResponseAdapter
             return AdapterFailure(request, "Dispatch", exception);
         }
 
-        return _nativeBoundary.TrySnapshot(station, out var after)
+        Trace("outcome snapshot enter");
+        var observed = _nativeBoundary.TrySnapshot(station, out var after);
+        Trace("outcome snapshot return");
+        return observed
             ? NativeDispatchOutcomeEvaluator.Evaluate(before, after, request.Profile, request.CorrelationId)
             : Result(NativeLawResponseResultState.InconclusiveOutcome, request, "post-dispatch outcome was unavailable");
     }

@@ -104,7 +104,7 @@ public sealed class SyndicateHqNativeStorageBoundary : ISyndicateHqNativeStorage
         return true;
     }
     private const string GridRootName = "OC_SyndicateHQ_StorageGrid";
-    private const string GridGuid = "7ce4e626-4438-48c4-a88a-c1b47f99d66f";
+    internal const string GridGuid = "7ce4e626-4438-48c4-a88a-c1b47f99d66f";
     private const int GridWidth = SyndicateHqStorageGridContract.Width;
     private const int GridDepth = SyndicateHqStorageGridContract.Depth;
     private const BindingFlags MemberFlags = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;

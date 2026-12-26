@@ -12,6 +12,18 @@ public sealed class Oc185WarehouseCharacterizationTests
         "tools", "OrganizedCrime", "Runtime", "Multiplayer", "WarehouseNetworkPrefab.cs");
 
     [Fact]
+    public void Guest_property_has_inactive_display_dependencies_before_registration()
+    {
+        var prepare = CompositionAssertions.Slice(Host, "private bool PrepareLocalPrefab()", "public void ResetGuestPrefab()");
+        Ordered(prepare, "WarehouseNetworkPrefab.Create(", "WarehouseNetworkPrefab.ApplyIdentity(",
+            "WarehouseNetworkPrefab.ReadPeerRole() == \"Client\"", "PreparePropertyDisplay(_guestPrefab.Root, _guestPrefab.Property)",
+            "bounds.TryAttach(_guestPrefab.Property)", "spawns.TryAttach(new FishWarehousePropertySpawnTarget(_guestPrefab.Property)",
+            "points.TryAttach(new FishWarehousePropertyInfrastructureTarget(_guestPrefab.Property))",
+            "WarehouseNetworkPrefab.UpdateBehaviours(", "_prefabs.RegisterWarehouse(");
+        Assert.DoesNotContain("InitializeSaveable(", prepare);
+    }
+
+    [Fact]
     public void Oc185_host_start_keeps_single_player_stage_order()
     {
         var start = CompositionAssertions.Slice(Host, "public RuntimePropertyHostResult Start(", "// StartPreconditions");

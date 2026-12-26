@@ -17,6 +17,9 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <Compile Include="../../tools/OrganizedCrime/Runtime/Multiplayer/OcPeerMatchPolicy.cs" Link="Runtime/Multiplayer/OcPeerMatchPolicy.cs" />
+    <Compile Include="../../tools/OrganizedCrime/Runtime/Multiplayer/OcNativeRegistrationLatch.cs" Link="Runtime/Multiplayer/OcNativeRegistrationLatch.cs" />
+    <Compile Include="../../tools/OrganizedCrime/Runtime/Multiplayer/OcPeerConnectionClassifier.cs" Link="Runtime/Multiplayer/OcPeerConnectionClassifier.cs" />
     <Compile Include="..\..\tools\OrganizedCrime\Runtime\Multiplayer\OcPeerSessionActivity.cs" Link="Runtime\Multiplayer\OcPeerSessionActivity.cs" />
     <Compile Include="..\..\tools\OrganizedCrime\Runtime\Multiplayer\OcHelloBroadcast.cs" Link="Runtime\Multiplayer\OcHelloBroadcast.cs" />
     <Compile Include="..\..\tools\OrganizedCrime\Runtime\Multiplayer\OcBroadcastCodec.cs" Link="Runtime\Multiplayer\OcBroadcastCodec.cs" />
@@ -26,7 +29,6 @@
 
     <Compile Include="..\..\tools\OrganizedCrime\Runtime\Multiplayer\OcPeerHostHandshake.cs" Link="Runtime\Multiplayer\OcPeerHostHandshake.cs" />
     <Compile Include="..\..\tools\OrganizedCrime\Runtime\Multiplayer\OcPeerAdmissionClient.cs" Link="Runtime\Multiplayer\OcPeerAdmissionClient.cs" />
-    <Compile Include="..\..\tools\OrganizedCrime\Runtime\Multiplayer\OcPeerReadyCondition.cs" Link="Runtime\Multiplayer\OcPeerReadyCondition.cs" />
     <Compile Include="..\..\tools\OrganizedCrime\Runtime\Multiplayer\OcPeerObserverHold.cs" Link="Runtime\Multiplayer\OcPeerObserverHold.cs" />
     <Compile Include="..\..\tools\OrganizedCrime\Runtime\Multiplayer\OcPeerAdmissionHost.cs" Link="Runtime\Multiplayer\OcPeerAdmissionHost.cs" />
     <Compile Include="..\..\tools\OrganizedCrime\Runtime\Multiplayer\OcPeerHoldStartup.cs" Link="Runtime\Multiplayer\OcPeerHoldStartup.cs" />

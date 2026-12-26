@@ -6,6 +6,29 @@ namespace OrganizedCrime.Tests;
 public sealed class FishWarehouseGarageOpeningSafetyDefinitionTests
 {
     [Fact]
+    public void Multiplayer_preselection_keeps_both_doors_the_panel_and_ambiguous_duplicates()
+    {
+        const string path = FishWarehouseGarageOpeningDefinition.ApprovedGarageDoorRootPath;
+        const string other = FishWarehouseGarageOpeningDefinition.ApprovedAlternateRootPath;
+        string primary = path.Split('/').Last();
+        var nodes = new[]
+        {
+            Node(path, primary, null),
+            Node(path + "/" + primary, primary, path),
+            Node(other, other.Split('/').Last(), null),
+            Node("Map/Somewhere/" + primary, primary, "Map/Somewhere"),
+            Node(path + "/Trim", "Trim", path)
+        };
+        var matches = nodes.Where(n => FishWarehouseGarageSceneSelectionDefinition.IsCandidateName(n.Name)).ToList();
+        Assert.Equal(4, matches.Count);
+        Assert.True(FishWarehouseGarageSceneSelectionDefinition.TrySelect(nodes, out var expected));
+        Assert.True(FishWarehouseGarageSceneSelectionDefinition.TrySelect(matches, out var found));
+        Assert.Equal(expected, found);
+        matches.Add(matches[1]);
+        Assert.False(FishWarehouseGarageSceneSelectionDefinition.TrySelect(matches, out _));
+    }
+
+    [Fact]
     public void Projects_the_rotated_live_panel_envelope_against_its_separate_north_plane()
     {
         var anchor = new FishWarehouseAnchorFrame(

@@ -6,6 +6,21 @@ namespace OrganizedCrime.Tests;
 
 public sealed class SyndicateHqContractTests
 {
+    [Fact]
+    public void Batched_furniture_uses_only_the_renderers_own_valid_sections()
+    {
+        Assert.True(SyndicateHqNativePropPlacement.ValidRange(8, 2, 10));
+        Assert.False(SyndicateHqNativePropPlacement.ValidRange(9, 2, 10));
+        Assert.False(SyndicateHqNativePropPlacement.ValidRange(-1, 1, 10));
+        Assert.False(SyndicateHqNativePropPlacement.ValidRange(1, 0, 10));
+        Assert.False(SyndicateHqNativePropPlacement.ValidRange(int.MaxValue, 2, int.MaxValue));
+        Assert.True(SyndicateHqNativePropPlacement.FitsFixture(6, 2, .5f));
+        Assert.False(SyndicateHqNativePropPlacement.FitsFixture(6, 2, 34));
+        Assert.False(SyndicateHqNativePropPlacement.FitsFixture(6, 380 * 380, 0));
+        Assert.False(SyndicateHqNativePropPlacement.FitsFixture(6, float.NaN, 0));
+        Assert.False(SyndicateHqNativePropPlacement.FitsFixture(float.PositiveInfinity, 2, 0));
+    }
+
     private const string PlayerId = "76561190000000001";
 
     [Fact]

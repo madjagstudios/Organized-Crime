@@ -79,7 +79,7 @@ internal static class OcCheckpointSwapPatch
         __state = OcCheckpointSwap.None;
         try
         {
-            if (__instance is null || __instance == null)
+            if (__instance is null || __instance == null || !Platform.FishNetHostGate.IsHostNow())
                 return true;
             var npc = __instance.Npc;
             if (npc is null || npc == null)

@@ -11,6 +11,70 @@ namespace OrganizedCrime.Tests;
 
 public sealed class LifecycleFanoutTests
 {
+    [Theory]
+    [InlineData("Client", true)]
+    [InlineData("ListenHost", false)]
+    [InlineData("Server", false)]
+    [InlineData("UNKNOWN", false)]
+    public void Remote_main_scene_prepares_only_guest_prefabs_even_without_a_local_save(string role, bool guest)
+    {
+        var ran = new List<string>();
+        var engine = new FakeOcEngineAdapters { PeerRoleResult = role };
+        var fanout = CreateFanout(new LifecycleTables
+        {
+            PeerStart = RecSlot(ran, "start"),
+            PrefabLoadComplete = RecSlot(ran, "register"),
+            LoadCompleteMain = new[] { Rec(ran, "story") },
+            SaveStart = new[] { Rec(ran, "save") },
+        }, engine);
+        fanout.HandleMainScene();
+        Assert.Equal(guest ? new[] { "start", "register" } : Array.Empty<string>(), ran);
+    }
+
+    [Fact]
+    public void Client_save_and_load_events_never_run_host_services_or_sidecars()
+    {
+        var ran = new List<string>();
+        var fanout = CreateFanout(new LifecycleTables
+        {
+            PeerStart = RecSlot(ran, "start"),
+            PrefabLoadComplete = RecSlot(ran, "register"),
+            SaveStart = new[] { Rec(ran, "save") },
+            SaveComplete = new[] { Rec(ran, "write") },
+            LoadCompleteMain = new[] { Rec(ran, "story") },
+            LoadCompleteTail = RecSlot(ran, "tail"),
+        }, new FakeOcEngineAdapters { PeerRoleResult = "Client", IsHostResult = false });
+        fanout.HandleLoadComplete();
+        fanout.HandleSaveStart();
+        fanout.HandleSaveComplete();
+        Assert.Equal(new[] { "start", "register" }, ran);
+    }
+
+    [Fact]
+    public void Connected_guest_updates_only_network_world_and_read_only_qa()
+    {
+        var ran = new List<string>();
+        Action forbidden = () => throw new InvalidOperationException("Host callback on guest.");
+        var fanout = CreateFanout(new LifecycleTables
+        {
+            Update = new LifecycleSlots
+            {
+                PrefabUpdate = RecSlot(ran, "prefabs"),
+                GuestUpdate = _ => ran.Add("guest"),
+                HqUpdate = forbidden, ProductionUpdate = forbidden, ProjectorReconcile = forbidden,
+                ArthurPoll = forbidden, EmergencyPoll = forbidden, ChiefUpdate = forbidden,
+                ReadinessPump = forbidden, WarehouseUpdate = forbidden, ReplayUpdate = forbidden,
+                WarehouseBuildPoll = forbidden, DemandPoll = forbidden, PatrolPoll = forbidden,
+                RosterUpdate = forbidden, CheckpointsUpdate = forbidden, EnsureUi = forbidden,
+                DockUpdate = forbidden, HqGui = forbidden, ProductionGui = forbidden, DockGui = forbidden,
+                QaPoll = RecSlot(ran, "qa")
+            }
+        }, new FakeOcEngineAdapters { PeerRoleResult = "Client", IsHostResult = false });
+        fanout.Update();
+        fanout.OnGUI();
+        Assert.Equal(new[] { "prefabs", "guest", "qa" }, ran);
+    }
+
     private static LifecycleFanout CreateFanout(LifecycleTables tables, FakeOcEngineAdapters engine) =>
         new(tables, engine, () => OrganizedCrimeTimingReceipts.Disabled);
 
@@ -19,6 +83,31 @@ public sealed class LifecycleFanoutTests
 
     private static Action RecSlot(List<string> ran, string name) =>
         () => ran.Add(name);
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Oc185_load_complete_retries_hold_before_peer_start_preparation_and_spawns(bool passes)
+    {
+        var hold = new OrganizedCrime.Runtime.Multiplayer.OcPeerAdmissionHost();
+        var ran = new List<string>();
+        var fanout = CreateFanout(new LifecycleTables
+        {
+            PeerHoldRetry = () =>
+            {
+                Assert.False(hold.HoldAvailable);
+                ran.Add("retry");
+                hold.Initialize(() => passes, _ => { });
+            },
+            PeerStart = () => { Assert.Equal(passes, hold.HoldAvailable); ran.Add("peer"); },
+            PrefabLoadComplete = () => { Assert.Equal(passes, hold.HoldAvailable); ran.Add("prefabs"); },
+            LoadCompletePrepare = new LifecycleGateStep("prepare", () =>
+            { Assert.Equal(passes, hold.HoldAvailable); ran.Add("prepare"); return true; }),
+            LoadCompleteMain = new[] { Rec(ran, "spawn") },
+        }, new FakeOcEngineAdapters());
+        fanout.HandleLoadComplete();
+        Assert.Equal(new[] { "retry", "peer", "prefabs", "prepare", "spawn" }, ran);
+    }
 
     [Fact]
     public void SaveComplete_runs_steps_in_order_on_host_and_reads_host_once()

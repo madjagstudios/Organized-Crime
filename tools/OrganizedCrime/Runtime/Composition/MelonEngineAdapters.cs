@@ -46,7 +46,9 @@ internal sealed class MelonEngineAdapters : IOcEngineAdapters
     public Release1QuestPersistencePolicy ReadQuestPolicy() => Release1QuestPersistencePolicyPreference.Read();
 
     public Multiplayer.IOcPeerSession CreatePeerSession(Multiplayer.OcPrefabRegistry prefabs) =>
-        new Multiplayer.OcPeerNetworkSession(prefabs, typeof(OrganizedCrimeMod).Assembly.GetCustomAttributes(typeof(MelonLoader.MelonInfoAttribute), false).Cast<MelonLoader.MelonInfoAttribute>().Single().Version);
+        new Multiplayer.OcPeerNetworkSession(prefabs, typeof(OrganizedCrimeMod).Assembly.GetCustomAttributes(typeof(MelonLoader.MelonInfoAttribute), false).Cast<MelonLoader.MelonInfoAttribute>().Single().Version,
+            () => new Multiplayer.OcGuestWorld(OrganizedCrimeLog.Receipt, OrganizedCrimeLog.Warning,
+                Chapter4DockWorld.GuestHudReady, () => IsKeyDown(KeyCode.F5)));
 
     public string ReadPeerRole() => Multiplayer.WarehouseNetworkPrefab.ReadPeerRole();
     public bool IsHost() => FishNetHostGate.IsHostNow();
@@ -55,10 +57,17 @@ internal sealed class MelonEngineAdapters : IOcEngineAdapters
     public FederalRaidScene CreateFederalRaids(OcOfficerRosterService roster, Action<string> log) =>
         new(roster, Chapter4DockWorld.Hires, log);
 
-    private string? SoloSave()
+    private readonly SyndicateHqHostContextAdapter _dockOwner = new();
+    private string? HostSave()
     {
         var folder = ActiveSaveFolder();
-        return folder != null && Chapter4Site.CanUseSlot(folder, FederalRaidScene.SoloHost) ? folder : null;
+        if (folder == null || !IsHost()) return null;
+        // Keep the solo load path while the local player is spawning. A
+        // connected guest must never select a different inventory or save.
+        var owner = FederalRaidScene.SoloHost ||
+            (_dockOwner.TryRead(out var host) == Release1StoryHostContextReadStatus.Ready &&
+             Chapter4Site.SameSlot(folder, host.ActiveSaveFolder));
+        return Chapter4Site.CanUseSlot(folder, owner) ? folder : null;
     }
 
     public Func<Chapter4Site?> CreateDockReader(Action<string> log)
@@ -69,7 +78,7 @@ internal sealed class MelonEngineAdapters : IOcEngineAdapters
         string? bound = null;
         return () =>
         {
-            var current = SoloSave();
+            var current = HostSave();
             if (current == null)
             {
                 world = null;
@@ -78,7 +87,7 @@ internal sealed class MelonEngineAdapters : IOcEngineAdapters
             if (world == null || !Chapter4Site.SameSlot(bound, current))
             {
                 bound = current;
-                world = new Chapter4DockWorld(current, SoloSave, log);
+                world = new Chapter4DockWorld(current, HostSave, log);
             }
             return world.Read();
         };
@@ -180,7 +189,7 @@ internal sealed class MelonEngineAdapters : IOcEngineAdapters
         new S1ApiChapter3PursuitHold(warn);
 
     public IFishWarehousePropertyHost CreatePropertyHost(Multiplayer.OcPrefabRegistry prefabs) =>
-        new RuntimePropertyHost(prefabs, () => SoloSave() != null);
+        new RuntimePropertyHost(prefabs, () => HostSave() != null);
     public ILocalPressureRuntimeHostAdapter CreateLawHostAdapter(Action<string>? log) =>
         new LocalPressureHostLifecycleAdapter(log);
 

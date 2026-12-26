@@ -59,7 +59,7 @@ public sealed class MultiplayerQaConsoleCommand : BaseConsoleCommand
         var lines = new List<string>
         {
             MultiplayerQaStatus.FormatPeer(server, client, players),
-            "MP scope: multiplayer gameplay is unsupported; existing single-player and >1 player gates remain enabled. Server-only execution is unsupported."
+            "MP scope: experimental listen-host co-op. The host controls OC progress. WorldReady confirms a host snapshot only. Dedicated servers are unsupported."
         };
         var services = MultiplayerQaAccess.ReadServices;
         if (services is null) lines.Add("MP services: UNKNOWN (composition not constructed).");

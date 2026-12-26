@@ -23,10 +23,11 @@ public sealed class Oc185HandshakeNativeTests
         Assert.Contains("_server.OnRemoteConnectionState += _remoteState", source);
         Assert.Contains("_client.OnClientConnectionState += _clientState", source);
         Assert.Contains("_server!.RegisterBroadcast(_hello, true)", source);
-        Assert.Contains("_connections[token].Disconnect(true)", source);
+        Assert.Contains("OcPeerObserverHold.Disconnected(connection)", source);
+        Assert.Contains("connection.Disconnect(immediately: false)", source);
         Assert.Contains("() => _client?.StopConnection()", source);
         Assert.Contains("_host.Disconnected(connection.ClientId, token)", source);
-        Assert.Contains("_server!.Objects.RebuildObservers(_connections[token], false)", source);
+        Assert.Contains("OcPeerObserverHold.Admit(_connections[token])", source);
         Assert.Contains("now + TimeSpan.FromSeconds(1)", source);
         Assert.Contains("OcPeerObserverHold.CountObservers(_connections[token])", source);
     }

@@ -13,6 +13,8 @@ public interface IFishWarehousePropertyHost : IRuntimePropertyHost, IFishWarehou
     public static IReadOnlyList<Native.NativeContract> Contracts => Native.NativeCompositionContracts.IFishWarehousePropertyHost();
 
     bool CanRestoreDeliveries { get; }
+    bool PresentedRoom => false;
+    bool PresentedBays => false;
     bool TryPlaceEmployeeHome();
     IFishWarehouseEmployeeCapacitySource? EmployeeCapacitySource { get; set; }
     Property? CurrentProperty { get; }

@@ -69,8 +69,11 @@ public sealed class Oc185OfficerCompositionTests
         Assert.Contains("_context._sourceSelection.Select(candidates.Select(candidate => candidate.Id))", select);
         Assert.Contains("_context._ownPointers.Contains(pointer)", select);
         Assert.Contains("templatePointer.Value == pointer", select);
-        Assert.Contains("IsPooled(pointer)", select);
-        Assert.Contains("IsAvatarActive(candidate)", select);
+        Assert.Contains("IsSceneTemplate(id, candidate.NetworkObject?.SceneId ?? 0)", select);
+        Assert.Contains("!authored && IsPooled(pointer)", select);
+        Assert.Contains("!authored && !IsAvatarActive(candidate)", select);
+        Assert.DoesNotContain("SetActive(", select);
+        Assert.Contains("OcOfficerSpawner.WakeTargets(templateRoot, officers[0])", builder);
         Assert.Contains("HasAppearanceData(candidate)", select);
         Assert.Contains("TryChooseCloneRoot(candidate", select);
         var ensure = CompositionAssertions.Slice(builder, "private OcOfficerWorldStatus TryEnsureLocalTemplate(", "public OcOfficerWorldStatus TryDestroyTemplate(");

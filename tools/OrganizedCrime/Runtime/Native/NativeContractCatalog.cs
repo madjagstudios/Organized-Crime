@@ -6,8 +6,6 @@ public static class NativeContractCatalog
 {
     public static IEnumerable<NativeContractSet> Create() => new NativeContractSet[]
     {
-        new("OcPeerReadyCondition", () => NativeMultiplayerContracts.OcPeerReadyCondition())
-            { SourcePath = "tools/OrganizedCrime/Runtime/Multiplayer/OcPeerReadyCondition.cs" },
         new("OcPeerObserverHold", () => NativeMultiplayerContracts.OcPeerObserverHold())
             { SourcePath = "tools/OrganizedCrime/Runtime/Multiplayer/OcPeerObserverHold.cs" },
         new("WarehouseNetworkPrefab", () => NativeMultiplayerContracts.WarehouseNetworkPrefab())
@@ -34,6 +32,8 @@ public static class NativeContractCatalog
             { SourcePath = "tools/OrganizedCrime/Runtime/Multiplayer/OcHelloBroadcast.cs" },
         new("OcPeerNetworkSession", () => NativePeerHandshakeContracts.OcPeerNetworkSession())
             { SourcePath = "tools/OrganizedCrime/Runtime/Multiplayer/OcPeerNetworkSession.cs" },
+        new("OcPeerConnectionClassifier", () => NativePeerHandshakeContracts.OcPeerConnectionClassifier())
+            { SourcePath = "tools/OrganizedCrime/Runtime/Multiplayer/OcPeerConnectionClassifier.cs" },
         new("FishNetHostGate", () => NativePoliceHqContracts.FishNetHostGate())
             { SourcePath = "tools/OrganizedCrime/Runtime/Platform/FishNetHostGate.cs" },
         new("FishWarehouseBuildSurfaceHost", () => NativeWarehouseContracts.FishWarehouseBuildSurfaceHost())

@@ -14,6 +14,13 @@ public sealed class SyndicateHqInteriorRuntime : ISyndicateHqInterior, IDisposab
     private GameObject? _root;
     private readonly Dictionary<string, Transform> _markers = new(StringComparer.Ordinal);
     private readonly Dictionary<SyndicateHqMaterialRole, Material> _materials = new();
+    // Static batching replaces an object's MeshFilter with an entire region.
+    // Retain only its renderer's submesh range, exactly as the Dock does for
+    // containers. The borrowed mesh and materials always belong to the game.
+    private sealed record Fixture(string Prop, Transform Placement, Matrix4x4 SourceInverse,
+        Mesh Mesh, int First, Material[] Materials, Bounds WorldBounds);
+    private readonly List<Fixture> _fixtures = new();
+    private bool _drawFailed;
     private bool _destroyPending;
     private bool _disposed;
 
@@ -158,6 +165,8 @@ public sealed class SyndicateHqInteriorRuntime : ISyndicateHqInterior, IDisposab
     {
         _storage?.DisableInteractions();
         _markers.Clear();
+        _fixtures.Clear();
+        _drawFailed = false;
         if (UnityLife.IsAlive(_root) && !_destroyPending)
         {
             UnityEngine.Object.Destroy(_root);
@@ -282,15 +291,22 @@ public sealed class SyndicateHqInteriorRuntime : ISyndicateHqInterior, IDisposab
             definition.YawDegrees,
             definition.RollDegrees);
         container.transform.localScale = Vector3.one * definition.UniformScale;
-        CloneVisualTree(source.transform, container.transform, true, definition.KeepColliders, definition.IncludeInactiveChildren);
+        int first = _fixtures.Count;
+        CloneVisualTree(source.transform, container.transform, true, definition.KeepColliders, definition.IncludeInactiveChildren, definition.Name);
 
         var renderers = container.GetComponentsInChildren<Renderer>(includeInactive: true)
             .Where(renderer => !UnityLife.IsUnityNull(renderer))
             .ToArray();
-        if (renderers.Length == 0)
+        var pieces = renderers.Select(r => r.bounds).ToList();
+        for (int index = first; index < _fixtures.Count; index++)
+        {
+            var fixture = _fixtures[index];
+            pieces.Add(PlacedBounds(fixture.WorldBounds, fixture.Placement.localToWorldMatrix * fixture.SourceInverse));
+        }
+        if (pieces.Count == 0)
             throw new InvalidOperationException($"Native HQ prop '{definition.Name}' had no visual renderers.");
-        var bounds = renderers[0].bounds;
-        foreach (var renderer in renderers.Skip(1)) bounds.Encapsulate(renderer.bounds);
+        var bounds = pieces[0];
+        foreach (var piece in pieces.Skip(1)) bounds.Encapsulate(piece);
         var target = _root.transform.TransformPoint(ToUnity(definition.Position));
         var offset = SyndicateHqNativePropPlacement.AlignmentOffset(
             new(target.x, target.y, target.z),
@@ -301,12 +317,74 @@ public sealed class SyndicateHqInteriorRuntime : ISyndicateHqInterior, IDisposab
         container.transform.position += ToUnity(offset);
     }
 
-    private static void CloneVisualTree(
+    private static Bounds PlacedBounds(Bounds source, Matrix4x4 transform)
+    {
+        var bounds = new Bounds(transform.MultiplyPoint3x4(source.center), Vector3.zero);
+        var low = source.min;
+        var high = source.max;
+        for (int mask = 0; mask < 8; mask++)
+        {
+            var corner = new Vector3((mask & 1) == 0 ? low.x : high.x,
+                (mask & 2) == 0 ? low.y : high.y, (mask & 4) == 0 ? low.z : high.z);
+            bounds.Encapsulate(transform.MultiplyPoint3x4(corner));
+        }
+        return bounds;
+    }
+
+    private void RegisterFixture(string prop, Transform source, Transform placement,
+        MeshRenderer renderer, MeshFilter? filter)
+    {
+        var mesh = UnityLife.IsAlive(filter) ? filter!.sharedMesh : null;
+        var first = renderer.subMeshStartIndex;
+        var materials = renderer.sharedMaterials.ToArray();
+        var bounds = renderer.bounds;
+        if (!UnityLife.IsAlive(mesh) || !SyndicateHqNativePropPlacement.ValidRange(first, materials.Length, mesh!.subMeshCount))
+            throw new InvalidOperationException($"HQ prop '{prop}' has an invalid static renderer.");
+        for (int i = 0; i < materials.Length; i++)
+        {
+            var part = mesh.GetSubMesh(first + i);
+            if (!UnityLife.IsAlive(materials[i]) || part.indexCount <= 0 ||
+                !SyndicateHqNativePropPlacement.FitsFixture(bounds.size.sqrMagnitude, part.bounds.size.sqrMagnitude,
+                    (part.bounds.center - bounds.center).sqrMagnitude))
+                throw new InvalidOperationException($"HQ prop '{prop}' has a mismatched section {i} on '{source.name}'.");
+        }
+        _fixtures.Add(new(prop, placement, source.worldToLocalMatrix, mesh, first, materials, bounds));
+    }
+
+    public void Present()
+    {
+        if (_drawFailed || _disposed || _destroyPending || _fixtures.Count == 0) return;
+        try
+        {
+            var camera = Camera.main;
+            if (!UnityLife.IsAlive(camera) || !UnityLife.IsAlive(_root) ||
+                (camera!.transform.position - _root!.transform.position).sqrMagnitude > 40 * 40) return;
+            DrawFixtures(camera);
+        }
+        catch (Exception ex)
+        {
+            _drawFailed = true;
+            _log($"HQ furniture unavailable until next load ({ex.GetType().Name}).");
+        }
+    }
+
+    private void DrawFixtures(Camera camera)
+    {
+        foreach (var item in _fixtures)
+        {
+            var matrix = item.Placement.localToWorldMatrix * item.SourceInverse;
+            for (int i = 0; i < item.Materials.Length; ++i)
+                Graphics.DrawMesh(item.Mesh, matrix, item.Materials[i], 0, camera, item.First + i);
+        }
+    }
+
+    private void CloneVisualTree(
         Transform source,
         Transform parent,
         bool isRoot,
         bool keepColliders,
-        bool includeInactiveChildren)
+        bool includeInactiveChildren,
+        string prop)
     {
         var clone = new GameObject(isRoot ? "Visual" : source.name) { hideFlags = HideFlags.DontSave };
         clone.transform.SetParent(parent, false);
@@ -315,11 +393,16 @@ public sealed class SyndicateHqInteriorRuntime : ISyndicateHqInterior, IDisposab
         clone.transform.localScale = source.localScale;
 
         var sourceFilter = source.GetComponent<MeshFilter>();
-        if (!UnityLife.IsUnityNull(sourceFilter) && !UnityLife.IsUnityNull(sourceFilter!.sharedMesh))
-            clone.AddComponent<MeshFilter>().sharedMesh = sourceFilter.sharedMesh;
         var sourceRenderer = source.GetComponent<MeshRenderer>();
-        if (!UnityLife.IsUnityNull(sourceRenderer))
+        if (UnityLife.IsAlive(sourceRenderer) && sourceRenderer!.isPartOfStaticBatch)
         {
+            if (sourceRenderer.enabled)
+                RegisterFixture(prop, source, clone.transform, sourceRenderer, sourceFilter);
+        }
+        else if (!UnityLife.IsUnityNull(sourceRenderer))
+        {
+            if (!UnityLife.IsUnityNull(sourceFilter) && !UnityLife.IsUnityNull(sourceFilter!.sharedMesh))
+                clone.AddComponent<MeshFilter>().sharedMesh = sourceFilter.sharedMesh;
             var renderer = clone.AddComponent<MeshRenderer>();
             renderer.sharedMaterials = sourceRenderer!.sharedMaterials;
             renderer.enabled = sourceRenderer.enabled;
@@ -333,7 +416,7 @@ public sealed class SyndicateHqInteriorRuntime : ISyndicateHqInterior, IDisposab
         {
             var child = source.GetChild(index);
             if (!UnityLife.IsUnityNull(child) && (includeInactiveChildren || child!.gameObject.activeSelf))
-                CloneVisualTree(child!, clone.transform, false, keepColliders, includeInactiveChildren);
+                CloneVisualTree(child!, clone.transform, false, keepColliders, includeInactiveChildren, prop);
         }
     }
 
@@ -487,7 +570,8 @@ public sealed class SyndicateHqInteriorRuntime : ISyndicateHqInterior, IDisposab
         {
             var prop = rootTransform.Find(nativeProp.Name);
             if (!UnityLife.IsAlive(prop)) { reason = $"required native prop '{nativeProp.Name}' was unavailable"; return false; }
-            if (!prop!.GetComponentsInChildren<Renderer>(includeInactive: true).Any(UnityLife.IsAlive)) { reason = $"required native prop '{nativeProp.Name}' had no renderer"; return false; }
+            if (!prop!.GetComponentsInChildren<Renderer>(includeInactive: true).Any(UnityLife.IsAlive) &&
+                !_fixtures.Any(f => f.Prop == nativeProp.Name && UnityLife.IsAlive(f.Placement) && UnityLife.IsAlive(f.Mesh))) { reason = $"required native prop '{nativeProp.Name}' had no renderer"; return false; }
             if (nativeProp.KeepColliders && !prop.GetComponentsInChildren<Collider>(includeInactive: true).Any(UnityLife.IsAlive)) { reason = $"required native prop '{nativeProp.Name}' had no collider"; return false; }
         }
         foreach (var lightDefinition in SyndicateHqInteriorDefinition.Lights)

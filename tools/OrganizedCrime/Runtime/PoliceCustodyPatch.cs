@@ -120,7 +120,7 @@ public static class PoliceCustodyPatch
 
     private static bool ReadHostOwnership(Player instance)
     {
-        try { return instance.IsServerInitialized; }
+        try { return Platform.FishNetHostGate.IsHostPlayer(instance.IsServerInitialized, instance.IsLocalPlayer, instance.Connection); }
         catch { return false; }
     }
 

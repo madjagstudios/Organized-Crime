@@ -1,3 +1,6 @@
+using OrganizedCrime.Core.Multiplayer;
+using OrganizedCrime.Model;
+
 namespace OrganizedCrime.Runtime;
 
 internal interface IChapter4Waterfront : IDisposable
@@ -20,6 +23,17 @@ internal sealed class Chapter4DockHost : IDisposable
     private bool _worldFault;
     private bool _disposed;
     private readonly IChapter4Waterfront? _waterfront;
+    internal OcPierView PresentedPier { get; private set; }
+
+    internal static OcPierView View(Chapter4Dock dock)
+    {
+        var trip = dock.Trip;
+        int level = dock.Accounts.PierLevel;
+        int units = trip is { ClaimUnits: > 0 } ? trip.ClaimUnits : trip is { IsClosed: false } ? trip.Staged : 0;
+        return new(level, dock.Freight, dock.StorageLimit, units,
+            trip?.Stats.Capacity ?? Chapter4PierPlan.For(level).Units,
+            trip?.Stage is Chapter4ShipmentStage.Underway or Chapter4ShipmentStage.Decision);
+    }
     internal FederalRaidScene? Raids { get; init; }
     internal Chapter4Reminder? Reminder => _controller.Reminder;
 
@@ -56,7 +70,9 @@ internal sealed class Chapter4DockHost : IDisposable
             {
                 try
                 {
-                    if (_waterfront?.Update(dock, delta) == true) _controller.LoaderArrived(dock);
+                    bool loaded = _waterfront?.Update(dock, delta) == true;
+                    if (_waterfront is not null) PresentedPier = View(dock);
+                    if (loaded) _controller.LoaderArrived(dock);
                 }
                 catch (Exception ex)
                 {
@@ -124,6 +140,7 @@ internal sealed class Chapter4DockHost : IDisposable
         _suspended = true;
         // Invalidate office links and return camera control before the monitor
         // disappears. A failed native cleanup must not skip the remaining owners.
+        PresentedPier = default;
         _controller.LeaveScene();
         try
         {

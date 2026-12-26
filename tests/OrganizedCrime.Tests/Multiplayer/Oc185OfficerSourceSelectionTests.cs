@@ -21,6 +21,15 @@ public sealed class Oc185OfficerSourceSelectionTests
         Assert.Equal(expected, new OcOfficerSourceSelection().Select(ids.Split(',', StringSplitOptions.RemoveEmptyEntries)));
     }
 
+    [Theory]
+    [InlineData("officer_bailey", 1693455147191399215UL, true)]
+    [InlineData("officer_bailey", 0UL, false)]
+    [InlineData("officer_bailey", 1693455147191399216UL, false)]
+    [InlineData("officer_davis", 1693455147191399215UL, false)]
+    [InlineData(null, 1693455147191399215UL, false)]
+    public void Dormant_source_requires_both_the_authored_scene_identity_and_native_id(string? id, ulong sceneId, bool expected) =>
+        Assert.Equal(expected, OcOfficerSourceSelection.IsSceneTemplate(id, sceneId));
+
     [Fact]
     public void Oc185_faulted_sources_stay_excluded_across_successive_rebuilds_until_reset()
     {

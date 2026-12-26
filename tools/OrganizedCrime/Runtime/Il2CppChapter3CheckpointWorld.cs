@@ -303,6 +303,7 @@ public sealed class Il2CppChapter3CheckpointWorld : IChapter3CheckpointWorld, IO
                 if (entry.Network != null && entry.Network.IsSpawned && InstanceFinder.ServerManager != null)
                 {
                     InstanceFinder.ServerManager.Despawn(entry.Network, new Il2CppSystem.Nullable<DespawnType>(DespawnType.Destroy));
+                    OcPeerObserverHold.ReleaseDespawned(entry.Network);
                     despawned = true;
                 }
             }
@@ -510,8 +511,20 @@ public sealed class Il2CppChapter3CheckpointWorld : IChapter3CheckpointWorld, IO
                 // Strip live scene identity and personnel on BOTH peers before registration.
                 // Keep every component and local equipment reference: wire layout is unchanged.
                 checkpoint.AssignedNPCs = new Il2CppSystem.Collections.Generic.List<NPC>();
-                foreach (var member in template.GetComponentsInChildren<NetworkObject>(true))
-                    member.SceneId = 0;
+                var members = template.GetComponentsInChildren<NetworkObject>(true);
+                if (members.Length != 1 || members[0] == null || members[0].gameObject != template)
+                    throw new InvalidOperationException("Checkpoint requires exactly one complete root.");
+                var member = members[0];
+                // The native roadblock is a nested part of the scene. SceneId
+                // alone leaves its parent and index pointing at the original
+                // Docks checkpoint. Clear only this inactive copy's references.
+                member.SceneId = 0;
+                member.ParentNetworkObject = null;
+                member.RuntimeParentNetworkObject = null;
+                member.IsNested = false;
+                member.ComponentIndex = 0;
+                byte component = 0;
+                member.UpdateNetworkBehaviours(null, ref component);
                 _templateRoot = template;
                 template = null;
             }
@@ -607,6 +620,9 @@ public sealed class Il2CppChapter3CheckpointWorld : IChapter3CheckpointWorld, IO
         var networks = root.GetComponentsInChildren<NetworkObject>(true);
         if (network.gameObject != root || networks.Length != 1 || networks[0] != network)
             throw new InvalidOperationException("Checkpoint network root does not cover the complete equipment hierarchy.");
+        if (network.SceneId != 0 || network.IsNested || network.ParentNetworkObject != null ||
+            network.RuntimeParentNetworkObject != null || network.ComponentIndex != 0)
+            throw new InvalidOperationException("Checkpoint copy retained a scene or nested identity.");
         var ordered = network.NetworkBehaviours;
         var children = root.GetComponentsInChildren<NetworkBehaviour>(true);
         if (ordered is null || ordered.Length == 0 || ordered.Length != children.Length)

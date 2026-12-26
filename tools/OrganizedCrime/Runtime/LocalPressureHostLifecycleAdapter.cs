@@ -138,7 +138,7 @@ public sealed class LocalPressureHostLifecycleAdapter : ILocalPressureRuntimeHos
 
                 registrySnapshot.Add(new LocalPressurePlayerSample(
                     PlayerId: player.PlayerCode?.Trim(),
-                    IsHostOwned: player.IsServerInitialized,
+                    IsHostOwned: FishNetHostGate.IsHostPlayer(player.IsServerInitialized, player.IsLocalPlayer, player.Connection),
                     IsLocalPlayer: player.IsLocalPlayer,
                     PlayerCode: player.PlayerCode?.Trim(),
                     Region: null,
@@ -204,13 +204,25 @@ public sealed class LocalPressureHostLifecycleAdapter : ILocalPressureRuntimeHos
 
     private void HandleLoadComplete()
     {
+        // A pending host still needs its normal late-authority arm.
+        if (ReadHostAuthority() == LocalPressureHostAuthorityReadStatus.NotAuthoritative)
+        {
+            UnsubscribeTimeEvents();
+            return;
+        }
         EnsureClockBoundarySubscriptions();
         LoadComplete?.Invoke();
     }
 
-    private void HandleSaveStart() => SaveStart?.Invoke();
+    private void HandleSaveStart()
+    {
+        if (ReadHostAuthority() == LocalPressureHostAuthorityReadStatus.Ready) SaveStart?.Invoke();
+    }
 
-    private void HandleSaveComplete() => SaveComplete?.Invoke();
+    private void HandleSaveComplete()
+    {
+        if (ReadHostAuthority() == LocalPressureHostAuthorityReadStatus.Ready) SaveComplete?.Invoke();
+    }
 
     private void HandlePreSceneChange()
     {
@@ -222,7 +234,7 @@ public sealed class LocalPressureHostLifecycleAdapter : ILocalPressureRuntimeHos
 
     private void HandleHourPass()
     {
-        if (!TryReadSleepInProgress(out var sleepInProgress) ||
+        if (ReadHostAuthority() != LocalPressureHostAuthorityReadStatus.Ready || !TryReadSleepInProgress(out var sleepInProgress) ||
             !LocalPressureHostLifecyclePolicies.ShouldForwardAwakeHour(sleepInProgress))
             return;
 
@@ -231,7 +243,8 @@ public sealed class LocalPressureHostLifecycleAdapter : ILocalPressureRuntimeHos
 
     private void HandleSleepEnd()
     {
-        if (TryReadHostClock(out var sample) != LocalPressureClockReadStatus.Ready ||
+        if (ReadHostAuthority() != LocalPressureHostAuthorityReadStatus.Ready ||
+            TryReadHostClock(out var sample) != LocalPressureClockReadStatus.Ready ||
             !LocalPressureHostLifecyclePolicies.TryAcceptSleepEnd(
                 sample.TotalGameMinutes,
                 ref _lastForwardedSleepEndTotalGameMinutes))

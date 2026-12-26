@@ -10,6 +10,8 @@ namespace OrganizedCrime.Tests;
 /// prefixes and visibility/static scaffolding are normalized.</summary>
 public sealed class OcOfficerMoveCharacterizationTests
 {
+    // OC-185 run 4: TryRemoveClone and RemoveSpawnedClone now release only
+    // OC match membership after despawn; their two hashes reflect that addition.
     [Theory]
     [InlineData("tools/OrganizedCrime/Runtime/Il2CppOcOfficerWorld.cs", "tools/OrganizedCrime/Runtime/Police/OcOfficerTemplateBuilder.cs", "TryEnsureTemplate", "b0e1b1b0cdf3e33f16ebfe56890af0e5456febdc1d1645d1d00cf2e5c277f972")]
     [InlineData("tools/OrganizedCrime/Runtime/Il2CppOcOfficerWorld.cs", "tools/OrganizedCrime/Runtime/Police/OcOfficerTemplateBuilder.cs", "TryDestroyTemplate", "1050728b7b93bd32b90214f414c19b1c97c90b5b4fff53307ca975c26a0a00e3")]
@@ -18,19 +20,21 @@ public sealed class OcOfficerMoveCharacterizationTests
     [InlineData("tools/OrganizedCrime/Runtime/Il2CppOcOfficerWorld.cs", "tools/OrganizedCrime/Runtime/Police/OcOfficerTemplateBuilder.cs", "DestroyTemplateObject", "45c238fbfe34df79e7cbf34f971b56833704e6faedf012a3e3fb000a0f0ac947")]
     [InlineData("tools/OrganizedCrime/Runtime/Il2CppOcOfficerWorld.cs", "tools/OrganizedCrime/Runtime/Police/OcOfficerTemplateBuilder.cs", "TryConfirmStableSource", "ab7d8987c81203b7ff4d2a4705495ffe0f26929acab64d65ef222a8130c99526")]
     [InlineData("tools/OrganizedCrime/Runtime/Il2CppOcOfficerWorld.cs", "tools/OrganizedCrime/Runtime/Police/OcOfficerTemplateBuilder.cs", "FaultTemplate", "41caee33cabef5a24d77a5b4f125a5db4e95d041c775e9596a659a31c13da685")]
-    [InlineData("tools/OrganizedCrime/Runtime/Il2CppOcOfficerWorld.cs", "tools/OrganizedCrime/Runtime/Police/OcOfficerTemplateBuilder.cs", "TryFindSource", "4288a416487b32dcae7472fb4e76e250d7fe36538acc88d3b56b10baa83c9e90")]
+    [InlineData("tools/OrganizedCrime/Runtime/Il2CppOcOfficerWorld.cs", "tools/OrganizedCrime/Runtime/Police/OcOfficerTemplateBuilder.cs", "TryFindSource", "274a4468313567636553bfc8cfa69a9fe180dc2b09486ccccc1ba50f41dd4b15")]
     [InlineData("tools/OrganizedCrime/Runtime/Il2CppOcOfficerWorld.cs", "tools/OrganizedCrime/Runtime/Police/OcOfficerTemplateBuilder.cs", "TemplateOfficerPointer", "fbfbe1d80992619ae79ded6a3f64aae8118e85cd40cc85ff3cec82f53a23657b")]
     [InlineData("tools/OrganizedCrime/Runtime/Il2CppOcOfficerWorld.cs", "tools/OrganizedCrime/Runtime/Police/OcOfficerTemplateBuilder.cs", "IsPooled", "ad1aed545c9603692127aa7c9fe01fc24048234b576830cf2058d491f76655f0")]
     [InlineData("tools/OrganizedCrime/Runtime/Il2CppOcOfficerWorld.cs", "tools/OrganizedCrime/Runtime/Police/OcOfficerTemplateBuilder.cs", "IsAvatarActive", "abc41c8c389ef9d128e9a8e68f95480873e32b69d93fdca29bc153c6b9d7fbb1")]
     [InlineData("tools/OrganizedCrime/Runtime/Il2CppOcOfficerWorld.cs", "tools/OrganizedCrime/Runtime/Police/OcOfficerTemplateBuilder.cs", "HasAppearanceData", "579af37de8faff0ba055a31cb7b51aa5afe342401b6df8ee216755375c8ec711")]
     [InlineData("tools/OrganizedCrime/Runtime/Il2CppOcOfficerWorld.cs", "tools/OrganizedCrime/Runtime/Police/OcOfficerTemplateBuilder.cs", "TryChooseCloneRoot", "631eb368631e482a50ab18bdfde120470a9d28b1eaea941f2688d6e0828ac242")]
     [InlineData("tools/OrganizedCrime/Runtime/Il2CppOcOfficerWorld.cs", "tools/OrganizedCrime/Runtime/Police/OcOfficerTemplateBuilder.cs", "OfficerReferences", "809a4cf405bcfd8622a9991c74115319f119cb4934ca79a8337873e85e0ff55c")]
-    [InlineData("tools/OrganizedCrime/Runtime/Il2CppOcOfficerWorld.cs", "tools/OrganizedCrime/Runtime/Police/OcOfficerTemplateBuilder.cs", "TryBuildTemplate", "0c189fe41db75427833f28eb5c731afe38fe5d1a747c54804ce8b43c95824055")]
+    // OC-199: a transient nested network root must be retried before allocating
+    // the bucket. The ordered behavior is also pinned by Oc185OfficerCharacterizationTests.
+    [InlineData("tools/OrganizedCrime/Runtime/Il2CppOcOfficerWorld.cs", "tools/OrganizedCrime/Runtime/Police/OcOfficerTemplateBuilder.cs", "TryBuildTemplate", "1421d5ba65d266d492c40b4dd418a1d88f0dba19812dbe4f5d026339a96078a2")]
     [InlineData("tools/OrganizedCrime/Runtime/Il2CppOcOfficerWorld.cs", "tools/OrganizedCrime/Runtime/Police/OcOfficerTemplateBuilder.cs", "LocalRegistrationValid", "d95674efd2dc81107fde5d99e641706b3c92aa9aed9241bdb8b5587db696ec48")]
     [InlineData("tools/OrganizedCrime/Runtime/Il2CppOcOfficerWorld.cs", "tools/OrganizedCrime/Runtime/Police/OcOfficerTemplateBuilder.cs", "TryWriteTemplateId", "32c9e0d70c9d2d3a9b6c848f70ff2e771560584e2692d44bb95ab9c7ce729c3b")]
     [InlineData("tools/OrganizedCrime/Runtime/Il2CppOcOfficerWorld.cs", "tools/OrganizedCrime/Runtime/Police/OcOfficerTemplateBuilder.cs", "DetailSuffix", "589130c549773f05a0d1e47611e53915ad66068a87110a916c5dc77e1146e01a")]
     [InlineData("tools/OrganizedCrime/Runtime/Il2CppOcOfficerWorld.cs", "tools/OrganizedCrime/Runtime/Police/OcOfficerSpawner.cs", "TrySpawnClone", "b112c5b76b89e620d5ac28206240075a0140685d9adbac829b2c480cc0ee77a6")]
-    [InlineData("tools/OrganizedCrime/Runtime/Il2CppOcOfficerWorld.cs", "tools/OrganizedCrime/Runtime/Police/OcOfficerSpawner.cs", "TryRemoveClone", "c2d3d81e95649b3ba5857c10d53b6d06c2ddacd7b0bd2feed6f03d5c6650251c")]
+    [InlineData("tools/OrganizedCrime/Runtime/Il2CppOcOfficerWorld.cs", "tools/OrganizedCrime/Runtime/Police/OcOfficerSpawner.cs", "TryRemoveClone", "d8e01ee3282d1e2c2ad9ca59bf83b1d22dbb160d840c4f6a2c2ec8500003eae3")]
     [InlineData("tools/OrganizedCrime/Runtime/Il2CppOcOfficerWorld.cs", "tools/OrganizedCrime/Runtime/Police/OcOfficerSpawner.cs", "BindMovement", "4f18b219344b40254ea1de47f33c295b4b46d50a8e1d06cbebf8daed8e583c24")]
     [InlineData("tools/OrganizedCrime/Runtime/Il2CppOcOfficerWorld.cs", "tools/OrganizedCrime/Runtime/Police/OcOfficerSpawner.cs", "BindSpeedController", "2de43ab5da9df9b514c48a35a2a3d2fb327ce6a2ad1160e18cb6d8f8eb48f905")]
     [InlineData("tools/OrganizedCrime/Runtime/Il2CppOcOfficerWorld.cs", "tools/OrganizedCrime/Runtime/Police/OcOfficerSpawner.cs", "WakeTargets", "d029b96b55e500ee4b6d8b7b7c059e79ea550f879372e8368e11605bd2eb942d")]
@@ -41,7 +45,7 @@ public sealed class OcOfficerMoveCharacterizationTests
     [InlineData("tools/OrganizedCrime/Runtime/Il2CppOcOfficerWorld.cs", "tools/OrganizedCrime/Runtime/Police/OcOfficerSpawner.cs", "NearestNetworkAncestor", "a7f7cfde249edea2951252c310acc9cde2793207fce61a41275dbab930c85612")]
     [InlineData("tools/OrganizedCrime/Runtime/Il2CppOcOfficerWorld.cs", "tools/OrganizedCrime/Runtime/Police/OcOfficerSpawner.cs", "ValidateAwake", "680c3c4f0668d86c964706782274d44532b746c37f45e7201b68707b20f908e3")]
     [InlineData("tools/OrganizedCrime/Runtime/Il2CppOcOfficerWorld.cs", "tools/OrganizedCrime/Runtime/Police/OcOfficerSpawner.cs", "TryAssignCloneId", "4b29614a56867e09f7e6fd068db0174b6ead9dbb1ec489a8cdd103a439844bdf")]
-    [InlineData("tools/OrganizedCrime/Runtime/Il2CppOcOfficerWorld.cs", "tools/OrganizedCrime/Runtime/Police/OcOfficerSpawner.cs", "RemoveSpawnedClone", "d06e55d40df2d931676b485b5413ba4ba28ab452d2648de608f96bdfff6971a2")]
+    [InlineData("tools/OrganizedCrime/Runtime/Il2CppOcOfficerWorld.cs", "tools/OrganizedCrime/Runtime/Police/OcOfficerSpawner.cs", "RemoveSpawnedClone", "beecab3fa733d40e3b1ba49c50cd8c7f9e712a13370286fd90c9b793cc767c82")]
     [InlineData("tools/OrganizedCrime/Runtime/Il2CppOcOfficerWorld.cs", "tools/OrganizedCrime/Runtime/Police/OcOfficerSpawner.cs", "RemoveFromStationPools", "b369c3531207dd0776e5ef0c4c71163e7d69c2ace28750c399e478ebde9efe4e")]
     [InlineData("tools/OrganizedCrime/Runtime/Il2CppOcOfficerWorld.cs", "tools/OrganizedCrime/Runtime/Police/OcOfficerSpawner.cs", "RemoveFromOwnCheckpoint", "5151ffb7ebcea8d2482c08a13a58cdfbe0b70e270ea0d2391150f4f7bfafef68")]
     [InlineData("tools/OrganizedCrime/Runtime/Il2CppOcOfficerWorld.cs", "tools/OrganizedCrime/Runtime/Police/OcOfficerSpawner.cs", "RemoveFromOfficers", "7d330c5f994918d001a9f7bd0ee1056592e19e2aeadf87e3a343515162481138")]

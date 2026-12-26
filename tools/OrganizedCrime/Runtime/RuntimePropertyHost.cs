@@ -112,13 +112,28 @@ public sealed class RuntimePropertyHost : IRuntimePropertyHost, IFishWarehouseLi
             var docks = FindProperty(DocksWarehouseCode);
             var manager = docks is null ? null : ResolveNetworkObject(docks)?.NetworkManager;
             if (anchor is null || manager is null || manager.SpawnablePrefabs is null)
-                throw new InvalidOperationException("Local warehouse anchor or Docks NetworkManager was unavailable.");
+                return false; // Normal while Main is streaming. The bounded prefab retry owns the deadline.
             if (manager.GetPrefabObjects<SinglePrefabObjects>(OcPrefabRegistry.WarehouseCollectionId, false) is not null)
                 throw new InvalidOperationException("Local warehouse collection already exists.");
             _guestManager = manager;
             _guestPrefab = WarehouseNetworkPrefab.Create(definition, anchor.transform);
             if (!WarehouseNetworkPrefab.ApplyIdentity(_guestPrefab.Property, definition))
                 throw new InvalidOperationException("Local warehouse identity did not apply.");
+            // FishNet activates a copy without running the host's setup. Prepare
+            // the label and personnel anchors on the inactive template so native
+            // Awake can inspect them. No employee replay or save initialization.
+            if (WarehouseNetworkPrefab.ReadPeerRole() == "Client")
+            {
+                PreparePropertyDisplay(_guestPrefab.Root, _guestPrefab.Property);
+                var bounds = new FishWarehousePropertyBoundsHost();
+                var spawns = new FishWarehousePlayerSpawnHost<Transform>();
+                if (!bounds.TryAttach(_guestPrefab.Property) ||
+                    !spawns.TryAttach(new FishWarehousePropertySpawnTarget(_guestPrefab.Property), LogWarning))
+                    throw new InvalidOperationException("Guest warehouse bounds or spawns did not attach.");
+                var points = new FishWarehouseEmployeeInfrastructureHost<Transform>();
+                if (!points.TryAttach(new FishWarehousePropertyInfrastructureTarget(_guestPrefab.Property)))
+                    throw new InvalidOperationException("Guest warehouse employee anchors did not attach.");
+            }
             WarehouseNetworkPrefab.UpdateBehaviours(_guestPrefab.Network);
             _guestBucket = manager.GetPrefabObjects<SinglePrefabObjects>(OcPrefabRegistry.WarehouseCollectionId, true);
             if (_guestBucket is null) throw new InvalidOperationException("Local warehouse collection creation failed.");
@@ -595,7 +610,7 @@ public sealed class RuntimePropertyHost : IRuntimePropertyHost, IFishWarehouseLi
     {
         stage = "network-initialization";
         var dockSlot = _dockSlot?.Invoke() == true;
-        if (dockSlot) PreparePropertyDisplay();
+        if (dockSlot) PreparePropertyDisplay(_root, _property);
         _property.InitializeSaveable();
         _root.SetActive(true);
         // This beta's Awake also appends the pre-registered instance. Remove
@@ -609,11 +624,11 @@ public sealed class RuntimePropertyHost : IRuntimePropertyHost, IFishWarehouseLi
     // 0.4.8f10 Property.Awake writes the map label and the Name and Price
     // children even for a property that is never listed for sale. Keep these
     // references under the inactive host so no vanilla listing is registered.
-    private void PreparePropertyDisplay()
+    private static void PreparePropertyDisplay(GameObject root, Property property)
     {
         // SetContentCulled enumerates this even when the custom property
         // has no static objects for the native culling pass to hide.
-        _property.ObjectsToCull ??= new Il2CppReferenceArray<GameObject>(0L);
+        property.ObjectsToCull ??= new Il2CppReferenceArray<GameObject>(0L);
 
         GameObject Child(Transform parent, string name)
         {
@@ -625,10 +640,10 @@ public sealed class RuntimePropertyHost : IRuntimePropertyHost, IFishWarehouseLi
 
         // ReceiveOwned enables the point itself. Keep its parent inactive so
         // the warehouse never asks the map to instantiate a vanilla UI icon.
-        var display = Child(_root.transform, "OC Property Display");
-        if (_property.PoI == null)
-            _property.PoI = Child(display.transform, "OC Property Label").AddComponent<Il2CppScheduleOne.Map.POI>();
-        if (_property.ForSaleSign != null) return;
+        var display = Child(root.transform, "OC Property Display");
+        if (property.PoI == null)
+            property.PoI = Child(display.transform, "OC Property Label").AddComponent<Il2CppScheduleOne.Map.POI>();
+        if (property.ForSaleSign != null) return;
         var sign = Child(display.transform, "OC Property Details");
         foreach (var name in new[] { "Name", "Price" })
         {
@@ -636,7 +651,7 @@ public sealed class RuntimePropertyHost : IRuntimePropertyHost, IFishWarehouseLi
             field.AddComponent<RectTransform>();
             field.AddComponent<Il2CppTMPro.TextMeshPro>();
         }
-        _property.ForSaleSign = sign;
+        property.ForSaleSign = sign;
     }
 
     private RuntimePropertyHostResult? StartNetworkRegistration(RuntimePropertyDefinition definition, ref string stage, bool propertyRegistered, ref bool networkRegistrationPassed, bool spawnPassed)
@@ -760,6 +775,7 @@ public sealed class RuntimePropertyHost : IRuntimePropertyHost, IFishWarehouseLi
                 _serverManager.Despawn(
                     _root,
                     new Il2CppSystem.Nullable<DespawnType>(DespawnType.Destroy));
+                OcPeerObserverHold.ReleaseDespawned(_networkObject);
                 despawnPassed = !Read(() => _networkObject.IsSpawned);
             }
         }
@@ -1033,6 +1049,72 @@ public sealed class RuntimePropertyHost : IRuntimePropertyHost, IFishWarehouseLi
             (prism.MinimumY + prism.MaximumY) / 2f,
             (prism.MinimumZ + prism.MaximumZ) / 2f);
         return _anchor!.TransformPoint(center);
+    }
+
+    public bool PresentedRoom => _interiorRoom?.IsReady == true;
+    public bool PresentedBays => PresentedRoom && _frontageClearance is not null && _loadingDocks?.IsReady == true;
+
+    // Borrow only the visual/physics portion of the existing navigation
+    // transaction. The network owns the spawned property and its lifetime.
+    internal sealed class GuestRoom : IDisposable
+    {
+        private readonly RuntimePropertyHost _view = new();
+        private readonly RuntimePropertyNavigationActions _actions;
+        internal GuestRoom() => _actions = new(_view);
+
+        internal bool TryPresent(bool bays)
+        {
+            var definition = RuntimePropertyDefinition.FishWarehouse;
+            var property = FindProperty(definition.PropertyCode);
+            if (!UnityLife.IsAlive(property) || !property!.IsSpawned || property.IsServerInitialized)
+            {
+                if (_view._property is not null) Dispose();
+                return false;
+            }
+            if (_view._property != property || !_view.PresentedRoom)
+            {
+                Dispose();
+                var anchor = FindAnchor(definition.AnchorPath);
+                if (anchor == null) return false;
+                _view._property = property;
+                _view._anchor = anchor.transform;
+                if (!_actions.TryPreflightGeometry() || !_actions.TryActivateRoom() || !_actions.TryOpenGarage())
+                {
+                    Dispose();
+                    return false;
+                }
+                Log("OC guest warehouse room and garage ready.");
+            }
+            if (!bays && _view._frontageClearance is { } previous)
+            {
+                if (!previous.Dispose(Log)) return false;
+                _view._frontageClearance = null;
+            }
+            if (bays && _view._frontageClearance is null)
+            {
+                var clearance = new FishWarehouseFrontageClearanceHost();
+                if (!clearance.TryAttach(property, Log))
+                {
+                    clearance.Dispose(Log);
+                    return false;
+                }
+                _view._frontageClearance = clearance;
+            }
+            return true;
+        }
+
+        public void Dispose()
+        {
+            _actions.RestoreGarage();
+            _actions.DisposeRoom();
+            _view._garageOpening?.Dispose(Log);
+            _view._garageOpening = null;
+            _view._interiorRoom = null;
+            _view._frontageClearance?.Dispose(Log);
+            _view._frontageClearance = null;
+            _view._anchor = null;
+            _view._property = null;
+        }
     }
 
     public bool LightingActive => _interiorRoom?.IsReady == true && _lighting?.IsActive == true;
@@ -1632,9 +1714,10 @@ public sealed class RuntimePropertyHost : IRuntimePropertyHost, IFishWarehouseLi
 
     private static GameObject? FindAnchor(string path)
     {
+        var name = path[(path.LastIndexOf('/') + 1)..];
         foreach (var gameObject in Resources.FindObjectsOfTypeAll<GameObject>())
         {
-            if (gameObject is not null && gameObject.scene.IsValid() &&
+            if (gameObject is not null && gameObject.name == name && gameObject.scene.IsValid() &&
                 string.Equals(GetTransformPath(gameObject.transform), path, StringComparison.Ordinal))
                 return gameObject;
         }

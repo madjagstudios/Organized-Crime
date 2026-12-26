@@ -6,7 +6,7 @@ using OrganizedCrime.Runtime.Composition;
 [assembly: MelonInfo(
     typeof(OrganizedCrime.OrganizedCrimeMod),
     "Organized Crime",
-    "3.0.0",
+    "3.1.0",
     "MadJag Studios")]
 
 namespace OrganizedCrime;
@@ -49,7 +49,7 @@ public sealed class OrganizedCrimeMod : MelonMod
         _root = root;
         root.Build();
         _lifetime.CheckNativeContracts(logging.Information, logging.Warning);
-        logging.Startup(Info.Version);
+        logging.Startup(Info.Version, OcPeerHoldStartup.Admission.HoldAvailable ? "OC peer hold available (self-test passed at startup)." : null);
     }
 
     public override void OnDeinitializeMelon()
@@ -59,11 +59,18 @@ public sealed class OrganizedCrimeMod : MelonMod
             _root?.Teardown();
         }, _logging, message => LoggerInstance.Error(message), () =>
         {
-            OcPeerHoldStartup.Admission.DisableHold();
+            OcPeerHoldStartup.DisableHold();
             _root = null;
             _logging = null;
             _initialized = false;
         });
+    }
+
+    public override void OnSceneWasLoaded(int buildIndex, string sceneName)
+    {
+        if (!_initialized || _logging is null || !string.Equals(sceneName, "Main", StringComparison.Ordinal)) return;
+        OcPeerHoldStartup.RetryAtSceneLoad(_logging.Information, _logging.Warning);
+        _root?.Lifecycle.HandleMainScene();
     }
 
     public override void OnUpdate() => _root?.Lifecycle.Update();

@@ -90,7 +90,7 @@ internal static class Chapter3ArthurResponsePatch
 
     private static bool ReceiveImpactPrefix(NativeNpc __instance, NativeImpact __0)
     {
-        if (!IsArthurNpc(__instance))
+        if (!IsArthurNpc(__instance) || !Platform.FishNetHostGate.IsHostNow())
             return true;
         Chapter3ArthurResponseFilter.NoteImpact();
         return false;
@@ -98,7 +98,7 @@ internal static class Chapter3ArthurResponsePatch
 
     private static bool ImpactReceivedPrefix(NativeResponses __instance, NativeImpact __0)
     {
-        if (!IsArthurResponses(__instance))
+        if (!IsArthurResponses(__instance) || !Platform.FishNetHostGate.IsHostNow())
             return true;
         Chapter3ArthurResponseFilter.NoteImpact();
         return false;
@@ -106,14 +106,14 @@ internal static class Chapter3ArthurResponsePatch
 
     private static void TakeDamagePrefix(NativeNpcHealth __instance, ref float __0)
     {
-        if (!IsArthurHealth(__instance))
+        if (!IsArthurHealth(__instance) || !Platform.FishNetHostGate.IsHostNow())
             return;
         __0 = 0f;
     }
 
-    private static bool KnockOutPrefix(NativeNpcHealth __instance) => !IsArthurHealth(__instance);
+    private static bool KnockOutPrefix(NativeNpcHealth __instance) => !IsArthurHealth(__instance) || !Platform.FishNetHostGate.IsHostNow();
 
-    private static bool DiePrefix(NativeNpcHealth __instance) => !IsArthurHealth(__instance);
+    private static bool DiePrefix(NativeNpcHealth __instance) => !IsArthurHealth(__instance) || !Platform.FishNetHostGate.IsHostNow();
 
     private static bool IsArthurNpc(NativeNpc? npc)
     {

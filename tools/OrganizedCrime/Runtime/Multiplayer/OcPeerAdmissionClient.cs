@@ -21,7 +21,12 @@ public sealed class OcPeerAdmissionClient
     private string _state = "WaitingForAuthentication";
     private OcRejectReason? _reason;
     internal OcGuestAdmissionStatus ReadStatus() => new(_sends, _state, _reason);
-    public bool Finished => _done || _sends == 3;
+    public bool Finished => _done || _sends == 3 || _state == "WorldReady";
+    internal bool AwaitingWorld => !_done && _sends > 0;
+    internal void WorldReady()
+    {
+        if (AwaitingWorld) _state = "WorldReady";
+    }
 
     public OcPeerAdmissionClient(OcBuildFingerprint build, Func<byte[]> hash,
         Action<byte[]> send, Action<string> banner, Action stop, Action<string> log)
@@ -44,7 +49,7 @@ public sealed class OcPeerAdmissionClient
         _send(OcHelloCodec.Encode(_build, _hash(), _sends));
     }
 
-    // No Ready acknowledgement exists in the guest protocol.
+    // Keep handling refusals even after the first host snapshot.
     public void Reject(string hostVersion, OcRejectReason reason)
     {
         if (_done) return;
@@ -57,6 +62,8 @@ public sealed class OcPeerAdmissionClient
             OcRejectReason.HoldUnavailable => $"This host runs Organized Crime {hostVersion}. Joining is unavailable because its OC hold is unavailable.",
             _ => $"This host runs Organized Crime {hostVersion}. Build or prefab manifest mismatch (including missing families). Install the same version and use matching scene sources to join."
         };
+        // A joining client may not have an in-game HUD yet.
+        try { _log(text); } catch { }
         try { _banner(text); } finally { _stop(); }
     }
     // Stop callbacks may run synchronously inside Reject. Keep the last notice readable.

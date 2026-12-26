@@ -229,6 +229,7 @@ internal sealed class OcOfficerSpawner
                     try
                     {
                         InstanceFinder.ServerManager.Despawn(network, new Il2CppSystem.Nullable<DespawnType>(DespawnType.Destroy));
+                        OcPeerObserverHold.ReleaseDespawned(network);
                         despawnNote = "despawned";
                     }
                     catch (Exception exception)
@@ -285,8 +286,12 @@ internal sealed class OcOfficerSpawner
             () =>
             {
                 var remaining = officer.gameObject;
-                if (TrySelectTopNetwork(remaining, officer, out var network) && network.IsSpawned)
-                    InstanceFinder.ServerManager.Despawn(network, new Il2CppSystem.Nullable<DespawnType>(DespawnType.Destroy));
+                if (TrySelectTopNetwork(remaining, officer, out var network))
+                {
+                    if (network.IsSpawned)
+                        InstanceFinder.ServerManager.Despawn(network, new Il2CppSystem.Nullable<DespawnType>(DespawnType.Destroy));
+                    OcPeerObserverHold.ReleaseDespawned(network);
+                }
             },
             () => Object.Destroy(officer.gameObject),
             () =>
@@ -363,7 +368,7 @@ internal sealed class OcOfficerSpawner
     // active-only GetComponentInChildren (f9 ISIL). One left on an inactive
     // child stays null and ApplyNPCData throws in Awake; VOEmitter was the
     // missing one behind OC-141's intermittent template faults.
-    private static void WakeTargets(GameObject root, PoliceOfficer officer)
+    internal static void WakeTargets(GameObject root, PoliceOfficer officer)
     {
         OcOfficerDutyBinder.PrepareCopiedBehaviours(root);
         WakeTarget<DialogueHandler>(root, officer);
@@ -623,8 +628,12 @@ internal sealed class OcOfficerSpawner
         catch { pointer = 0; }
         try
         {
-            if (network != null && network.IsSpawned)
-                InstanceFinder.ServerManager.Despawn(network, new Il2CppSystem.Nullable<DespawnType>(DespawnType.Destroy));
+            if (network != null)
+            {
+                if (network.IsSpawned)
+                    InstanceFinder.ServerManager.Despawn(network, new Il2CppSystem.Nullable<DespawnType>(DespawnType.Destroy));
+                OcPeerObserverHold.ReleaseDespawned(network);
+            }
         }
         catch (Exception exception)
         {

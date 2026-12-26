@@ -1,3 +1,4 @@
+using OrganizedCrime.Core.Multiplayer;
 using OrganizedCrime.Model;
 using UnityEngine;
 using UnityEngine.AI;
@@ -49,23 +50,30 @@ internal sealed partial class Chapter4Waterfront : IChapter4Waterfront
 
     public bool Update(Chapter4Dock dock, float delta)
     {
-        int level = dock.Accounts.PierLevel;
+        PresentPier(Chapter4DockHost.View(dock), delta, guest: false);
+        return _pier!.Load(dock, delta);
+    }
+
+    internal void PresentGuest(OcPierView pier, float delta) => PresentPier(pier, delta, guest: true);
+
+    private void PresentPier(OcPierView view, float delta, bool guest)
+    {
+        int level = view.Level;
         if (_pier?.Level != level || _pier.ContainerFailure)
         {
             var next = new Pier(Chapter4PierPlan.For(level), _log, useContainers: _pier?.Level != level);
-            try { next.Build(); }
+            try { next.Build(guest); }
             catch { next.Dispose(); throw; }
             _pier?.Dispose();
             _pier = next;
-            next.Open();
+            next.Open(guest);
             (_monitor ??= new()).LightScreen(false, _log);
             _log($"[OC-208] Shared Dock props at level {level} · {next.Props}.");
             ClearLanding();
             _log($"[OC-208] Waterfront opened at level {level}.");
         }
-        _pier.Sail(dock, delta);
+        _pier.Sail(view, delta);
         _pier.Present(delta);
-        return _pier.Load(dock, delta);
     }
 
     public void Dispose()
@@ -616,7 +624,7 @@ internal sealed partial class Chapter4Waterfront : IChapter4Waterfront
             return !_loadedParcel;
         }
 
-        internal void Build()
+        internal void Build(bool guest)
         {
             _root.transform.position = new Vector3(0, Floor, 0);
             float w = _plan.West, e = _plan.East, end = _plan.End;
@@ -675,6 +683,7 @@ internal sealed partial class Chapter4Waterfront : IChapter4Waterfront
             try { Lighting(map); }
             catch (Exception ex) { _log($"[OC-208] Some Dock light fixtures unavailable ({ex})."); }
             _log($"[OC-208] {_lights.Count} lamps, {_containers.Count} container finishes, {_yard.Count} in yard.");
+            if (guest) return; // Only the host routes employees.
             _mesh = NavMeshBuilder.BuildNavMeshData(NavMesh.GetSettingsByID(Employee), _sources,
                 new Bounds(new Vector3(-45, 0, 200), new Vector3(48, 22, 52)), Vector3.zero, Quaternion.identity);
             if (_mesh == null) throw new InvalidOperationException("Dock surface unavailable");
@@ -792,21 +801,20 @@ internal sealed partial class Chapter4Waterfront : IChapter4Waterfront
             }
         }
 
-        internal void Sail(Chapter4Dock dock, float delta)
+        internal void Sail(OcPierView view, float delta)
         {
-            if (_stored != dock.Freight)
+            if (_stored != view.Stock)
             {
-                _stored = dock.Freight;
+                _stored = view.Stock;
                 for (int i = 0; i < _stock.Count; ++i)
-                    _stock[i].SetActive(i * dock.StorageLimit < _stored * _stock.Count);
+                    _stock[i].SetActive(i * view.Storage < _stored * _stock.Count);
             }
-            var trip = dock.Trip;
-            bool away = trip?.Stage is Chapter4ShipmentStage.Underway or Chapter4ShipmentStage.Decision;
+            bool away = view.Away;
             float target = away ? 1 : 0;
-            int units = trip is { ClaimUnits: > 0 } ? trip.ClaimUnits : trip is { IsClosed: false } ? trip.Staged : 0;
+            int units = view.Units;
             if (_loaded != units || away && _lift > 0)
             {
-                int capacity = trip?.Stats.Capacity ?? _plan.Units;
+                int capacity = view.Capacity;
                 int count = Math.Min(_cargo.Count, (units * _cargo.Count + capacity - 1) / capacity);
                 if (_loaded < 0 || away || _hoist == null || units < _loaded)
                 {
@@ -857,7 +865,7 @@ internal sealed partial class Chapter4Waterfront : IChapter4Waterfront
             _lift = 0;
         }
 
-        internal void Open()
+        internal void Open(bool guest)
         {
             _root.SetActive(true);
             if (_shutter != null && _shutter.activeSelf)
@@ -865,6 +873,7 @@ internal sealed partial class Chapter4Waterfront : IChapter4Waterfront
                 _shutter.SetActive(false);
                 _openedShutter = true;
             }
+            if (guest) return;
             _surface = NavMesh.AddNavMeshData(_mesh, Vector3.zero, Quaternion.identity);
             _link = NavMesh.AddLink(new NavMeshLinkData
             {

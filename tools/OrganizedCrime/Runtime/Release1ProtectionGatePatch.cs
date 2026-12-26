@@ -128,6 +128,7 @@ internal static class Release1ProtectionGatePatch
 
     private static bool PoliceCalledPrefix(NativePlayer __0)
     {
+        if (!Platform.FishNetHostGate.IsHostNow()) return true;
         try
         {
             return !Release1ProtectionGateState.ShouldDropPoliceCall(ReportedPlayerIsLocal(__0));
@@ -142,6 +143,7 @@ internal static class Release1ProtectionGatePatch
     // target, so FinalizeCall never sets Investigating or adds the crime, and the caller gives up.
     private static bool CallPoliceTargetPrefix(NativeCallPoliceBehaviour __instance, ref bool __result)
     {
+        if (!Platform.FishNetHostGate.IsHostNow()) return true;
         try
         {
             if (!Release1ProtectionGateState.ShouldVoidCivilianCallTarget(ReportedPlayerIsLocal(__instance?.Target)))
@@ -157,6 +159,7 @@ internal static class Release1ProtectionGatePatch
 
     private static bool FootPatrolStartPrefix(NativePatrolInstance __instance)
     {
+        if (!Platform.FishNetHostGate.IsHostNow()) return true;
         try
         {
             return !Release1ProtectionGateState.ShouldSkipFootPatrolInstance(RouteKey(__instance?.Route), Today());
@@ -169,6 +172,7 @@ internal static class Release1ProtectionGatePatch
 
     private static bool StartFootpatrolPrefix(NativeFootRoute __0, ref NativePatrolGroup? __result)
     {
+        if (!Platform.FishNetHostGate.IsHostNow()) return true;
         try
         {
             if (!Release1ProtectionGateState.ShouldSkipFootPatrol(RouteKey(__0), Today()))
@@ -184,6 +188,7 @@ internal static class Release1ProtectionGatePatch
 
     private static bool VehiclePatrolStartPrefix(NativeVehiclePatrolInstance __instance)
     {
+        if (!Platform.FishNetHostGate.IsHostNow()) return true;
         try
         {
             return !Release1ProtectionGateState.ShouldSkipVehiclePatrolInstance(RouteKey(__instance?.Route), Today());
@@ -196,6 +201,7 @@ internal static class Release1ProtectionGatePatch
 
     private static bool StartVehiclePatrolPrefix(NativeVehicleRoute __0, ref NativeOfficer? __result)
     {
+        if (!Platform.FishNetHostGate.IsHostNow()) return true;
         try
         {
             if (!Release1ProtectionGateState.ShouldSkipVehiclePatrol(RouteKey(__0), Today()))
@@ -211,6 +217,7 @@ internal static class Release1ProtectionGatePatch
 
     private static bool SentryStartPrefix()
     {
+        if (!Platform.FishNetHostGate.IsHostNow()) return true;
         try
         {
             return !Release1ProtectionGateState.ShouldSkipSentry();
@@ -223,6 +230,7 @@ internal static class Release1ProtectionGatePatch
 
     private static bool EnableCheckpointPrefix()
     {
+        if (!Platform.FishNetHostGate.IsHostNow()) return true;
         try
         {
             return !Release1ProtectionGateState.ShouldBlockCheckpointEnable(enabling: true);
@@ -235,6 +243,7 @@ internal static class Release1ProtectionGatePatch
 
     private static bool SetCheckpointEnabledPrefix(bool __1)
     {
+        if (!Platform.FishNetHostGate.IsHostNow()) return true;
         try
         {
             return !Release1ProtectionGateState.ShouldBlockCheckpointEnable(__1);

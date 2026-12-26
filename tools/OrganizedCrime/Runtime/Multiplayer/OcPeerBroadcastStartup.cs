@@ -11,7 +11,7 @@ internal static class OcPeerBroadcastStartup
         try { Register(); Available = true; }
         catch
         {
-            OcPeerHoldStartup.Admission.DisableHold();
+            OcPeerHoldStartup.DisableHold();
             try { warn("OC handshake unavailable; remote admission disabled."); } catch { }
         }
     }
@@ -19,8 +19,16 @@ internal static class OcPeerBroadcastStartup
     private static void Register() => OcHelloBroadcast.Register();
 }
 
+internal interface IOcGuestScene : IDisposable
+{
+    void Present(Core.Multiplayer.OcWorldState state, float delta);
+}
+
 internal interface IOcPeerSession : IDisposable
 {
+    void BindWorld(Func<Core.Multiplayer.OcWorldState> read) { }
+    void UpdateGuest(float delta) { }
+    void ClearWorld() { }
     Action? Pump { get; }
     IReadOnlyList<string> ReadAdmission();
     void Start();

@@ -32,7 +32,8 @@ public sealed class SyndicateHqHostContextAdapter : IRelease1StoryHostContext
             var registry = Player.PlayerList;
             if (registry is null) return Release1StoryHostContextReadStatus.Pending;
             foreach (var player in registry)
-                if (player is not null && player.IsServerInitialized) players.Add(player);
+                if (player is not null && FishNetHostGate.IsHostPlayer(player.IsServerInitialized, player.IsLocalPlayer, player.Connection))
+                    players.Add(player);
             if (players.Count == 0) return Release1StoryHostContextReadStatus.Pending;
             if (players.Count > 1) return Release1StoryHostContextReadStatus.UnsupportedMultiplayer;
             var playerId = players[0].PlayerCode?.Trim();

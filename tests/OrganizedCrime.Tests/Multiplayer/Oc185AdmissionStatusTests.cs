@@ -120,6 +120,29 @@ public sealed class Oc185AdmissionStatusTests
         Assert.Equal(Header.Replace("families=none", "families=Warehouse(65000)"), MultiplayerQaStatus.FormatHostAdmission(host.ReadStatus(At(5)), registry)[0]);
     }
 
+    [Fact]
+    public void Only_a_current_guest_hello_can_be_acknowledged_and_a_later_refusal_still_wins()
+    {
+        int sends = 0, stops = 0;
+        var guest = new OcPeerAdmissionClient(Build, () => Hash, _ => sends++, _ => { }, () => stops++, _ => { });
+        guest.WorldReady();
+        Assert.False(guest.Finished);
+        guest.Tick(At(0), true, true, true, true);
+        guest.WorldReady();
+        guest.Tick(At(20), true, true, true, true);
+        Assert.Equal(1, sends);
+        Assert.Equal("WorldReady", guest.ReadStatus().State);
+        guest.Reject("3.1.0", OcRejectReason.HoldUnavailable);
+        guest.WorldReady();
+        Assert.Equal("Rejected", guest.ReadStatus().State);
+        Assert.Equal(1, stops);
+        guest.Disconnected();
+        guest.Reset();
+        guest.Tick(At(21), true, true, true, true);
+        Assert.Equal(2, sends);
+        Assert.False(guest.Finished);
+    }
+
     private sealed class Registration : IOcPrefabRegistration
     {
         public int Count { get; private set; }

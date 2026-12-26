@@ -30,6 +30,13 @@ public sealed class OcOfficerPrefabClient
         _target = target ?? throw new ArgumentNullException(nameof(target));
     }
 
+    // A live officer can already have the game's own equipment child attached.
+    // It has a separate network identity and is not part of the officer prefab.
+    internal static bool IsRuntimeEquipment(string? name, bool directChild, IReadOnlyList<string> behaviours) =>
+        directChild && name == "EquippedItemHandler(Clone)" && behaviours.Count == 2 &&
+        behaviours.Contains("ScheduleOne.Equipping.EquippedItemHandler", StringComparer.Ordinal) &&
+        behaviours.Contains("FishNet.Component.Ownership.PredictedSpawn", StringComparer.Ordinal);
+
     public void OnLoadComplete()
     {
         _loaded = true;

@@ -46,6 +46,15 @@ public readonly record struct SyndicateHqBoundsSnapshot(
 
 public static class SyndicateHqNativePropPlacement
 {
+    // A fixture may use a few sections of a static scene mesh. Never draw
+    // adjacent props or use the aggregate city bounds to align furniture.
+    internal static bool ValidRange(int first, int materials, int sections) =>
+        first >= 0 && materials > 0 && sections >= materials && first <= sections - materials;
+
+    internal static bool FitsFixture(float rendererSizeSquared, float partSizeSquared, float offsetSquared) =>
+        rendererSizeSquared is >= 0 and < 400 && partSizeSquared is >= 0 and < 400 &&
+        offsetSquared >= 0 && offsetSquared <= rendererSizeSquared + .01f;
+
     public static SyndicateHqVector3 AlignmentOffset(
         SyndicateHqVector3 target,
         SyndicateHqBoundsSnapshot bounds,

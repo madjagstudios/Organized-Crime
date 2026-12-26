@@ -171,14 +171,18 @@ public sealed class Oc185HandshakeTests
     }
 
     [Theory]
+    [InlineData(OcRejectReason.Mismatch, "Build or prefab manifest mismatch")]
     [InlineData(OcRejectReason.Timeout, "timed out")]
     [InlineData(OcRejectReason.HoldUnavailable, "hold is unavailable")]
     public void Oc185_guest_reject_variants_stop_once(OcRejectReason reason, string phrase)
     {
         var events = new List<string>();
-        var c = new OcPeerAdmissionClient(Build, () => Hash, _ => { }, events.Add, () => events.Add("stop"), events.Add);
-        c.Reject("2.1.0", reason); c.Reject("2.1.0", reason);
+        var logs = new List<string>();
+        var c = new OcPeerAdmissionClient(Build, () => Hash, _ => { }, events.Add, () => events.Add("stop"), logs.Add);
+        c.Reject("3.1.0", reason); c.Reject("3.1.0", reason);
         Assert.Contains(phrase, events[0]); Assert.Equal("stop", events[1]); Assert.Equal(2, events.Count);
+        Assert.Equal(events[0], Assert.Single(logs));
+        Assert.Contains("Organized Crime 3.1.0", logs[0]);
     }
 
     [Theory]

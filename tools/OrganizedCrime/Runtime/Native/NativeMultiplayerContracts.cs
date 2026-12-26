@@ -3,39 +3,30 @@ namespace OrganizedCrime.Runtime.Native;
 // OC-185: literal native surfaces for the shared network-only warehouse builder.
 public static class NativeMultiplayerContracts
 {
-    public static IReadOnlyList<NativeContract> OcPeerReadyCondition()
-    {
-        const string c = "OcPeerReadyCondition";
-        return new NativeContract[]
-        {
-            new NativeConstructorContract(c, typeof(Il2CppFishNet.Observing.ObserverCondition), new[] { typeof(IntPtr) }),
-            new NativeMethodContract(c, typeof(Il2CppFishNet.Observing.ObserverCondition), "ConditionMet", new[] { typeof(Il2CppFishNet.Connection.NetworkConnection), typeof(bool), typeof(bool).MakeByRefType() }, typeof(bool), false, false),
-            new NativeMethodContract(c, typeof(Il2CppFishNet.Observing.ObserverCondition), "Clone", Type.EmptyTypes, typeof(Il2CppFishNet.Observing.ObserverCondition), false, false),
-            new NativeMethodContract(c, typeof(Il2CppFishNet.Observing.ObserverCondition), "GetConditionType", Type.EmptyTypes, typeof(Il2CppFishNet.Observing.ObserverConditionType), false, false),
-            new NativeMethodContract(c, typeof(Il2CppFishNet.Observing.ObserverCondition), "Initialize", new[] { typeof(Il2CppFishNet.Object.NetworkObject) }, typeof(void), false, false),
-            new NativeMethodContract(c, typeof(Il2CppFishNet.Observing.ObserverCondition), "Deinitialize", new[] { typeof(bool) }, typeof(void), false, false),
-            new NativePropertyContract(c, typeof(Il2CppFishNet.Observing.ObserverCondition), "NetworkObject", typeof(Il2CppFishNet.Object.NetworkObject), true, true, false),
-            new NativePropertyContract(c, typeof(Il2CppFishNet.Observing.ObserverCondition), "_isEnabled", typeof(bool), true, true, false),
-            new NativePropertyContract(c, typeof(Il2CppFishNet.Connection.NetworkConnection), "IsLocalClient", typeof(bool), true, false, false),
-            new NativePropertyContract(c, typeof(Il2CppInterop.Runtime.InteropTypes.Il2CppObjectBase), "Pointer", typeof(IntPtr), true, false, false),
-            new NativeMethodContract(c, typeof(UnityEngine.ScriptableObject), "CreateInstance", Type.EmptyTypes, typeof(Multiplayer.OcPeerReadyCondition), true, false) { GenericArguments = new[] { typeof(Multiplayer.OcPeerReadyCondition) } },
-            new NativeEnumContract(c, typeof(Il2CppFishNet.Observing.ObserverConditionType), new Dictionary<string, long> { ["Normal"] = 1, ["Timed"] = 2 }),
-        };
-    }
-
     public static IReadOnlyList<NativeContract> OcPeerObserverHold()
     {
         const string c = "OcPeerObserverHold";
-        // This checks the loader assembly only. Admission still requires the
-        // native observer dispatch self-test to pass at runtime.
-        var injector = typeof(Il2CppInterop.Runtime.Injection.ClassInjector);
         return new NativeContract[]
         {
-            injector.Assembly.GetName().Version == new Version(1, 5, 1, 0)
-                ? new NativeAssemblyVersionContract(c, injector, new Version(1, 5, 1, 0))
-                : new NativeAssemblyVersionContract(c, injector, new Version(1, 6, 0, 0), "1.6.0-ci.1191+0d422e33"),
-            new NativeConstructorContract(c, typeof(Il2CppFishNet.Observing.ObserverCondition), new[] { typeof(IntPtr) }),
-            new NativeMethodContract(c, typeof(Il2CppFishNet.Observing.ObserverCondition), "ConditionMet", new[] { typeof(Il2CppFishNet.Connection.NetworkConnection), typeof(bool), typeof(bool).MakeByRefType() }, typeof(bool), false, false),
+            new NativePropertyContract(c, typeof(Il2CppFishNet.Managing.NetworkManager), "ObserverManager", typeof(Il2CppFishNet.Managing.Observing.ObserverManager), true, false, false),
+            new NativePropertyContract(c, typeof(Il2CppFishNet.Managing.Observing.ObserverManager), "_defaultConditions", typeof(Il2CppSystem.Collections.Generic.List<Il2CppFishNet.Observing.ObserverCondition>), true, true, false),
+            new NativePropertyContract(c, typeof(Il2CppFishNet.Managing.Server.ServerObjects), "Spawned", typeof(Il2CppSystem.Collections.Generic.Dictionary<int, Il2CppFishNet.Object.NetworkObject>), true, true, false),
+            new NativePropertyContract(c, typeof(Il2CppFishNet.Object.NetworkObject), "Owner", typeof(Il2CppFishNet.Connection.NetworkConnection), true, false, false),
+            new NativePropertyContract(c, typeof(Il2CppFishNet.Connection.NetworkConnection), "IsValid", typeof(bool), true, false, false),
+            new NativeMethodContract(c, typeof(Il2CppFishNet.Component.Observing.MatchCondition), "GetMatchObjects", new[] { typeof(Il2CppFishNet.Managing.NetworkManager) }, typeof(Il2CppSystem.Collections.Generic.Dictionary<int, Il2CppSystem.Collections.Generic.HashSet<Il2CppFishNet.Object.NetworkObject>>), true, false),
+            new NativeMethodContract(c, typeof(Il2CppFishNet.Component.Observing.MatchCondition), "GetMatchConnections", new[] { typeof(Il2CppFishNet.Managing.NetworkManager) }, typeof(Il2CppSystem.Collections.Generic.Dictionary<int, Il2CppSystem.Collections.Generic.HashSet<Il2CppFishNet.Connection.NetworkConnection>>), true, false),
+            new NativeMethodContract(c, typeof(Il2CppFishNet.Component.Observing.MatchCondition), "GetObjectMatches", new[] { typeof(Il2CppFishNet.Managing.NetworkManager) }, typeof(Il2CppSystem.Collections.Generic.Dictionary<Il2CppFishNet.Object.NetworkObject, Il2CppSystem.Collections.Generic.HashSet<int>>), true, false),
+            new NativeMethodContract(c, typeof(Il2CppFishNet.Component.Observing.MatchCondition), "GetConnectionMatches", new[] { typeof(Il2CppFishNet.Managing.NetworkManager) }, typeof(Il2CppSystem.Collections.Generic.Dictionary<Il2CppFishNet.Connection.NetworkConnection, Il2CppSystem.Collections.Generic.HashSet<int>>), true, false),
+            new NativeMethodContract(c, typeof(UnityEngine.ScriptableObject), "CreateInstance", new[] { typeof(Il2CppSystem.Type) }, typeof(UnityEngine.ScriptableObject), true, false),
+            new NativeMethodContract(c, typeof(Il2CppFishNet.Component.Observing.MatchCondition), "Clone", Type.EmptyTypes, typeof(Il2CppFishNet.Observing.ObserverCondition), false, false),
+            new NativeMethodContract(c, typeof(Il2CppFishNet.Component.Observing.MatchCondition), "AddToMatch", new[] { typeof(int), typeof(Il2CppFishNet.Connection.NetworkConnection), typeof(Il2CppFishNet.Managing.NetworkManager), typeof(bool) }, typeof(void), true, false),
+            new NativeMethodContract(c, typeof(Il2CppFishNet.Component.Observing.MatchCondition), "AddToMatch", new[] { typeof(int), typeof(Il2CppFishNet.Object.NetworkObject), typeof(Il2CppFishNet.Managing.NetworkManager), typeof(bool) }, typeof(void), true, false),
+            new NativeMethodContract(c, typeof(Il2CppFishNet.Component.Observing.MatchCondition), "RemoveFromMatch", new[] { typeof(int), typeof(Il2CppFishNet.Connection.NetworkConnection), typeof(Il2CppFishNet.Managing.NetworkManager) }, typeof(bool), true, false),
+            new NativeMethodContract(c, typeof(Il2CppFishNet.Component.Observing.MatchCondition), "RemoveFromMatch", new[] { typeof(int), typeof(Il2CppFishNet.Object.NetworkObject), typeof(Il2CppFishNet.Managing.NetworkManager) }, typeof(void), true, false),
+            new NativeFieldContract(c, typeof(Il2CppInterop.Runtime.Il2CppClassPointerStore<UnityEngine.ScriptableObject>), "NativeClassPtr", typeof(IntPtr), true),
+            new NativeFieldContract(c, typeof(Il2CppInterop.Runtime.Il2CppClassPointerStore<Il2CppFishNet.Component.Observing.MatchCondition>), "NativeClassPtr", typeof(IntPtr), true),
+            new NativeFieldContract(c, typeof(Il2CppInterop.Runtime.Il2CppClassPointerStore<Il2CppFishNet.Object.NetworkObject>), "NativeClassPtr", typeof(IntPtr), true),
+            new NativeFieldContract(c, typeof(Il2CppInterop.Runtime.Il2CppClassPointerStore<Il2CppFishNet.Connection.NetworkConnection>), "NativeClassPtr", typeof(IntPtr), true),
             new NativeMethodContract(c, typeof(Il2CppFishNet.Observing.ObserverCondition), "GetIsEnabled", Type.EmptyTypes, typeof(bool), false, false),
             new NativeMethodContract(c, typeof(UnityEngine.Object), "Destroy", new[] { typeof(UnityEngine.Object) }, typeof(void), true, false),
             new NativeMethodContract(c, typeof(UnityEngine.Object), "op_Equality", new[] { typeof(UnityEngine.Object), typeof(UnityEngine.Object) }, typeof(bool), true, false),
@@ -54,7 +45,7 @@ public static class NativeMultiplayerContracts
             new NativeMethodContract(c, typeof(Il2CppSystem.Collections.Generic.HashSet<Il2CppFishNet.Connection.NetworkConnection>), "Contains", new[] { typeof(Il2CppFishNet.Connection.NetworkConnection) }, typeof(bool), false, false),
             new NativeMethodContract(c, typeof(Il2CppFishNet.Managing.Server.ServerObjects), "RebuildObservers", new[] { typeof(Il2CppFishNet.Connection.NetworkConnection), typeof(bool) }, typeof(void), false, false),
             new NativePropertyContract(c, typeof(Il2CppInterop.Runtime.InteropTypes.Il2CppObjectBase), "Pointer", typeof(IntPtr), true, false, false),
-            new NativeMethodContract(c, typeof(Il2CppInterop.Runtime.InteropTypes.Il2CppObjectBase), "TryCast", Type.EmptyTypes, typeof(Multiplayer.OcPeerReadyCondition), false, false) { GenericArguments = new[] { typeof(Multiplayer.OcPeerReadyCondition) } },
+            new NativeMethodContract(c, typeof(Il2CppInterop.Runtime.InteropTypes.Il2CppObjectBase), "TryCast", Type.EmptyTypes, typeof(Il2CppFishNet.Component.Observing.MatchCondition), false, false) { GenericArguments = new[] { typeof(Il2CppFishNet.Component.Observing.MatchCondition) } },
             new NativeConstructorContract(c, typeof(Il2CppSystem.Collections.Generic.List<Il2CppFishNet.Observing.ObserverCondition>), Type.EmptyTypes),
             new NativeMethodContract(c, typeof(Il2CppSystem.Collections.Generic.List<Il2CppFishNet.Observing.ObserverCondition>), "Add", new[] { typeof(Il2CppFishNet.Observing.ObserverCondition) }, typeof(void), false, false),
             new NativePropertyContract(c, typeof(Il2CppSystem.Collections.Generic.List<Il2CppFishNet.Observing.ObserverCondition>), "Count", typeof(int), true, false, false),

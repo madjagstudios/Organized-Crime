@@ -140,6 +140,11 @@ internal static class SyndicateHqStorageLoadPatch
             var cullingPrefix = AccessTools.Method(typeof(SyndicateHqStorageLoadPatch), nameof(CullingPrefix))
                 ?? throw new MissingMethodException(typeof(SyndicateHqStorageLoadPatch).FullName, nameof(CullingPrefix));
             harmony.Patch(cullingOriginal, prefix: new HarmonyMethod(cullingPrefix));
+            var initialize = AccessTools.Method(typeof(PlaceableStorageEntity), nameof(PlaceableStorageEntity.InitializeGridItem),
+                new[] { typeof(Il2CppScheduleOne.ItemFramework.ItemInstance), typeof(Il2CppScheduleOne.Tiles.Grid),
+                    typeof(UnityEngine.Vector2), typeof(int), typeof(string) })
+                ?? throw new MissingMethodException(nameof(PlaceableStorageEntity.InitializeGridItem));
+            harmony.Patch(initialize, prefix: new HarmonyMethod(typeof(SyndicateHqStorageLoadPatch), nameof(ProtectLocker)));
 #if DEBUG
             OrganizedCrimeLog.Diagnostic("Syndicate HQ storage receipt: vanilla load prefix applied.", _receiptLog);
 #endif
@@ -149,8 +154,29 @@ internal static class SyndicateHqStorageLoadPatch
         {
             _runtime = null;
             _context = null;
+            Multiplayer.OcPeerHoldStartup.DisableHold();
             _log($"Syndicate HQ storage-load prefix was not applied: {ex.GetType().Name}: {ex.Message}");
             return false;
+        }
+    }
+
+    // Called before the native closet spawns. Only the nine static OC
+    // identities on our grid are private. Never suppress vanilla initialization.
+    private static void ProtectLocker(PlaceableStorageEntity __instance, Il2CppScheduleOne.Tiles.Grid __1, string __4)
+    {
+        if (_runtime == null || !Multiplayer.OcPeerMatchPolicy.IsHqLocker(__4) || !FishNetHostGate.IsHostNow()) return;
+        try
+        {
+            if (__1 == null || !string.Equals(__1.GUID.ToString(), SyndicateHqNativeStorageBoundary.GridGuid, StringComparison.OrdinalIgnoreCase))
+                throw new InvalidOperationException("Reserved locker is missing its HQ grid.");
+            var network = __instance.GetComponent<Il2CppFishNet.Object.NetworkObject>();
+            if (network == null) throw new InvalidOperationException("HQ locker has no network root.");
+            Multiplayer.OcPeerObserverHold.AttachLocker(network);
+        }
+        catch (Exception ex)
+        {
+            Multiplayer.OcPeerHoldStartup.DisableHold();
+            _log($"HQ locker privacy unavailable. Remote admission disabled. {ex.GetType().Name}: {ex.Message}");
         }
     }
 

@@ -15,6 +15,7 @@ namespace MelonLoader
         public TestInfo Info { get; } = new();
         public virtual void OnInitializeMelon() { }
         public virtual void OnDeinitializeMelon() { }
+        public virtual void OnSceneWasLoaded(int buildIndex, string sceneName) { }
         public virtual void OnUpdate() { }
         public virtual void OnGUI() { }
     }
@@ -76,6 +77,7 @@ namespace OrganizedCrime.Runtime.Composition
     }
     internal sealed class TestLifecycle
     {
+        public void HandleMainScene() { }
         public void Update() { }
         public void OnGUI() { }
     }
@@ -83,6 +85,10 @@ namespace OrganizedCrime.Runtime.Composition
 
 namespace OrganizedCrime.Runtime.Native
 {
+    public static class NativePoliceHqContracts
+    {
+        public static IReadOnlyList<NativeContract> FishNetHostGate() => Array.Empty<NativeContract>();
+    }
     public static class NativeContractCatalog
     {
         public static readonly System.Threading.AsyncLocal<Func<IEnumerable<NativeContractSet>>?> Override = new();

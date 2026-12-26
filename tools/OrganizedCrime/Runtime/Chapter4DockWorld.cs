@@ -28,6 +28,9 @@ internal sealed class Chapter4DockWorld : IChapter4Inventory, IChapter4Staff
         _log = log;
     }
 
+    internal static bool GuestHudReady() =>
+        LoadManager.Instance is { IsGameLoaded: true, IsLoading: false };
+
     internal Chapter4Site? Read()
     {
         if (!Chapter4Site.SameSlot(_slot, _active())) return null;

@@ -14,6 +14,7 @@ public interface IOcPeerHostTransport
 {
     void SendReject(long token, string version, OcRejectReason reason);
     void Disconnect(long token);
+    void DisconnectAfterNotice(long token) => Disconnect(token);
     void RebuildObservers(long token);
     (int Observed, int Spawned) CountObservers(long token);
     void Notify(string text);
@@ -189,9 +190,24 @@ public sealed class OcPeerHostHandshake
         if (p.Kicked) return;
         p.Kicked = true;
         p.RejectReason = reason;
+        // A first, well-formed but incompatible hello has a reader for the
+        // version notice. Never defer revocation, timeouts, lost hold or a
+        // previously admitted peer. A send failure also closes immediately.
+        bool canFlush = reason == OcRejectReason.Mismatch && p.HelloSeen &&
+            !_manifestInvalid && !_hold.IsReady(p.Token);
         _hold.Disconnected(p.Token);
-        try { Safe(() => _wire.SendReject(p.Token, _version, reason)); }
-        finally { Safe(() => _wire.Disconnect(p.Token)); }
+        bool queued = false;
+        try
+        {
+            _wire.SendReject(p.Token, _version, reason);
+            if (canFlush)
+            {
+                _wire.DisconnectAfterNotice(p.Token);
+                queued = true;
+            }
+        }
+        catch { }
+        if (!queued) Safe(() => _wire.Disconnect(p.Token));
         if (reason == OcRejectReason.HoldUnavailable)
         {
             if (_holdNotice) return;

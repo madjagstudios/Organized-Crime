@@ -328,7 +328,9 @@ public sealed class FishWarehouseGarageOpeningHost
         alternateRoot = null;
         selection = null;
         GameObject[] sceneObjects = Resources.FindObjectsOfTypeAll<GameObject>()
-            .Where(gameObject => UnityLife.IsAlive(gameObject) && gameObject.scene.IsValid())
+            .Where(gameObject => UnityLife.IsAlive(gameObject) &&
+                FishWarehouseGarageSceneSelectionDefinition.IsCandidateName(gameObject.name) &&
+                gameObject.scene.IsValid())
             .DistinctBy(gameObject => gameObject.GetInstanceID())
             .ToArray();
         var nodes = sceneObjects.Select(gameObject => new FishWarehouseGarageSceneNode(

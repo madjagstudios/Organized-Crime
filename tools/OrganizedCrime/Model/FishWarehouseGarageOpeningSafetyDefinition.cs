@@ -741,6 +741,11 @@ public sealed record FishWarehouseGarageSceneSelection(
 
 public static class FishWarehouseGarageSceneSelectionDefinition
 {
+    // Only these two leaves and the identically named direct panel can
+    // participate. Every matching object still goes through exact path and
+    // uniqueness validation, including inactive and duplicate candidates.
+    internal static bool IsCandidateName(string? name) => name is "GarageDoor (1)" or "GarageDoor_Other";
+
     public static bool TrySelect(
         IEnumerable<FishWarehouseGarageSceneNode>? sceneNodes,
         out FishWarehouseGarageSceneSelection? selection)

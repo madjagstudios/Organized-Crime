@@ -39,7 +39,7 @@ internal static class FishWarehouseManagementCanvasPatch
         try
         {
             var target = _targetProperty;
-            if (target is null || __instance is null)
+            if (target is null || __instance is null || !Platform.FishNetHostGate.IsHostNow())
                 return;
 
             var canvasPropertyCode = __instance.CurrentProperty?.PropertyCode ?? string.Empty;

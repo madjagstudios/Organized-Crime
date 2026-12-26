@@ -30,7 +30,8 @@ public sealed class Oc185OfficerCharacterizationTests
             "templateRoot.SetActive(false)", "templateRoot.transform.SetParent(null, true)",
             "Object.Destroy(staging)", "templateRoot.name = \"OC_OfficerTemplate\"",
             "Object.DontDestroyOnLoad(templateRoot)", "GetComponentsInChildren<PoliceOfficer>(true)",
-            "OcOfficerNativeLifetime.StripCopies(templateRoot, officers[0])", "OcOfficerSpawner.TrySelectTopNetwork(",
+            "OcOfficerNativeLifetime.StripCopies(templateRoot, officers[0])", "OcOfficerAttachmentCleanup.RemoveBeforeActivation(templateRoot, officers[0])", "OcOfficerSpawner.TrySelectTopNetwork(",
+            "RemoveRuntimeEquipmentCopy(templateRoot, network)", "members.Length != 1 || members[0] != network", "retry = true", "_context._stableSinceMs = Environment.TickCount64", "return false",
             "member.SceneId = 0", "_context._prefabs.RegisterOfficer(", "new OfficerTemplate(", "TryWriteTemplateId(");
         Assert.DoesNotContain("templateRoot.SetActive(true)", build);
     }

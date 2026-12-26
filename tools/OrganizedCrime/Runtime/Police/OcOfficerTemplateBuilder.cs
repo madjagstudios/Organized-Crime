@@ -82,8 +82,8 @@ internal sealed class OcOfficerTemplateBuilder
                 detail = stableDetail;
                 return OcOfficerWorldStatus.NotReady;
             }
-            if (!TryBuildTemplate(source, sourceId, sourceRoot, templateId, out status, out detail))
-                return OcOfficerWorldStatus.Failed;
+            if (!TryBuildTemplate(source, sourceId, sourceRoot, templateId, out status, out detail, out var retry))
+                return retry ? OcOfficerWorldStatus.NotReady : OcOfficerWorldStatus.Failed;
             detail = $"template PrefabId {status.PrefabId} from {sourceId}; {DetailSuffix(detail)}";
             return OcOfficerWorldStatus.Ok;
         }
@@ -259,19 +259,26 @@ internal sealed class OcOfficerTemplateBuilder
             scanned++;
             if (_context._ownPointers.Contains(pointer) || (templatePointer.HasValue && templatePointer.Value == pointer))
                 continue;
-            if (IsPooled(pointer))
+            string id;
+            bool authored;
+            try
+            {
+                id = candidate.ID;
+                authored = Core.Multiplayer.OcOfficerSourceSelection.IsSceneTemplate(id, candidate.NetworkObject?.SceneId ?? 0);
+            }
+            catch { unreadable++; continue; }
+            // The authored source is a read-only donor. Its duty/pool flags
+            // can change during a join. Never wake or remove the real NPC.
+            if (!authored && IsPooled(pointer))
             {
                 pooled++;
                 continue;
             }
-            if (!IsAvatarActive(candidate))
+            if (!authored && !IsAvatarActive(candidate))
             {
                 hidden++;
                 continue;
             }
-            string id;
-            try { id = candidate.ID; }
-            catch { unreadable++; continue; }
             if (string.IsNullOrWhiteSpace(id))
             {
                 unreadable++;
@@ -424,8 +431,9 @@ internal sealed class OcOfficerTemplateBuilder
         officer.BodySearchBehaviour
     };
 
-    private bool TryBuildTemplate(PoliceOfficer source, string sourceId, GameObject sourceRoot, string templateId, out OcOfficerTemplateStatus status, out string detail)
+    private bool TryBuildTemplate(PoliceOfficer source, string sourceId, GameObject sourceRoot, string templateId, out OcOfficerTemplateStatus status, out string detail, out bool retry)
     {
+        retry = false;
         status = new OcOfficerTemplateStatus(Present: false, Registered: false, PrefabId: 0, TemplateId: null);
         detail = string.Empty;
         GameObject? templateRoot = null;
@@ -455,12 +463,31 @@ internal sealed class OcOfficerTemplateBuilder
             }
             // Keep the registered client template free of copied runtime equipment too.
             OcOfficerNativeLifetime.StripCopies(templateRoot, officers[0]);
+            // Restore required children only under the inactive copy. A
+            // station can have hidden the original avatar during the join.
+            OcOfficerSpawner.WakeTargets(templateRoot, officers[0]);
+            // FishNet activates the registered guest copy without the host spawner.
+            // Drop unbound appearance attachments while this copy is inactive.
+            OcOfficerAttachmentCleanup.RemoveBeforeActivation(templateRoot, officers[0]);
             if (!OcOfficerSpawner.TrySelectTopNetwork(templateRoot, officers[0], out var network))
             {
                 detail = "template has no single top NetworkObject";
                 return false;
             }
-            foreach (var member in templateRoot.GetComponentsInChildren<NetworkObject>(true))
+            // A joining client can copy an officer while another network root is
+            // still parented to it. Discard that copy before allocating a bucket.
+            // Re-check the signature on the next stable sample, within the
+            // existing preparation timeout. Never strip an unknown network root.
+            RemoveRuntimeEquipmentCopy(templateRoot, network);
+            var members = templateRoot.GetComponentsInChildren<NetworkObject>(true);
+            if (members.Length != 1 || members[0] != network)
+            {
+                retry = true;
+                _context._stableSinceMs = Environment.TickCount64;
+                detail = "waiting for a single officer network root";
+                return false;
+            }
+            foreach (var member in members)
                 member.SceneId = 0;
             var manager = InstanceFinder.NetworkManager;
             if (manager == null)
@@ -507,6 +534,19 @@ internal sealed class OcOfficerTemplateBuilder
                 catch { }
             }
         }
+    }
+
+    private static void RemoveRuntimeEquipmentCopy(GameObject copy, NetworkObject root)
+    {
+        if (copy.activeSelf || copy.activeInHierarchy || copy != root.gameObject) return;
+        var members = copy.GetComponentsInChildren<NetworkObject>(true);
+        if (members.Length != 2 || members[0] != root || members[1] == null) return;
+        var child = members[1].gameObject;
+        var types = child.GetComponentsInChildren<NetworkBehaviour>(true)
+            .Select(item => item.GetIl2CppType().FullName).ToArray();
+        if (!OcOfficerPrefabClient.IsRuntimeEquipment(child.name, child.transform.parent == copy.transform, types)) return;
+        Object.DestroyImmediate(child);
+        OrganizedCrimeLog.Receipt("OC officer template omitted the live equipment child from its inactive copy.");
     }
 
     private bool LocalRegistrationValid(OfficerTemplate template)

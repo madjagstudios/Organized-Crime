@@ -470,6 +470,24 @@ public sealed class FishWarehouseStaffReturnBannerTests
             Array.Empty<OrganizedCrime.Persistence.FishWarehouseUnsupportedEmployeeRecord>(),
             CanAdvanceEmployeesReplayed: false, PrimaryFailureReason: "boom", FailureReason: "boom");
 
+    [Fact]
+    public void Guest_help_neither_overwrites_nor_hides_another_systems_banner()
+    {
+        const string prefix = "Organized Crime · ";
+        var target = new FakeBannerTarget { CurrentText = "Native notification" };
+        var sender = new FishWarehouseStaffReturnBannerSender(target, null, prefix);
+        Assert.False(sender.TryShow(prefix + "Guest"));
+        target.Visible = false;
+        Assert.True(sender.TryShow(prefix + "Guest"));
+        target.CurrentText = "Another job";
+        sender.Reset();
+        Assert.Equal(0, target.HideCalls);
+        target.Visible = false;
+        Assert.True(sender.TryShow(prefix + "Guest"));
+        sender.Reset();
+        Assert.Equal(1, target.HideCalls);
+    }
+
     private sealed class FakeBannerTarget : IFishWarehouseHudBannerTarget
     {
         public bool Available = true;

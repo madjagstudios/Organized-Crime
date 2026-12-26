@@ -4,33 +4,26 @@ namespace OrganizedCrime.Tests.Multiplayer;
 public sealed class Oc185BroadcastLifecycleTests
 {
     [Fact]
-    public void Solo_start_waits_for_identity_then_returns_to_idle_without_registering_a_peer()
+    public void Identity_wait_is_driven_by_the_live_session_without_registering_a_peer()
     {
         var calls = new List<string>();
-        var a = Activity(calls);
-        Assert.True(a.AwaitLocalIdentity(false, TimeSpan.Zero));
-        a.Refresh(false, false);
-        Assert.NotNull(a.Pump);
-        Assert.False(a.TakeIdentityCheck(false, TimeSpan.FromMilliseconds(10)));
-        Assert.True(a.TakeIdentityCheck(true, TimeSpan.FromMilliseconds(50)));
-        Assert.False(a.TakeIdentityCheck(true, TimeSpan.FromMilliseconds(51)));
-        a.Refresh(false, false);
-        Assert.Null(a.Pump);
+        var activity = Activity(calls);
+        activity.Refresh(true, false);
+        Assert.NotNull(activity.Pump);
+        activity.Refresh(false, false);
+        Assert.Null(activity.Pump);
         Assert.Empty(calls);
-        Assert.False(a.AwaitLocalIdentity(true, TimeSpan.FromSeconds(1)));
     }
 
     [Fact]
-    public void Repeated_callbacks_do_not_extend_identity_wait_and_stop_drops_the_check()
+    public void Stop_cancels_a_pending_identity_check()
     {
-        var a = Activity(new List<string>());
-        Assert.True(a.AwaitLocalIdentity(false, TimeSpan.Zero));
-        Assert.True(a.AwaitLocalIdentity(false, TimeSpan.FromSeconds(2)));
-        Assert.True(a.TakeIdentityCheck(false, TimeSpan.FromSeconds(3)));
-        Assert.True(a.AwaitLocalIdentity(false, TimeSpan.FromSeconds(4)));
-        a.Stop();
-        Assert.Null(a.Pump);
-        Assert.False(a.TakeIdentityCheck(true, TimeSpan.FromSeconds(5)));
+        var calls = new List<string>();
+        var activity = Activity(calls);
+        activity.Refresh(true, false);
+        activity.Stop();
+        Assert.Null(activity.Pump);
+        Assert.Empty(calls);
     }
 
     [Fact]

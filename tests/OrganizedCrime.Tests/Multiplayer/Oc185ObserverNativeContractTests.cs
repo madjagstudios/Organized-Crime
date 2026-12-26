@@ -1,41 +1,46 @@
-using Il2CppFishNet.Observing;
+using Il2CppFishNet.Component.Observing;
+using Il2CppFishNet.Connection;
+using Il2CppFishNet.Managing;
+using Il2CppFishNet.Object;
 using OrganizedCrime.Runtime.Multiplayer;
 using Xunit;
-
 namespace OrganizedCrime.Tests.Multiplayer;
-
 public sealed class Oc185ObserverNativeContractTests
 {
-    [Theory]
-    [InlineData("ConditionMet")]
-    [InlineData("Clone")]
-    [InlineData("GetConditionType")]
-    [InlineData("Initialize")]
-    [InlineData("Deinitialize")]
-    public void Oc185_injected_methods_override_the_native_virtual_slot(string name)
-    {
-        var native = typeof(ObserverCondition).GetMethod(name)!;
-        var injected = typeof(OcPeerReadyCondition).GetMethod(name)!;
-        Assert.True(native.IsVirtual);
-        Assert.Equal(native, injected.GetBaseDefinition());
-        if (name == "ConditionMet")
-        {
-            Assert.True(native.GetParameters()[2].IsOut);
-            Assert.True(injected.GetParameters()[2].IsOut);
-        }
-    }
-
     [Fact]
-    public void Oc185_startup_probe_uses_separate_base_wrapper_and_checks_callback_and_out_flag()
+    public void Oc185_native_match_overloads_have_the_pinned_manager_and_preserve_flag()
     {
-        var source = CompositionAssertions.ReadProductionSource("tools", "OrganizedCrime", "Runtime",
-            "Multiplayer", "OcPeerObserverHold.cs");
-        var probe = CompositionAssertions.Slice(source, "internal static bool RegisterAndSelfTest()", "internal static void AttachBeforeSpawn(");
-        Oc185WarehouseCharacterizationTests.Ordered(probe, "ClassInjector.RegisterTypeInIl2Cpp<OcPeerReadyCondition>()",
-            "OcPeerReadyCondition.Create(OcPeerHoldStartup.Admission)",
-            "new ObserverCondition(condition.Pointer)", "native.ConditionMet(null!, false, out var notProcessed)",
-            "!result && !notProcessed && condition.DispatchCount() == 1 && native.GetIsEnabled()",
-            "UnityEngine.Object.Destroy(condition)");
-        Assert.DoesNotContain("condition.ConditionMet(", probe);
+        foreach (var entity in new[] { typeof(NetworkConnection), typeof(NetworkObject) })
+        {
+            Assert.NotNull(typeof(MatchCondition).GetMethod("AddToMatch", new[] { typeof(int), entity, typeof(NetworkManager), typeof(bool) }));
+            Assert.NotNull(typeof(MatchCondition).GetMethod("RemoveFromMatch", new[] { typeof(int), entity, typeof(NetworkManager) }));
+        }
+        Assert.Null(typeof(OcPeerAdmissionHost).Assembly.GetType("OrganizedCrime.Runtime.Multiplayer.OcPeerReadyCondition"));
+    }
+    [Fact]
+    public void Oc185_native_hold_uses_uninjected_factory_and_checks_all_four_maps()
+    {
+        var source = CompositionAssertions.ReadProductionSource("tools", "OrganizedCrime", "Runtime", "Multiplayer", "OcPeerObserverHold.cs");
+        Assert.DoesNotContain("ClassInjector", source);
+        Assert.DoesNotContain("ConditionMet(null", source);
+        Assert.Contains("ScriptableObject.CreateInstance(Il2CppType.Of<MatchCondition>())", source);
+        foreach (var map in new[] { "GetMatchObjects", "GetMatchConnections", "GetObjectMatches", "GetConnectionMatches" })
+            Assert.Contains("MatchCondition." + map + "(manager)", source);
+        Assert.Contains("OcPeerMatchPolicy.SelectUnused(used.Contains)", source);
+        Assert.Contains("network.Owner.IsValid", source);
+        Assert.Contains("if (!HoldAvailable) { RequireSolo(); return; }", source);
+        Assert.Contains("if (lease.Object.IsSpawned) return;", source);
+    }
+    [Fact]
+    public void Oc185_runtime_only_match_proof_is_not_a_null_connection_callback()
+    {
+        var source = CompositionAssertions.ReadProductionSource("tools", "OrganizedCrime", "Runtime", "Multiplayer", "OcPeerObserverHold.cs");
+        Assert.Contains("clone = condition.Clone()", source);
+        Assert.Contains("clone.TryCast<MatchCondition>()", source);
+        Assert.Contains("!clone.GetIsEnabled()", source);
+        Assert.Contains("Objects.RebuildObservers(connection, false)", source);
+        Assert.Contains("MatchCondition.AddToMatch(shared, connection, _manager, false)", source);
+        Assert.Contains("if (local) MatchCondition.AddToMatch(restricted, connection, _manager, false)", source);
+        Assert.Contains("if (LocalMembers.Contains(token)) Remove(connection, _privateMatch!.Value);", source);
     }
 }

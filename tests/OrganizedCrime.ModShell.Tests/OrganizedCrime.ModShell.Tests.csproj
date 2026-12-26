@@ -6,8 +6,19 @@
     <IsPackable>false</IsPackable>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Include="../../tools/OrganizedCrime/Runtime/Multiplayer/OcPeerConnectionClassifier.cs" Link="Runtime/Multiplayer/OcPeerConnectionClassifier.cs" />
+    <Compile Include="../../tools/OrganizedCrime/Model/Multiplayer/OcBuildFingerprint.cs" Link="Model/Multiplayer/OcBuildFingerprint.cs" />
+    <Compile Include="../../tools/OrganizedCrime/Core/Multiplayer/OcHelloCodec.cs" Link="Core/Multiplayer/OcHelloCodec.cs" />
+    <Compile Include="../../tools/OrganizedCrime/Core/Multiplayer/OcWorldState.cs" Link="Core/Multiplayer/OcWorldState.cs" />
+    <Compile Include="../../tools/OrganizedCrime/Core/Multiplayer/OcPeerAdmission.cs" Link="Core/Multiplayer/OcPeerAdmission.cs" />
+    <Compile Include="../../tools/OrganizedCrime/Runtime/Multiplayer/OcBroadcastCodec.cs" Link="Runtime/Multiplayer/OcBroadcastCodec.cs" />
+    <Compile Include="../../tools/OrganizedCrime/Runtime/Multiplayer/OcPeerAdmissionClient.cs" Link="Runtime/Multiplayer/OcPeerAdmissionClient.cs" />
+    <Compile Include="../../tools/OrganizedCrime/Runtime/Multiplayer/OcPeerHostHandshake.cs" Link="Runtime/Multiplayer/OcPeerHostHandshake.cs" />
+    <Compile Include="../../tools/OrganizedCrime/Runtime/Multiplayer/OcPeerSessionActivity.cs" Link="Runtime/Multiplayer/OcPeerSessionActivity.cs" />
+    <Compile Include="../../tools/OrganizedCrime/Core/Hosting/IHostGate.cs" Link="Core/Hosting/IHostGate.cs" />
+    <Compile Include="../../tools/OrganizedCrime/Runtime/Platform/FishNetHostGate.cs" Link="Runtime/Platform/FishNetHostGate.cs" />
+    <Compile Include="../../tools/OrganizedCrime/Runtime/Multiplayer/OcPeerNetworkSession.cs" Link="Runtime/Multiplayer/OcPeerNetworkSession.cs" />
     <Compile Include="..\..\tools\OrganizedCrime\Runtime\Multiplayer\OcPeerBroadcastStartup.cs" Link="Runtime\Multiplayer\OcPeerBroadcastStartup.cs" />
-    <Compile Include="..\..\tools\OrganizedCrime\Runtime\Multiplayer\OcPeerReadyCondition.cs" Link="Runtime\Multiplayer\OcPeerReadyCondition.cs" />
     <Compile Include="..\..\tools\OrganizedCrime\Core\Multiplayer\OcPeerObserverPolicy.cs" Link="Core\Multiplayer\OcPeerObserverPolicy.cs" />
     <Compile Include="..\..\tools\OrganizedCrime\Runtime\Multiplayer\OcPeerAdmissionHost.cs" Link="Runtime\Multiplayer\OcPeerAdmissionHost.cs" />
     <Compile Include="..\..\tools\OrganizedCrime\Runtime\Multiplayer\OcPeerHoldStartup.cs" Link="Runtime\Multiplayer\OcPeerHoldStartup.cs" />

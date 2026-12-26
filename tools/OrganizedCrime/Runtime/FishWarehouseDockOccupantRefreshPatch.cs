@@ -31,7 +31,7 @@ internal static class FishWarehouseDockOccupantRefreshPatch
     {
         try
         {
-            if (__0 is not null && __0 != null)
+            if ((__0 is not null && __0 != null) || !Platform.FishNetHostGate.IsHostNow())
                 return true;
 
             return !FishWarehouseDockOccupantRefreshPolicy.ShouldSuppressOccupantClear(

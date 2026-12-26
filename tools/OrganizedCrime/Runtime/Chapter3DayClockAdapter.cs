@@ -83,6 +83,12 @@ public sealed class Chapter3DayClockAdapter : IChapter3DayClock, IDisposable
 
     private void HandleLoadComplete()
     {
+        if (Multiplayer.WarehouseNetworkPrefab.ReadPeerRole() == "Client")
+        {
+            UnsubscribeDayPass();
+            UnsubscribeWeekPass();
+            return;
+        }
         SubscribeDayPass();
         SubscribeWeekPass();
     }
@@ -95,7 +101,7 @@ public sealed class Chapter3DayClockAdapter : IChapter3DayClock, IDisposable
 
     private void HandleDayPassed()
     {
-        if (_disposed)
+        if (_disposed || !Platform.FishNetHostGate.IsHostNow())
             return;
 
         try
@@ -110,7 +116,7 @@ public sealed class Chapter3DayClockAdapter : IChapter3DayClock, IDisposable
 
     private void HandleWeekPassed()
     {
-        if (_disposed)
+        if (_disposed || !Platform.FishNetHostGate.IsHostNow())
             return;
 
         try
