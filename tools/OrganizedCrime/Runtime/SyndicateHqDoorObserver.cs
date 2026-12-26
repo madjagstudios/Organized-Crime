@@ -116,7 +116,7 @@ public sealed class SyndicateHqDoorObserver : ISyndicateHqDoorSource, IDisposabl
         UnityLife.IsAlive(_resolution?.InteractableObject);
 
     /// <summary>
-    /// Always scans, never answers from the cache.
+    /// Resolves the door from the scene, never from the cache.
     /// <see cref="SyndicateHqRuntimeService.TryReturnForTeardown"/> calls it after a return has
     /// already failed once, when the world may have changed and the teleport must not aim at an old
     /// door.

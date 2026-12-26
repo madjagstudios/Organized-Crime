@@ -1,11 +1,11 @@
 # Native inventory
 
-Every production source file that names a game, S1API, Unity or FishNet type, or looks up a member by
-reflection. `declared` rows name the member that lists what the file relies on. `review` rows say why
-a file needs no list.
+Production source files that the scanner matches as using a game, S1API, Unity or FishNet type, or as
+looking up a member by reflection. A `declared` row names one member that lists what the file relies on;
+some files have more, and the catalog holds the full set. A `review` row says why a file needs no list.
 
-`NativeContractCatalogTests` compares the declared rows with the catalog. To find a file with no row,
-run `node tools/LocalDevelopment/native-inventory.mjs`.
+`NativeContractCatalogTests` checks that the declared rows and the catalog name the same files. To find a
+matched file with no row, run `node tools/LocalDevelopment/native-inventory.mjs`.
 
 | Source file | Declared in | Member | Status |
 |---|---|---|---|

@@ -1,8 +1,6 @@
-// The owner QA hotkeys. Poll runs last in the update order. It returns while a text
-// field has focus or the owner QA keys preference is off, then polls every key in code
-// order. Each handler reads the composition root when the key is pressed, so presses
-// after teardown do nothing. Key reads go through the engine adapter so tests can
-// press keys without Unity.
+// The owner QA hotkeys. Poll runs last in the update order. It returns while a text field has focus
+// or the owner QA keys preference is off, then polls every key in code order. Key reads go through
+// the engine adapter so tests can press keys without Unity.
 using Il2CppScheduleOne.Delivery;
 using Il2CppScheduleOne.DevUtilities;
 using Il2CppScheduleOne.Economy;

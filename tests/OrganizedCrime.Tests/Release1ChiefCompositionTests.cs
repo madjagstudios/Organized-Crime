@@ -8,10 +8,8 @@ using Xunit;
 namespace OrganizedCrime.Tests;
 
 /// <summary>
-/// Drives Chief Campbell's whole beat end to end through <see cref="Release1ChiefComposition"/>
-/// against the real story runtime, the real <see cref="Release1ChiefService"/>, a fake world and
-/// a fake ledger, with a native presentation fake standing in for S1API so the composition's own
-/// projector is exercised too, not just the service underneath it.
+/// Runs Chief Campbell's whole story through <see cref="Release1ChiefComposition"/> with a fake
+/// world, ledger and native presentation, so the projector is covered along with the service.
 /// </summary>
 public sealed class Release1ChiefCompositionTests
 {

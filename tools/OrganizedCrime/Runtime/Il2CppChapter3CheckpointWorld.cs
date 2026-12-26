@@ -204,12 +204,12 @@ public sealed class Il2CppChapter3CheckpointWorld : IChapter3CheckpointWorld, IO
             var desiredRotation = Quaternion.Euler(0f, yawDegrees, 0f);
             var rotationChange = desiredRotation * Quaternion.Inverse(checkpoint.transform.rotation);
             cloneObject.transform.rotation = rotationChange * cloneObject.transform.rotation;
-            // Resting the lowest child bound on the road left the barrier 0.5-0.7 m
-            // in the air, because the lowest bound isn't the barrier's footing.
-            // Copy the native Docks height instead: the RoadCheckpoint transform
-            // sits a measured distance above the road at the Docks, so place it the
-            // same distance above the road at the spot. The lowest-child rule is
-            // the fallback.
+            // Resting the lowest child bound on the road left the barrier 0.5-0.7 m in the air,
+            // because the lowest bound isn't the barrier's footing. Copy the native Docks height
+            // instead: the RoadCheckpoint transform sits a measured distance above the road at the
+            // Docks, so place it the same distance above the road at the spot. If that reading is
+            // missing or implausible, the known offset is used. The lowest-child rule applies only
+            // if taking the reading fails.
             if (TryNativeRoadOffset(source, copyRoot, out var nativeOffset))
             {
                 cloneObject.transform.position += new Vector3(x, groundY + nativeOffset, z) - checkpoint.transform.position;
@@ -752,7 +752,7 @@ public sealed class Il2CppChapter3CheckpointWorld : IChapter3CheckpointWorld, IO
     }
 
     // How far the native Docks RoadCheckpoint transform sits above its own road: the
-    // nearest upward-facing, non-trigger hit below it that isn't part of the
+    // nearest upward-facing, non-trigger hit below a point 3 m over it that isn't part of the
     // checkpoint's own hierarchy. Cached once per session.
     //
     // On 0.4.7f12 the live Docks root measured -1.90 m (-0.03 m on 0.4.7f9) while the

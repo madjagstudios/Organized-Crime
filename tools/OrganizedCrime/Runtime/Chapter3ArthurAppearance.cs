@@ -17,8 +17,8 @@ namespace OrganizedCrime.Runtime;
 /// S1API constants keep S1API's own mixed-case path convention
 /// (e.g. <c>Avatar/Accessories/Head/FlatCap/FlatCap</c>); the bare
 /// strings match the game resource container's lowercase listing
-/// exactly. Accessories need the constant: a lowercase accessory path
-/// resolves through the runtime verifier's fallbacks but never renders.
+/// exactly. The chevron needs the constant: as a lowercase
+/// path it passed the runtime check but never rendered.
 /// <c>ExpectedPaths</c> lists every path the look needs so
 /// the runtime can verify each resolves and warn per unresolved path.
 /// </summary>

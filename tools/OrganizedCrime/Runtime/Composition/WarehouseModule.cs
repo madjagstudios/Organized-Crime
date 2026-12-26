@@ -1,6 +1,5 @@
 // Sets up the fish warehouse in one ordered method, with the Chapter 3 wiring inline where it depends
 // on that order. Deferred lambdas read the composition root when they run, not when they are created.
-// The log and warn parameters are the raw sinks; service delegates add the "[Organized Crime] " prefix.
 using OrganizedCrime.Model;
 using OrganizedCrime.Persistence;
 using OrganizedCrime.Runtime;

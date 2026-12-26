@@ -171,13 +171,9 @@ public sealed class Release1RoomWithNoNameDeliveryTests
         using (var first = Release1RoomWithNoNameHarness.Released(repository, world))
         {
             cashBefore = first.World.CashBalance;
-            // PlaceExactPackage is a raw fixture poke (like SetSlot/EmptySlot) that bypasses
-            // CapturePreSaveSnapshotIfNeeded, so RevertToLastSave() below cannot itself move this
-            // package back to "inventory": the fake has no inventory concept for a dead drop, only
-            // the drop's own slots. What RevertToLastSave() genuinely undoes is the mod's own
-            // TryChangeSlotQuantity(-1) consumption, which *is* captured, so the package correctly
-            // reappears in the same handoff-drop slot it was consumed from once the unsaved session
-            // ends without a save, the same way it would in the real game.
+            // PlaceExactPackage writes straight to the fake's slot. The fake takes its snapshot
+            // later, just before the mod consumes the package, so reverting puts the package back
+            // in the handoff drop.
             first.World.PlaceExactPackage(first.Assignment, first.Assignment.HandoffDropGuid, slotIndex: 2, value: 1_000f);
             first.Service.ReconcileDelivery();
             Assert.Equal(cashBefore + 1_500f, first.World.CashBalance);

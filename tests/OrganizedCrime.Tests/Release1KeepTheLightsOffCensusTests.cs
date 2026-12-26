@@ -5,11 +5,9 @@ using Xunit;
 namespace OrganizedCrime.Tests;
 
 /// <summary>
-/// The shutdown census reconciliation, window start, breach handling, and the migration recovery.
-/// Covers every row of the production census through
-/// <see cref="Release1KeepTheLightsOffMissionService.ReconcileCensus"/>, reusing the offer/accept
-/// harness from <see cref="Release1KeepTheLightsOffMissionServiceTests"/> so every stage transition
-/// and every mission-key/attempt wiring stays identical to the rest of the suite.
+/// The shutdown census: quiet periods, breaches, baseline reads and migration recovery, through
+/// <see cref="Release1KeepTheLightsOffMissionService.ReconcileCensus"/>. Uses the harness from
+/// <see cref="Release1KeepTheLightsOffMissionServiceTests"/>.
 /// </summary>
 public sealed class Release1KeepTheLightsOffCensusTests
 {

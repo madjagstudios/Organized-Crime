@@ -161,14 +161,10 @@ public sealed class Release1ChiefService : IDisposable, IRelease1ChiefProtection
     public void OnSaveComplete() { if (!_disposed) _throttle.Clear(); }
 
     /// <summary>
-    /// The once per game minute convergence pass, in order: adopt on a record free save and send
-    /// nothing; continue an in flight payment (debit already applied, wipe, or the post save
-    /// commit); otherwise drain at most one queued tier event; then reconcile the lockdown. A clock
-    /// that cannot be read fails open, same as every other mission service's own gate. The
-    /// protection retainer goes through the same pass: the in flight purchase continues first
-    /// (holding like a demand payment), covered passes discard rather than drain, and the offer,
-    /// warning, lapse and checkpoint reconciles run on the fresh record. The forced-Wanted warning
-    /// and fire reconciles run last, after the lockdown.
+    /// Holds the forced Wanted level on every call. The rest runs once per game minute, or sooner
+    /// if the story changed. Pending payments finish first and hold everything after them, so a
+    /// tier event is never handled in the middle of a payment. If the clock can't be read, the pass
+    /// runs anyway.
     /// </summary>
     public void Update()
     {

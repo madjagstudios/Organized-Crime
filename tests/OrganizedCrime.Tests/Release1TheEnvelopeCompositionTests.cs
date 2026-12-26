@@ -322,9 +322,7 @@ public sealed class Release1TheEnvelopeCompositionTests
         story.Dispose();
     }
 
-    // Seeds a story whose five earlier missions are already Satisfied, through the same pure
-    // Release1StoryTransitions path Release1TheEnvelopeHarness uses. That helper is private to its
-    // file, so this test has its own copy.
+    // Seeds a story with the five earlier missions already Satisfied.
     private static void SeedKeepTheLightsOffSatisfied(
         Release1TheEnvelopeHarness.FakeContext context, global::OrganizedCrime.Tests.TestKit.FakeStoryRepository repository)
     {

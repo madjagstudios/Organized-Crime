@@ -17,10 +17,9 @@ public enum Release1StagingHarnessStatus
     // case; Ambiguous is an expected, non exceptional outcome the owner protocol's own PASS bar
     // already names, so it must be a status this enum can actually print.
     Ambiguous,
-    // OC-73: the lockdown gate could not safely take a host side action (specifically, enabling
-    // curfew on a save where it was not yet unlocked by the story) because this session is not the
-    // authoritative host. This is not a fault: the read succeeded and nothing was left half changed.
-    // Option B is for the host to do it.
+    // The curfew change the lockdown needs could not be made: this session isn't the host, there is
+    // no local connection, or the game refused it. Nothing was left half changed, and the world
+    // reports Unavailable so the caller can retry.
     NeedsOptionB
 }
 

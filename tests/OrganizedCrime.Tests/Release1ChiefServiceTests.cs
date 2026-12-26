@@ -29,7 +29,6 @@ public sealed class Release1ChiefServiceTests
     [Fact]
     public void Adopting_logs_the_tier_and_known_offender_it_observed()
     {
-        // Adoption writes an ordinary Receipt line naming both observed values.
         using var harness = Harness.Create();
         harness.Ledger.State = new LocalPressureState(80, true, null, null, null, harness.PlayerId, null, null, 0);
         var expectedTier = LocalPressureTransitions.GetTier(80, LocalPressureProfile.Moderate);
@@ -84,7 +83,6 @@ public sealed class Release1ChiefServiceTests
         Assert.Equal(1, record.DemandRound);
         Assert.Equal(1, record.WatchLinesSent);
         var plan = Release1ChiefPresentation.BuildPlan(harness.Story.State);
-        // The demand text is only the decision's prompt. The watch line is a passive message.
         Assert.Equal(Release1PlayerCopy.Normalize(Release1ChiefCampbellCopy.FirstDemandText), plan.Decision!.Prompt);
         Assert.Contains(plan.Messages, m => m.Text == Release1PlayerCopy.Normalize(Release1ChiefCampbellCopy.WatchListText));
         Assert.DoesNotContain(plan.Messages, m => m.Text == Release1PlayerCopy.Normalize(Release1ChiefCampbellCopy.FirstDemandText));
@@ -149,7 +147,6 @@ public sealed class Release1ChiefServiceTests
         Assert.Equal(3, harness.Record!.DemandRound);
 
         var plan = Release1ChiefPresentation.BuildPlan(harness.Story.State);
-        // ThirdDemandText is the decision's prompt, so it isn't a message too.
         Assert.Equal(Release1PlayerCopy.Normalize(Release1ChiefCampbellCopy.ThirdDemandText), plan.Decision!.Prompt);
         Assert.Contains(plan.Decision!.Options, o => o.Label == Release1PlayerCopy.Normalize(Release1ChiefCampbellCopy.PayLabel(35_000)));
     }
@@ -254,9 +251,9 @@ public sealed class Release1ChiefServiceTests
     [Fact]
     public void An_unavailable_debit_is_logged_blocked_and_reopens_the_demand_without_taking_any_money()
     {
-        // Unavailable means the balance read before the debit never completed, so no cash moved and
-        // the demand can reopen. Ambiguous comes from a failure around the debit call itself, so the
-        // money may already be gone (next test). Either way the effect is blocked and never retried.
+        // Unavailable means no cash moved, so the demand can reopen. Any other failed debit may
+        // have taken the money, so the next test expects it to stay blocked. Either way this effect
+        // is never retried.
         using var harness = Harness.Create();
         harness.Service.Update();
         harness.Arrest();
@@ -306,9 +303,9 @@ public sealed class Release1ChiefServiceTests
     [InlineData(Release1SmallCourtesyWorldMutationStatus.Rejected)]
     public void An_ambiguous_or_rejected_debit_blocks_the_effect_and_never_reopens_the_demand(Release1SmallCourtesyWorldMutationStatus debitResult)
     {
-        // Neither Ambiguous nor Rejected proves the wallet was untouched, so the demand is not handed
-        // back for a second Pay press. The effect is blocked for good and the record stays Paying, as
-        // in Release1SmallCourtesyMissionService.ApplyPreparedReward.
+        // Neither Ambiguous nor Rejected is treated as proof that the wallet was untouched, so the
+        // demand isn't handed back for a second Pay press. The effect is blocked and the record
+        // stays Paying.
         using var harness = Harness.Create();
         harness.Service.Update();
         harness.Arrest();
@@ -378,8 +375,6 @@ public sealed class Release1ChiefServiceTests
     [Fact]
     public void An_unavailable_debit_reopens_the_demand_without_a_blocked_notice()
     {
-        // No notice for Unavailable: the demand reopens in the same call, so the prompt already
-        // shows it.
         using var harness = Harness.Create();
         harness.Service.Update();
         harness.Arrest();
@@ -423,7 +418,6 @@ public sealed class Release1ChiefServiceTests
         Assert.False(harness.Record!.LockdownEngaged);
         Assert.Equal(1, harness.Record!.CooledLifts);
         Assert.Equal(1, harness.World.ReleaseCalls);
-        // The payment itself stays permanently blocked: only the lockdown lifts.
         Assert.Equal(Release1ChiefState.Paying, harness.Record!.State);
         Assert.Equal(1, harness.World.DebitCalls);
         var plan = Release1ChiefPresentation.BuildPlan(harness.Story.State);
@@ -1248,10 +1242,8 @@ public sealed class Release1ChiefServiceTests
         public int DebitCalls { get; private set; }
         public float? LastDebitAmount { get; private set; }
         public Release1SmallCourtesyWorldMutationStatus DebitResult { get; set; } = Release1SmallCourtesyWorldMutationStatus.Succeeded;
-        // Lets a test simulate the debit succeeding while the very next read-back is interrupted (a
-        // native hiccup, not a wallet problem): ReadCashResultAfterDebit overrides only reads that
-        // happen once at least one debit call has been made, so the pre-debit sufficiency read
-        // RunPay itself performs is never affected by it.
+        // Overrides balance reads after the first debit call, until the test clears it. This is how
+        // a test interrupts the read-back.
         public Release1SmallCourtesyWorldReadStatus? ReadCashResultAfterDebit { get; set; }
 
         public override Release1SmallCourtesyWorldReadStatus TryReadCanonicalTotalMinutes(out double totalMinutes)
@@ -1273,9 +1265,7 @@ public sealed class Release1ChiefServiceTests
             return Release1SmallCourtesyWorldReadStatus.Ready;
         }
 
-        // Lets a test put the story runtime into Saving in the same instant the debit itself
-        // returns, so RunPay's very next call (the blocking write for a non-Succeeded debit) hits a
-        // real DeferredSaving gate rejection instead of a fake shortcut.
+        // Runs just before the debit returns, so a test can start a save before the journal write.
         public Action? OnDebitCalled { get; set; }
 
         public override Release1SmallCourtesyWorldMutationStatus TryDebitCashBalance(float amount)

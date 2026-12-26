@@ -485,9 +485,7 @@ public sealed class SyndicateHqRuntimeServiceTests
     [Fact]
     public void Composition_evicts_the_retained_door_identity_once_per_real_load_complete_never_on_a_save_only_boundary()
     {
-        // A load can restore a second door object for the same identity, so the cached door is dropped
-        // at each real load and the next resolve scans again. A save must keep the cache, or every
-        // save would cost a full scan.
+        // A real load drops the cached door, because it can restore a second one. A save keeps it.
         var context = new FakeContext();
         var source = new FakeDoorSource();
         var interior = new FakeInterior();

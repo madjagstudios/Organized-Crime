@@ -5,12 +5,10 @@ using Xunit;
 namespace OrganizedCrime.Tests;
 
 /// <summary>
-/// Completion once the shutdown window has fully elapsed. Nell's offer pays nothing on its own
-/// terms, so completion is a single durable transition and nothing else: no cash mutation, no
-/// native effect, no reward math. Reuses the offer/accept/census harness from
+/// Completion once the shutdown window has fully elapsed. The mission pays nothing, so completing
+/// it is one durable transition with no cash change and no native effect. Uses the harness from
 /// <see cref="Release1KeepTheLightsOffMissionServiceTests"/> and
-/// <see cref="Release1KeepTheLightsOffCensusTests"/> so every stage transition and every
-/// mission-key/attempt wiring stays identical to the rest of the suite.
+/// <see cref="Release1KeepTheLightsOffCensusTests"/>.
 /// </summary>
 public sealed class Release1KeepTheLightsOffCompletionTests
 {

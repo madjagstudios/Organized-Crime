@@ -291,8 +291,6 @@ public sealed class Release1RoomWithNoNameHoldTests
         Assert.Equal(Release1RoomWithNoNameHoldStatus.Released, restored.Service.ReconcileHold());
     }
 
-    // Custody persisted by a save must survive OnPreLoad plus a reload, not just the same-session
-    // Story-only reload most other tests exercise.
     [Fact]
     public void Custody_persisted_by_a_save_survives_a_full_preload_and_reload()
     {
@@ -308,8 +306,6 @@ public sealed class Release1RoomWithNoNameHoldTests
         Assert.True(restored.Progress()!.Custody);
     }
 
-    // A staged-only revert (staged, no save, quit) followed by reload must re-stage exactly
-    // once, not leave the drop double-inserted or skip the re-stage entirely.
     [Fact]
     public void A_staged_only_revert_followed_by_reload_re_stages_exactly_once()
     {

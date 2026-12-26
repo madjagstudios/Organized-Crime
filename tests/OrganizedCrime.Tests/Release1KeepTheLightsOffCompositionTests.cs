@@ -6,14 +6,9 @@ using Xunit;
 namespace OrganizedCrime.Tests;
 
 /// <summary>
-/// Drives Keep the Lights Off end to end through the real
-/// <see cref="Release1KeepTheLightsOffComposition"/> (the real mission service and the real
-/// presenter) against the real story runtime and a fake production world, plus the real
-/// <see cref="Release1PresentationPlanner"/> fed the composition's own live view, assignment, and
-/// progress, so the quest and message shapes it asserts are the ones the composition actually
-/// produces rather than hand built fixtures. There is no drop, no closet, and no product anywhere
-/// in this mission: the shutdown is driven entirely by whether an owned property's own employees
-/// and stations are working.
+/// Runs the mission service, presenter and planner together through
+/// <see cref="Release1KeepTheLightsOffComposition"/>, against a fake production world. The census
+/// checks employee activity and newly started station operations across owned properties.
 /// </summary>
 public sealed class Release1KeepTheLightsOffCompositionTests
 {

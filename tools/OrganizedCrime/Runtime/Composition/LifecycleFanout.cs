@@ -1,7 +1,7 @@
 // Runs each game phase as an ordered list of named steps. SaveComplete runs on the host only.
 // LoadComplete runs its HQ step only if prepare succeeded, and its warehouse step on the host only.
-// PreLoad begins the storage cycle first, untimed. Update runs the QA keys last. A step that throws
-// ends its phase, after the timing receipt has reported it.
+// In PreLoad the HQ storage cycle comes first in the step list. Update runs the QA keys last. A
+// step that throws ends its phase.
 using OrganizedCrime.Model;
 using OrganizedCrime.Persistence;
 using OrganizedCrime.Runtime;
