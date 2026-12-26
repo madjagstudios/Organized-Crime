@@ -1,3 +1,5 @@
+using QueueFake = OrganizedCrime.Tests.TestKit.FakeCountingPhoneQueue;
+using ReaderFake = OrganizedCrime.Tests.TestKit.FakeUnlockedReader;
 using System.Reflection;
 using OrganizedCrime.Model;
 using OrganizedCrime.Persistence;
@@ -550,7 +552,7 @@ public sealed class Release1PresentationCommandRouterTests
         public static Harness Create()
         {
             var context = new Release1SmallCourtesyDepositTests.FakeContext();
-            var repository = new Release1SmallCourtesyDepositTests.FakeRepository();
+            var repository = new global::OrganizedCrime.Tests.TestKit.FakeStoryRepository();
             var story = new Release1StoryRuntimeService(context, repository);
             story.OnPreLoad();
             story.OnLoadComplete();
@@ -722,21 +724,4 @@ public sealed class Release1PresentationCommandRouterTests
         }
     }
 
-    private sealed class ReaderFake : IRelease1PostBenziesUnlockReader
-    {
-        private readonly Release1StoryHostContextSnapshot _context;
-        public ReaderFake(Release1StoryHostContextSnapshot context) => _context = context;
-        public Release1PostBenziesUnlockReadStatus TryRead(out Release1PostBenziesUnlockSnapshot snapshot)
-        {
-            snapshot = new(_context, Release1CartelStatus.Defeated);
-            return Release1PostBenziesUnlockReadStatus.Unlocked;
-        }
-    }
-
-    private sealed class QueueFake : IRelease1PhoneCallQueue
-    {
-        public int Invocations { get; private set; }
-        public bool IsAvailable(Release1PhoneCallRequest request) => true;
-        public void Invoke(Release1PhoneCallRequest request) => Invocations++;
-    }
 }

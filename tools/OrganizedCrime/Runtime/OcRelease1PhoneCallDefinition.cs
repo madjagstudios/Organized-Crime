@@ -5,6 +5,8 @@ namespace OrganizedCrime.Runtime;
 
 public sealed class OcRelease1PhoneCallDefinition : PhoneCallDefinition
 {
+    public static IReadOnlyList<Native.NativeContract> Contracts => Native.NativeStoryContracts.OcRelease1PhoneCallDefinition();
+
     public OcRelease1PhoneCallDefinition(string callerName, params string[] stages)
         : base(callerName)
     {
@@ -29,5 +31,5 @@ public sealed class OcRelease1PhoneCallDefinition : PhoneCallDefinition
     public IReadOnlyList<string> StageTexts =>
         Data.Stages is null
             ? Array.Empty<string>()
-            : Data.Stages.Select(stage => stage?.Text ?? string.Empty).ToArray();
+            : Data.Stages.Select(stage => stage?._text ?? string.Empty).ToArray();
 }

@@ -8,6 +8,8 @@ namespace OrganizedCrime.Runtime;
 
 internal static class FishWarehousePropertyLoadCapturePatch
 {
+    public static IReadOnlyList<Native.NativeContract> Contracts => Native.NativeWarehouseContracts.FishWarehousePropertyLoadCapturePatch();
+
     private static Func<bool> _isAuthoritativeHost = () => false;
     private static Func<string?> _activeSaveFolder = () => null;
     private static FishWarehousePropertyCaptureService? _captureService;

@@ -28,6 +28,7 @@ internal sealed class Chapter3OffersFeature
     /// </summary>
     internal Chapter3OfferResult AcceptOfferLocked(Chapter3JobOffer offer, int chapterDay)
     {
+        if (_ctx.FinaleThrough?.Invoke() is not null) return new(false, null);
         if (offer.JobType is (Chapter3JobType.TemporaryStorageSafehouse or Chapter3JobType.CashMovement or Chapter3JobType.OperationalShutdown) &&
             (_ctx.State!.JobBoard.OpenOffer != offer || _ctx.State.JobBoard.ActiveJob is not null || chapterDay > offer.RespondByDay))
             return new(false, null);

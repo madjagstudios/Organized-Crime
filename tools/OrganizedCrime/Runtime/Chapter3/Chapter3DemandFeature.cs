@@ -209,6 +209,11 @@ internal sealed class Chapter3DemandFeature
     internal bool TryIssueDemandLocked(int weekIndex, int chapterDay, Chapter3WeeklyCut? anchorCut, bool quiet, out string message)
     {
         message = string.Empty;
+        if (_ctx.FinaleThrough?.Invoke() is not null)
+        {
+            message = "Vince's assignment is still open.";
+            return false;
+        }
         if (_ctx.State!.ActiveDemand is not null)
         {
             message = $"Chapter 3 QA demand refused: demand {_ctx.State.ActiveDemand.DemandId} is still open.";

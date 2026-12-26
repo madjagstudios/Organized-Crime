@@ -1,3 +1,4 @@
+using FakePresence = OrganizedCrime.Tests.TestKit.FakeInactiveHqPresence;
 using System.Reflection;
 using OrganizedCrime.Runtime;
 using Xunit;
@@ -912,14 +913,6 @@ public sealed class Chapter3ArthurVisitPumpTests
         Assert.False(pump.BeginLeave());
         Assert.True(pump.BeginCome());
         Assert.Equal(Chapter3ArthurVisitState.Coming, pump.State);
-    }
-
-    private sealed class FakePresence : IChapter3HqPresence
-    {
-        public bool Chapter;
-        public bool Inside;
-        public bool ChapterActive => Chapter;
-        public bool PlayerInsideHq => Inside;
     }
 
     private static bool ReconcilePending(Chapter3ArthurVisitPump pump) =>

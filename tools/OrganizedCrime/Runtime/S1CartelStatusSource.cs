@@ -5,6 +5,8 @@ namespace OrganizedCrime.Runtime;
 
 public sealed class S1CartelStatusSource : IRelease1CartelStatusSource
 {
+    public static IReadOnlyList<Native.NativeContract> Contracts => Native.NativeStoryContracts.S1CartelStatusSource();
+
     public Release1CartelStatusReadStatus TryRead(out Release1CartelStatus status)
     {
         status = default;

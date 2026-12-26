@@ -8,6 +8,8 @@ namespace OrganizedCrime.Runtime.Platform;
 /// </summary>
 public static class UnityLife
 {
+    public static global::System.Collections.Generic.IReadOnlyList<global::OrganizedCrime.Runtime.Native.NativeContract> Contracts => global::OrganizedCrime.Runtime.Native.NativePoliceHqContracts.UnityLife();
+
     public static bool IsAlive(UnityEngine.Object? value)
     {
         try

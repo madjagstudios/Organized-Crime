@@ -20,56 +20,15 @@ internal sealed class CompositionFakeStoryContext : IRelease1StoryHostContext
     }
 }
 
-internal sealed class CompositionFakeChapter3Repository : IChapter3Repository, IChapter3SaveFolderBoundRepository, IChapter3RawContentPreservingRepository
+internal sealed class CompositionFakeOfficerWorld : IOcOfficerWorld, OrganizedCrime.Runtime.Multiplayer.IOcOfficerPrefabClientTarget
 {
-    public string BoundSaveFolder { get; } = Path.GetFullPath(Path.GetTempPath());
-    public Chapter3State? Stored { get; set; }
-
-    public Chapter3StoreLoadResult Load() =>
-        Stored is null
-            ? new(true, Chapter3StoreLoadStatus.Empty, Chapter3SaveEnvelope.CreateEmpty(), Chapter3StoreFailureReason.None, "Fake empty sidecar.")
-            : new(true, Chapter3StoreLoadStatus.Loaded, new Chapter3SaveEnvelope(Chapter3SaveCodec.CurrentSchemaVersion, Stored), Chapter3StoreFailureReason.None, "Fake loaded sidecar.");
-
-    public Chapter3StoreUpdateResult Update(Chapter3State? state)
-    {
-        Stored = state;
-        return new(true, Chapter3StoreUpdateStatus.Updated, null, Chapter3StoreFailureReason.None, "Fake stored.");
-    }
-
-    public Chapter3StoreUpdateResult PreserveRawContents(string rawContents) =>
-        new(true, Chapter3StoreUpdateStatus.Updated, null, Chapter3StoreFailureReason.None, "Fake preserved.");
-}
-
-internal sealed class CompositionFakeRelease1StoryRepository : IRelease1StoryRepository
-{
-    public Release1StoryStoreLoadResult Load() => throw new NotSupportedException();
-    public Release1StoryStoreUpdateResult Update(Release1StoryState? state) => throw new NotSupportedException();
-}
-
-internal sealed class CompositionFakeGate : IChapter3StoryGate
-{
-    public bool Satisfied { get; set; }
-    public bool IsEnvelopeSatisfied() => Satisfied;
-}
-
-internal sealed class CompositionFakeClock : IChapter3DayClock
-{
-    public int ElapsedDays { get; set; }
-    public event Action? DayPassed;
-    public event Action? WeekPassed;
-
-    public bool TryReadElapsedDays(out int elapsedDays)
-    {
-        elapsedDays = ElapsedDays;
-        return true;
-    }
-
-    public void RaiseDay() => DayPassed?.Invoke();
-    public void RaiseWeek() => WeekPassed?.Invoke();
-}
-
-internal sealed class CompositionFakeOfficerWorld : IOcOfficerWorld
-{
+    public int GuestRegistrations { get; private set; }
+    public int GuestResets { get; private set; }
+    public OcOfficerWorldStatus GuestResult { get; set; } = OcOfficerWorldStatus.NotReady;
+    public OcOfficerWorldStatus RegisterGuestOfficerPrefab() { GuestRegistrations++; return GuestResult; }
+    public int HostPreparations { get; private set; }
+    public OcOfficerWorldStatus PrepareHostOfficerPrefab() { HostPreparations++; return GuestResult; }
+    public void ResetGuestOfficerPrefab() => GuestResets++;
     public bool IsHostValue { get; set; }
     public int IsHostReads { get; private set; }
     public bool IsHost { get { IsHostReads++; return IsHostValue; } }
@@ -176,8 +135,15 @@ internal sealed class CompositionFakeCheckpointHost : IChapter3CheckpointHost
     }
 }
 
-internal sealed class CompositionFakeCheckpointWorld : IChapter3CheckpointWorld
+internal sealed class CompositionFakeCheckpointWorld : IChapter3CheckpointWorld, OrganizedCrime.Runtime.Multiplayer.IOcCheckpointPrefabClientTarget
 {
+    public int HostPreparations { get; private set; }
+    public int PrefabResets { get; private set; }
+    public Chapter3CheckpointWorldStatus PrefabResult { get; set; } = Chapter3CheckpointWorldStatus.NotReady;
+    public void UsePrefabRegistry(OrganizedCrime.Runtime.Multiplayer.OcPrefabRegistry registry) { }
+    public Chapter3CheckpointWorldStatus RegisterGuestCheckpointPrefab() => PrefabResult;
+    public Chapter3CheckpointWorldStatus PrepareHostCheckpointPrefab() { HostPreparations++; return PrefabResult; }
+    public void ResetCheckpointPrefab() => PrefabResets++;
     public bool IsHostValue { get; set; }
     public int IsHostReads { get; private set; }
     public bool IsHost { get { IsHostReads++; return IsHostValue; } }

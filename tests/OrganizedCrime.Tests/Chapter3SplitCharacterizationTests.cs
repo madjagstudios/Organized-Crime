@@ -1,3 +1,5 @@
+using FakeClock = OrganizedCrime.Tests.Chapter3SplitCharacterizationTests.SplitThrowingClock;
+using FakeGate = OrganizedCrime.Tests.TestKit.FakeClosedStoryGate;
 using System.Reflection;
 using System.Text.RegularExpressions;
 using OrganizedCrime.Model;
@@ -352,12 +354,7 @@ public sealed class Chapter3SplitCharacterizationTests
         public Chapter3StoreUpdateResult Update(Chapter3State? state) => throw new NotImplementedException();
     }
 
-    private sealed class FakeGate : IChapter3StoryGate
-    {
-        public bool IsEnvelopeSatisfied() => false;
-    }
-
-    private sealed class FakeClock : IChapter3DayClock
+    internal sealed class SplitThrowingClock : IChapter3DayClock
     {
         public event Action? DayPassed;
         public event Action? WeekPassed;

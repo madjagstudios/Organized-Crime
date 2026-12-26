@@ -1,3 +1,4 @@
+using ProofRead = OrganizedCrime.Tests.TestKit.UnlockReadResult;
 using OrganizedCrime.Model;
 using OrganizedCrime.PostBenziesProof;
 using OrganizedCrime.Runtime;
@@ -253,10 +254,6 @@ public sealed class PostBenziesProofRuntimeTests
         Release1CartelStatus cartelStatus = default,
         Release1StoryHostContextSnapshot host = default) =>
         new(status, new Release1PostBenziesUnlockSnapshot(host, cartelStatus));
-
-    private readonly record struct ProofRead(
-        Release1PostBenziesUnlockReadStatus Status,
-        Release1PostBenziesUnlockSnapshot Snapshot);
 
     private sealed class SequenceReader : IRelease1PostBenziesUnlockReader
     {

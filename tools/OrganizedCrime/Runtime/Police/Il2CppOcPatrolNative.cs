@@ -11,6 +11,8 @@ namespace OrganizedCrime.Runtime.Police;
 
 internal sealed class Il2CppOcPatrolNative : IOcPatrolNative
 {
+    public static global::System.Collections.Generic.IReadOnlyList<global::OrganizedCrime.Runtime.Native.NativeContract> Contracts => global::OrganizedCrime.Runtime.Native.NativePoliceHqContracts.Il2CppOcPatrolNative();
+
     private readonly OcOfficerWorldContext _context;
     private bool _deploymentWarned;
     private readonly OcOfficerPoolSweep _poolSweep;
@@ -253,9 +255,9 @@ internal sealed class Il2CppOcPatrolNative : IOcPatrolNative
         officer.AutoDeactivate = false;
         officer.StartVehiclePatrol((VehiclePatrolRoute)route.Native, lease.Car);
         var vehicle = officer.VehiclePatrolBehaviour;
-        if (!UnityLife.IsAlive(vehicle) || !vehicle.Enabled || !UnityLife.IsAlive(vehicle.Vehicle) ||
-            vehicle.Vehicle.Pointer != lease.Car.Pointer || !UnityLife.IsAlive(vehicle.Route) ||
-            vehicle.Route.Pointer != ((VehiclePatrolRoute)route.Native).Pointer)
+        if (!UnityLife.IsAlive(vehicle) || !vehicle.Enabled || !UnityLife.IsAlive(vehicle._vehicle) ||
+            vehicle._vehicle.Pointer != lease.Car.Pointer || !UnityLife.IsAlive(vehicle._route) ||
+            vehicle._route.Pointer != ((VehiclePatrolRoute)route.Native).Pointer)
             throw new InvalidOperationException("Vehicle patrol did not read back on the clone.");
     }
 
@@ -285,7 +287,7 @@ internal sealed class Il2CppOcPatrolNative : IOcPatrolNative
                 if (UnityLife.IsAlive(assigned) && assigned.Pointer == lease.Car.Pointer)
                     officer._AssignedVehicle_k__BackingField = null;
                 var patrol = officer.VehiclePatrolBehaviour;
-                if (UnityLife.IsAlive(patrol)) patrol.Vehicle = null;
+                if (UnityLife.IsAlive(patrol)) patrol._vehicle = null;
                 if (UnityLife.IsAlive(lease.Car)) lease.Car.RemoveNPCOccupant(officer);
             }
         }

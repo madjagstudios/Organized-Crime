@@ -11,8 +11,11 @@ namespace OrganizedCrime.Runtime;
 /// </summary>
 public sealed class Chapter3QaConsoleCommand : BaseConsoleCommand
 {
+    public static IReadOnlyList<Native.NativeContract> Contracts => Native.NativeStoryContracts.Chapter3QaConsoleCommand();
+
     private static readonly object RegistrationLock = new();
     private static bool _registered;
+    private static bool _multiplayerRegistered;
     private static bool _registrationWarningLogged;
 
     private Chapter3QaConsoleCommand() { }
@@ -23,7 +26,7 @@ public sealed class Chapter3QaConsoleCommand : BaseConsoleCommand
         {
             lock (RegistrationLock)
             {
-                if (_registered)
+                if (_registered && _multiplayerRegistered)
                     return true;
 
                 var registry = typeof(BaseConsoleCommand).Assembly.GetType("S1API.Console.CustomConsoleRegistry")
@@ -31,8 +34,16 @@ public sealed class Chapter3QaConsoleCommand : BaseConsoleCommand
                 var register = registry.GetMethod("Register", BindingFlags.NonPublic | BindingFlags.Static,
                     binder: null, types: new[] { typeof(BaseConsoleCommand) }, modifiers: null)
                     ?? throw new MissingMethodException(registry.FullName, "Register(BaseConsoleCommand)");
-                register.Invoke(null, new object[] { new Chapter3QaConsoleCommand() });
-                _registered = true;
+                if (!_registered)
+                {
+                    register.Invoke(null, new object[] { new Chapter3QaConsoleCommand() });
+                    _registered = true;
+                }
+                if (!_multiplayerRegistered)
+                {
+                    register.Invoke(null, new object[] { new MultiplayerQaConsoleCommand() });
+                    _multiplayerRegistered = true;
+                }
                 try
                 {
                     OrganizedCrimeLog.Diagnostic("Chapter 3 owner QA console command registered.", diagnostic);

@@ -14,6 +14,8 @@ namespace OrganizedCrime.Runtime;
 /// </summary>
 public sealed class Release1ChiefCampbellNpc : NPC, IRelease1MessagingNpc
 {
+    public static IReadOnlyList<Native.NativeContract> Contracts => Native.NativeStoryContracts.Release1ChiefCampbellNpc();
+
 #pragma warning disable CS0618 // Same deprecated ctor Release1NellNpc uses; see that class's own note.
     public Release1ChiefCampbellNpc()
         : base(

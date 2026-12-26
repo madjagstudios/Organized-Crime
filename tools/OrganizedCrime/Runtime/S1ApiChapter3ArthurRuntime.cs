@@ -27,6 +27,8 @@ namespace OrganizedCrime.Runtime;
 /// </summary>
 public sealed class S1ApiChapter3ArthurRuntime : IChapter3ArthurWorld, IChapter3ArthurHqBody
 {
+    public static IReadOnlyList<Native.NativeContract> Contracts => Native.NativeStoryContracts.S1ApiChapter3ArthurRuntime();
+
     /// <summary>
     /// The radius come/leave snap each ring candidate to the navmesh
     /// with, matching the spike's own guard before every position write.

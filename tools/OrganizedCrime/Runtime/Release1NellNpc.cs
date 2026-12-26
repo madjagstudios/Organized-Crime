@@ -25,6 +25,8 @@ namespace OrganizedCrime.Runtime;
 /// </summary>
 public sealed class Release1NellNpc : NPC, IRelease1MessagingNpc
 {
+    public static IReadOnlyList<Native.NativeContract> Contracts => Native.NativeStoryContracts.Release1NellNpc();
+
 #pragma warning disable CS0618 // The installed S1API build deprecates this ctor in favor of ConfigurePrefab/NPCPrefabBuilder.WithIdentity,
     // which targets physical NPCs (prefab, avatar, nav mesh); the obsolete message itself says this
     // ctor remains the supported path for a non-physical contact like Nell. See task-5-report.md.

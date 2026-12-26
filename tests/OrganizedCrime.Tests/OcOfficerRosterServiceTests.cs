@@ -5,6 +5,60 @@ namespace OrganizedCrime.Tests;
 
 public sealed class OcOfficerRosterServiceTests
 {
+    [Fact]
+    public void Federal_actors_yield_to_local_duty_and_cannot_reuse_another_owners_handle()
+    {
+        using var service = Create(new FakeOfficerWorld { Minutes = 500d });
+        Assert.Equal(OcOfficerRequestStatus.Accepted, service.TryRequest("patrol", new(1, 2, 3), out var patrol));
+        Assert.Equal(OcOfficerRequestStatus.Accepted, service.TryRequest("federal:1:a:0", new(1, 2, 3), out var lead));
+        Assert.Equal(OcOfficerRequestStatus.Accepted, service.TryRequest("federal:1:a:1", new(1, 2, 3), out var assistant));
+        for (int i = 0; i < 4; i++) service.Update();
+        Assert.True(service.TryFederalOfficer(lead, "federal:1:a:0", out _));
+        Assert.False(service.TryFederalOfficer(patrol, "federal:1:a:0", out _));
+        service.ReserveLocal(7);
+        Assert.Equal(1, service.FederalCapacity);
+        Assert.DoesNotContain(service.Snapshot(), s => s.Handle == assistant);
+        service.ReserveLocal(8);
+        Assert.Equal(patrol, Assert.Single(service.Snapshot()).Handle);
+        service.TryRequest("checkpoint", new(1, 2, 3), out var reused);
+        service.Update();
+        Assert.Equal(lead, reused);
+        Assert.False(service.TryFederalOfficer(lead, "federal:1:a:0", out _));
+        service.ReserveLocal(2);
+        Assert.Equal(2, service.FederalCapacity);
+    }
+
+    [Theory]
+    [InlineData(true, "preload")]
+    [InlineData(false, "preload")]
+    [InlineData(true, "load")]
+    [InlineData(false, "load")]
+    [InlineData(true, "dispose")]
+    [InlineData(false, "dispose")]
+    public void Oc185_scene_reset_clears_source_faults_even_without_host(bool host, string boundary)
+    {
+        var world = new FakeOfficerWorld { Host = host };
+        var service = Create(world);
+        if (boundary == "preload") service.OnPreLoad();
+        else if (boundary == "load") service.OnLoadComplete();
+        else service.Dispose();
+        Assert.Equal(1, world.SourceResets);
+    }
+
+    [Fact]
+    public void Oc185_template_fault_rebuild_does_not_reset_source_faults()
+    {
+        var world = new FakeOfficerWorld { SpawnResult = OcOfficerWorldStatus.TemplateFault, Minutes = 500d };
+        var service = Create(world);
+        service.TryRequest("owner", new OcOfficerPosition(0f, 0f, 0f), out _);
+        service.Update();
+        Assert.Equal(1, world.DestroyTemplateCalls);
+        Assert.Equal(0, world.SourceResets);
+        world.SpawnResult = OcOfficerWorldStatus.Ok;
+        service.Update();
+        Assert.Equal(0, world.SourceResets);
+    }
+
     private const string Session = "svc";
 
     private static OcOfficerRosterService Create(FakeOfficerWorld world, List<string>? log = null) =>
@@ -529,8 +583,10 @@ public sealed class OcOfficerRosterServiceTests
         Assert.Equal(2, log.Count(line => line.Contains("removal failed", StringComparison.Ordinal)));
     }
 
-    private sealed class FakeOfficerWorld : IOcOfficerWorld
+    private sealed class FakeOfficerWorld : IOcOfficerWorld, IOcOfficerSourceReset
     {
+        public int SourceResets { get; private set; }
+        public void ResetOfficerSources() => SourceResets++;
         private int _serial;
 
         public bool Host { get; set; } = true;

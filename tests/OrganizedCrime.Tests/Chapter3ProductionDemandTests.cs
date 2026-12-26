@@ -360,7 +360,7 @@ public sealed class Chapter3ProductionDemandTests
             plan.Messages,
             m => m.CorrelationId.EndsWith("demand-d2-issued", StringComparison.Ordinal));
         Assert.Equal(
-            "The family wants 250 OG Kush out of the warehouse by day 9. Drop it in the family locker at the HQ, the back locker in the row nearest Arthur's desk. Half price, and don't fucking argue.",
+            "The family wants 250 OG Kush out of the warehouse by day 20. Drop it in the family locker at the HQ, the back locker in the row nearest Arthur's desk. Half price, and don't fucking argue.",
             message.Text);
         var receipted = state with
         {

@@ -20,6 +20,8 @@ namespace OrganizedCrime.Runtime;
 /// </summary>
 public sealed class S1ApiChapter3ProductionDemandWorld : IChapter3ProductionDemandWorld
 {
+    public static IReadOnlyList<Native.NativeContract> Contracts => Native.NativeStoryContracts.S1ApiChapter3ProductionDemandWorld();
+
     private const string FamilyLockerDefinitionName = SyndicateHqStorageContract.FamilyLockerDefinitionName;
 
     private readonly ISyndicateHqStorageRuntime? _holdRoomStorage;

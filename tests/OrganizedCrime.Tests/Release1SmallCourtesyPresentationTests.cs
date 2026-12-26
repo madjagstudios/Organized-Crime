@@ -218,7 +218,7 @@ public sealed class Release1SmallCourtesyPresentationTests
 
     private static OfferedHarness OfferedMission()
     {
-        var repository = new Release1SmallCourtesyDepositTests.FakeRepository();
+        var repository = new global::OrganizedCrime.Tests.TestKit.FakeStoryRepository();
         var context = new Release1SmallCourtesyDepositTests.FakeContext();
         var story = new Release1StoryRuntimeService(context, repository);
         story.OnPreLoad();

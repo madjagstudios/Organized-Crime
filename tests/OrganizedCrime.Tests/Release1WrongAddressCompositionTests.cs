@@ -10,15 +10,15 @@ public sealed class Release1WrongAddressCompositionTests
     [Fact]
     public void Real_composition_drives_the_whole_mission_end_to_end_and_a_full_reconstruction_pays_nothing_further()
     {
-        var repository = new Release1WrongAddressHarness.FakeRepository();
-        var context = new Release1WrongAddressHarness.FakeContext();
+        var repository = new global::OrganizedCrime.Tests.TestKit.FakeStoryRepository();
+        var context = new global::OrganizedCrime.Tests.TestKit.FakeEpoch77HostContext();
         var world = new Release1WrongAddressHarness.FakeWorld();
         var story = LoadStory(context, repository);
         AcceptIntro(story, context);
         CompleteSmallCourtesy(story, context);
 
         Release1WrongAddressAssignment assignment;
-        using (var phone = new Release1PhoneCallService(story, new Release1WrongAddressHarness.FakeQueue(), new Release1WrongAddressHarness.FakeCue()))
+        using (var phone = new Release1PhoneCallService(story, new Release1WrongAddressHarness.FakeQueue(), new global::OrganizedCrime.Tests.TestKit.FakePayphoneCue()))
         using (var composition = new Release1WrongAddressComposition(story, world, phone))
         {
             composition.OnLoadComplete();
@@ -74,13 +74,13 @@ public sealed class Release1WrongAddressCompositionTests
     }
 
     private static void RestoreAndAssertNothingFurther(
-        Release1WrongAddressHarness.FakeRepository repository,
+        global::OrganizedCrime.Tests.TestKit.FakeStoryRepository repository,
         Release1WrongAddressHarness.FakeWorld world,
         Release1WrongAddressAssignment assignment)
     {
-        var context = new Release1WrongAddressHarness.FakeContext();
+        var context = new global::OrganizedCrime.Tests.TestKit.FakeEpoch77HostContext();
         var story = LoadStory(context, repository);
-        using var phone = new Release1PhoneCallService(story, new Release1WrongAddressHarness.FakeQueue(), new Release1WrongAddressHarness.FakeCue());
+        using var phone = new Release1PhoneCallService(story, new Release1WrongAddressHarness.FakeQueue(), new global::OrganizedCrime.Tests.TestKit.FakePayphoneCue());
         using var composition = new Release1WrongAddressComposition(story, world, phone);
         world.ResetMutationEvidence();
 
@@ -100,8 +100,8 @@ public sealed class Release1WrongAddressCompositionTests
     }
 
     private static Release1StoryRuntimeService LoadStory(
-        Release1WrongAddressHarness.FakeContext context,
-        Release1WrongAddressHarness.FakeRepository repository)
+        global::OrganizedCrime.Tests.TestKit.FakeEpoch77HostContext context,
+        global::OrganizedCrime.Tests.TestKit.FakeStoryRepository repository)
     {
         var story = new Release1StoryRuntimeService(context, repository);
         story.OnPreLoad();
@@ -109,7 +109,7 @@ public sealed class Release1WrongAddressCompositionTests
         return story;
     }
 
-    private static void AcceptIntro(Release1StoryRuntimeService story, Release1WrongAddressHarness.FakeContext context)
+    private static void AcceptIntro(Release1StoryRuntimeService story, global::OrganizedCrime.Tests.TestKit.FakeEpoch77HostContext context)
     {
         const string introReceipt = "intro-wrong-address-composition";
         var correlation = Release1LogicalCorrelation.Create(
@@ -120,7 +120,7 @@ public sealed class Release1WrongAddressCompositionTests
         if (!result.Accepted) throw new InvalidOperationException("Intro acceptance fixture setup failed: " + result.Message);
     }
 
-    private static void CompleteSmallCourtesy(Release1StoryRuntimeService story, Release1WrongAddressHarness.FakeContext context)
+    private static void CompleteSmallCourtesy(Release1StoryRuntimeService story, global::OrganizedCrime.Tests.TestKit.FakeEpoch77HostContext context)
     {
         var smallCourtesy = story.State!.Missions[Release1MissionCatalog.IndexOf(Release1MissionCatalog.SmallCourtesy)];
         var acceptReceipt = "accept-sc-for-wa-composition";

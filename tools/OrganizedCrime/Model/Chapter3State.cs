@@ -195,7 +195,11 @@ public sealed record Chapter3State
     /// as Chapter 3 day 0. Accepted ticks on an active chapter also advance the
     /// job board for the chapter day and carry its effects.
     /// </summary>
-    public static Chapter3DayTickResult ProcessDayTick(Chapter3State state, int elapsedDays, bool envelopeSatisfied)
+    public static Chapter3DayTickResult ProcessDayTick(Chapter3State state, int elapsedDays, bool envelopeSatisfied) =>
+        ProcessDayTick(state, elapsedDays, envelopeSatisfied, null);
+
+    internal static Chapter3DayTickResult ProcessDayTick(Chapter3State state, int elapsedDays, bool envelopeSatisfied,
+        long? reservedThrough)
     {
         if (state is null)
             throw new ArgumentNullException(nameof(state));
@@ -225,6 +229,21 @@ public sealed record Chapter3State
         var chapterDay = advanced.ChapterDayAt(elapsedDays);
         if (!chapterDay.HasValue)
             return new Chapter3DayTickResult(advanced, false, null, Array.Empty<Chapter3JobEffect>());
+        // Pause only the ordinary offer clock. Keep the day tick running for
+        // cuts and debts. A jump past the finale grants only the days it used.
+        if (reservedThrough is long end && end > state.LastProcessedElapsedDay &&
+            advanced.JobBoard.ActiveJob is null)
+        {
+            var paused = Math.Min(end, elapsedDays) - state.LastProcessedElapsedDay;
+            var board = advanced.JobBoard;
+            if (board.OpenOffer is { } offer)
+            {
+                var deadline = Math.Max(offer.RespondByDay, (long)state.ChapterDayAt(state.LastProcessedElapsedDay)!.Value + 1);
+                board = board with { OpenOffer = offer with { RespondByDay = (int)Math.Min(int.MaxValue, deadline + paused) } };
+            }
+            if (elapsedDays <= end) board = board with { LastProcessedDay = chapterDay.Value };
+            advanced = advanced with { JobBoard = board };
+        }
         var boardTick = Chapter3JobScheduler.OnDayTick(advanced.JobBoard, advanced.PlayerId, chapterDay.Value);
         advanced = advanced with { JobBoard = boardTick.Board };
         return new Chapter3DayTickResult(advanced, false, chapterDay, boardTick.Effects);
@@ -234,6 +253,10 @@ public sealed record Chapter3State
         Phase == Chapter3Phase.Active && StartElapsedDay.HasValue
             ? elapsedDays - StartElapsedDay.Value
             : null;
+
+    // Scheduling stays relative to Chapter 3. Only player-facing dates use the save's clock.
+    internal int CalendarDay(int chapterDay) =>
+        (int)Math.Min(int.MaxValue, (long)StartElapsedDay.GetValueOrDefault() + chapterDay);
 
     /// <summary>
     /// Warehouse-offer eligibility, wired to the live board and ledger: enough

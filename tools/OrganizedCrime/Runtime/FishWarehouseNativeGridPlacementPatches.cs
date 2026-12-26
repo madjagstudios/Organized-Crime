@@ -14,6 +14,8 @@ namespace OrganizedCrime.Runtime;
 /// </summary>
 internal static class FishWarehouseNativeGridPlacementPatches
 {
+    public static IReadOnlyList<Native.NativeContract> Contracts => Native.NativeWarehouseContracts.FishWarehouseNativeGridPlacementPatches();
+
     private static IntPtr _gridPointer;
     private static Vector3 _referenceCenterLocal;
     private static float _gridCellSize;

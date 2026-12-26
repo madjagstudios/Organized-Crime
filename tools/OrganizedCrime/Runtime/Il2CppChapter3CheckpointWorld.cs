@@ -1,5 +1,8 @@
 using Il2CppFishNet;
 using Il2CppFishNet.Object;
+using Il2CppFishNet.Managing;
+using Il2CppFishNet.Managing.Object;
+using OrganizedCrime.Runtime.Multiplayer;
 using Il2CppScheduleOne.DevUtilities;
 using Il2CppScheduleOne.NPCs;
 using Il2CppScheduleOne.PlayerScripts;
@@ -34,8 +37,10 @@ namespace OrganizedCrime.Runtime;
 /// reads from the <c>PlayerCamera</c> singleton. Native enables go through
 /// S1API's <c>SetCheckpointEnabled</c>, so D2's protection gate applies.
 /// </summary>
-public sealed class Il2CppChapter3CheckpointWorld : IChapter3CheckpointWorld
+public sealed class Il2CppChapter3CheckpointWorld : IChapter3CheckpointWorld, IOcCheckpointPrefabClientTarget
 {
+    public static global::System.Collections.Generic.IReadOnlyList<global::OrganizedCrime.Runtime.Native.NativeContract> Contracts => global::OrganizedCrime.Runtime.Native.NativePoliceHqContracts.Il2CppChapter3CheckpointWorld();
+
     private static readonly ApiLocation[] NativeLocations =
     [
         ApiLocation.Western,
@@ -48,6 +53,13 @@ public sealed class Il2CppChapter3CheckpointWorld : IChapter3CheckpointWorld
     private readonly Action<string> _log;
     private readonly Dictionary<string, SpawnedCheckpoint> _spawned = new(StringComparer.Ordinal);
     private int _nextHandle;
+    private OcPrefabRegistry _prefabs = new();
+    private GameObject? _templateRoot;
+    private NetworkObject? _templateNetwork;
+    private NetworkManager? _templateManager;
+    private PrefabObjects? _templateBucket;
+    private bool _registrationAttempted;
+    private const string CheckpointSourceId = "Docks";
 
     public Il2CppChapter3CheckpointWorld(Action<string>? warn = null, Action<string>? log = null)
     {
@@ -160,6 +172,7 @@ public sealed class Il2CppChapter3CheckpointWorld : IChapter3CheckpointWorld
                 _warn($"OC checkpoint spawn failed for {label}: no bounded copy root holds the Docks checkpoint and its equipment.");
                 return Chapter3CheckpointWorldStatus.Failed;
             }
+            EnsureCheckpointTemplate(copyRoot, asServer: true);
             var spot = new Vector3(x, y, z);
             var groundY = y;
             if (TryGroundHeight(spot, out var hit))
@@ -171,7 +184,7 @@ public sealed class Il2CppChapter3CheckpointWorld : IChapter3CheckpointWorld
             staging.SetActive(false);
             try
             {
-                cloneObject = Object.Instantiate(copyRoot, staging.transform, false);
+                cloneObject = Object.Instantiate(_templateRoot!, staging.transform, false);
                 cloneObject.SetActive(false);
                 cloneObject.transform.SetParent(null, true);
             }
@@ -230,6 +243,11 @@ public sealed class Il2CppChapter3CheckpointWorld : IChapter3CheckpointWorld
                 {
                     if (network.SceneId != 0)
                         network.SceneId = 0;
+                    if (!LocalCheckpointRegistrationValid(true) ||
+                        !_prefabs.CheckpointInstanceMatches(network.SpawnableCollectionId, network.PrefabId,
+                            ReadCheckpointSignature(cloneObject, network)))
+                        throw new InvalidOperationException("Checkpoint instance does not match the registered template.");
+                    OcPeerObserverHold.AttachBeforeSpawn(network, "Checkpoint");
                     InstanceFinder.ServerManager.Spawn(network);
                     spawned = network.IsSpawned;
                 }
@@ -427,6 +445,201 @@ public sealed class Il2CppChapter3CheckpointWorld : IChapter3CheckpointWorld
             pose = new Chapter3CameraPose(0f, 0f, 0f, 0f);
             return Chapter3CheckpointWorldStatus.Failed;
         }
+    }
+
+    public void UsePrefabRegistry(OcPrefabRegistry registry)
+    {
+        ArgumentNullException.ThrowIfNull(registry);
+        if (_templateRoot is not null || _registrationAttempted)
+            throw new InvalidOperationException("Cannot replace the registry after checkpoint preparation.");
+        _prefabs = registry;
+    }
+
+    public Chapter3CheckpointWorldStatus PrepareHostCheckpointPrefab()
+    {
+        if (WarehouseNetworkPrefab.ReadPeerRole() != "ListenHost") return Chapter3CheckpointWorldStatus.NotHost;
+        return PrepareLocalCheckpointPrefab(true);
+    }
+
+    public Chapter3CheckpointWorldStatus RegisterGuestCheckpointPrefab()
+    {
+        if (WarehouseNetworkPrefab.ReadPeerRole() != "Client") return Chapter3CheckpointWorldStatus.NotHost;
+        return PrepareLocalCheckpointPrefab(false);
+    }
+
+    private Chapter3CheckpointWorldStatus PrepareLocalCheckpointPrefab(bool asServer)
+    {
+        try
+        {
+            if (!TryGetDocksSource(out var source))
+            {
+                return Chapter3CheckpointWorldStatus.NotReady;
+            }
+            var copyRoot = FindCopyRoot(source);
+            if (copyRoot is null)
+                return Chapter3CheckpointWorldStatus.Failed;
+            if (InstanceFinder.NetworkManager == null)
+                return Chapter3CheckpointWorldStatus.NotReady;
+            EnsureCheckpointTemplate(copyRoot, asServer);
+            return LocalCheckpointRegistrationValid(asServer)
+                ? Chapter3CheckpointWorldStatus.Ok : Chapter3CheckpointWorldStatus.Failed;
+        }
+        catch (Exception exception)
+        {
+            _warn($"OC checkpoint guest registration failed ({exception.GetType().Name}).");
+            return Chapter3CheckpointWorldStatus.Failed;
+        }
+    }
+
+    private void EnsureCheckpointTemplate(GameObject copyRoot, bool asServer)
+    {
+        if (_templateRoot == null)
+        {
+            var staging = new GameObject("OC_CheckpointTemplateStaging");
+            staging.SetActive(false);
+            GameObject? template = null;
+            try
+            {
+                template = Object.Instantiate(copyRoot, staging.transform, false);
+                template.SetActive(false);
+                template.transform.SetParent(null, true);
+                template.name = "OC_CheckpointTemplate";
+                var checkpoint = template.GetComponentInChildren<RoadCheckpoint>(true);
+                if (checkpoint == null || !CloneReferencesLocal(template, checkpoint))
+                    throw new InvalidOperationException("Checkpoint template references are not local.");
+                // Strip live scene identity and personnel on BOTH peers before registration.
+                // Keep every component and local equipment reference: wire layout is unchanged.
+                checkpoint.AssignedNPCs = new Il2CppSystem.Collections.Generic.List<NPC>();
+                foreach (var member in template.GetComponentsInChildren<NetworkObject>(true))
+                    member.SceneId = 0;
+                _templateRoot = template;
+                template = null;
+            }
+            finally
+            {
+                Object.Destroy(staging);
+                if (template is not null) DestroyQuiet(template);
+            }
+        }
+        if (_registrationAttempted) return;
+        _registrationAttempted = true;
+        try
+        {
+            var manager = InstanceFinder.NetworkManager;
+            if (manager == null)
+                throw new InvalidOperationException("Checkpoint NetworkManager unavailable.");
+            var network = _templateRoot.GetComponentInChildren<NetworkObject>(true);
+            if (network == null)
+                throw new InvalidOperationException("Checkpoint template has no NetworkObject.");
+            // Register the entire clone root. Reject a
+            // partial equipment subtree instead of claiming the peer can reconstruct it.
+            ReadCheckpointSignature(_templateRoot, network);
+            if (manager.GetPrefabObjects<SinglePrefabObjects>(OcPrefabRegistry.CheckpointCollectionId, false) != null)
+                throw new InvalidOperationException("Checkpoint collection already exists; refusing to replace it.");
+            _prefabs.RegisterCheckpoint(id =>
+            {
+                network.SpawnableCollectionId = id;
+                _templateManager = manager;
+                var bucket = manager.GetPrefabObjects<SinglePrefabObjects>(id, true);
+                _templateBucket = bucket;
+                return new CheckpointRegistration(bucket, network, _templateRoot);
+            }, asServer, CheckpointSourceId);
+            _templateNetwork = network;
+            var entry = _prefabs.Manifest.Entries.Single(e => e.CollectionId == OcPrefabRegistry.CheckpointCollectionId);
+            try { OrganizedCrimeLog.Receipt($"OC checkpoint family registered: source={CheckpointSourceId} collection={entry.CollectionId} prefab={entry.PrefabId} name={entry.StableName} behaviours=[{string.Join(",", entry.BehaviourSignature)}] manifest={Convert.ToHexString(_prefabs.Manifest.Hash())}"); }
+            catch { }
+        }
+        catch (Exception exception)
+        {
+            ForgetCheckpointRegistration();
+            // Preserve the old local fallback even if registration itself is unavailable.
+            // It is never published as ready and it never sends an unregistered spawn.
+            _warn($"OC checkpoint template registration failed ({exception.GetType().Name}: {exception.Message}); plain instantiate only.");
+        }
+    }
+
+    public void ResetCheckpointPrefab()
+    {
+        ForgetCheckpointRegistration();
+        var template = _templateRoot;
+        _templateRoot = null;
+        _registrationAttempted = false;
+        if (template is not null) DestroyQuiet(template);
+    }
+
+    private void ForgetCheckpointRegistration()
+    {
+        _prefabs.ForgetCheckpoint();
+        _templateNetwork = null;
+        var manager = _templateManager;
+        var bucket = _templateBucket;
+        _templateManager = null;
+        _templateBucket = null;
+        try
+        {
+            if (manager != null && bucket != null &&
+                manager.GetPrefabObjects<SinglePrefabObjects>(OcPrefabRegistry.CheckpointCollectionId, false) == bucket)
+                manager.RemoveSpawnableCollection(OcPrefabRegistry.CheckpointCollectionId);
+        }
+        catch (Exception exception)
+        {
+            _warn($"OC checkpoint collection cleanup failed ({exception.GetType().Name}).");
+        }
+    }
+
+    private bool LocalCheckpointRegistrationValid(bool asServer)
+    {
+        try
+        {
+            return _prefabs.CheckpointRegistered && _templateRoot != null && _templateNetwork != null &&
+                _templateManager != null && _templateManager == InstanceFinder.NetworkManager &&
+                _templateBucket != null &&
+                _templateManager.GetPrefabObjects<SinglePrefabObjects>(OcPrefabRegistry.CheckpointCollectionId, false) == _templateBucket &&
+                _templateBucket.GetObject(asServer, 0) == _templateNetwork &&
+                _prefabs.CheckpointInstanceMatches(_templateNetwork.SpawnableCollectionId, _templateNetwork.PrefabId,
+                    ReadCheckpointSignature(_templateRoot, _templateNetwork));
+        }
+        catch { return false; }
+    }
+
+    private static IReadOnlyList<string> ReadCheckpointSignature(GameObject root, NetworkObject network)
+    {
+        var networks = root.GetComponentsInChildren<NetworkObject>(true);
+        if (network.gameObject != root || networks.Length != 1 || networks[0] != network)
+            throw new InvalidOperationException("Checkpoint network root does not cover the complete equipment hierarchy.");
+        var ordered = network.NetworkBehaviours;
+        var children = root.GetComponentsInChildren<NetworkBehaviour>(true);
+        if (ordered is null || ordered.Length == 0 || ordered.Length != children.Length)
+            throw new InvalidOperationException("Checkpoint network behaviour layout is incomplete.");
+        var seen = new HashSet<long>();
+        var names = new List<string>();
+        foreach (var behaviour in ordered)
+        {
+            if (behaviour == null || !seen.Add(behaviour.Pointer.ToInt64()) ||
+                !children.Any(child => child != null && child.Pointer == behaviour.Pointer))
+                throw new InvalidOperationException("Checkpoint behaviour is missing, duplicated or outside the template.");
+            names.Add(behaviour.GetIl2CppType().FullName);
+        }
+        return names;
+    }
+
+    private sealed class CheckpointRegistration : IOcPrefabRegistration
+    {
+        private readonly PrefabObjects _bucket;
+        private readonly NetworkObject _network;
+        private readonly GameObject _root;
+        internal CheckpointRegistration(PrefabObjects bucket, NetworkObject network, GameObject root)
+        {
+            _bucket = bucket;
+            _network = network;
+            _root = root;
+        }
+        public int Count => _bucket.GetObjectCount();
+        public ushort PrefabId => _network.PrefabId;
+        public ushort CollectionId => _network.SpawnableCollectionId;
+        public void Add() => _bucket.AddObject(_network, true);
+        public bool Resolves(bool asServer, ushort prefabId) => _bucket.GetObject(asServer, prefabId) == _network;
+        public IReadOnlyList<string> ReadBehaviourSignature() => ReadCheckpointSignature(_root, _network);
     }
 
     private static bool TryParseLocation(string? location, out ApiLocation parsed)

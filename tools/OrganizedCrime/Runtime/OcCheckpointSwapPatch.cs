@@ -25,6 +25,8 @@ namespace OrganizedCrime.Runtime;
 /// </summary>
 internal static class OcCheckpointSwapPatch
 {
+    public static global::System.Collections.Generic.IReadOnlyList<global::OrganizedCrime.Runtime.Native.NativeContract> Contracts => global::OrganizedCrime.Runtime.Native.NativePoliceHqContracts.OcCheckpointSwapPatch();
+
     private static bool _patched;
     private static Action<string>? _log;
     private static bool _restoreWarned;

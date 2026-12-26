@@ -71,6 +71,8 @@ public interface ISyndicateHqNativeStorageBoundary
 
 public sealed class SyndicateHqNativeStorageBoundary : ISyndicateHqNativeStorageBoundary, Chapter3.IChapter3RaidHqSlotReader
 {
+    public static global::System.Collections.Generic.IReadOnlyList<global::OrganizedCrime.Runtime.Native.NativeContract> Contracts => global::OrganizedCrime.Runtime.Native.NativePoliceHqContracts.SyndicateHqNativeStorageBoundary();
+
     bool Chapter3.IChapter3RaidHqSlotReader.TryReadRaidSlot(string guid, int index, out Chapter3.Chapter3RaidSlotRead read)
     {
         read = null!;

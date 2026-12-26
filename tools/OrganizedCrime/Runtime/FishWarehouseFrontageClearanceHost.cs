@@ -7,6 +7,8 @@ namespace OrganizedCrime.Runtime;
 
 public sealed class FishWarehouseFrontageClearanceHost
 {
+    public static IReadOnlyList<Native.NativeContract> Contracts => Native.NativeWarehouseContracts.FishWarehouseFrontageClearanceHost();
+
     private const string RegionPath = "Map/Hyland Point/Region_Docks";
 
     private readonly List<ClearedObject> _clearedObjects = new();

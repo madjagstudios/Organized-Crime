@@ -531,7 +531,7 @@ public static class Chapter3PresentationPlanner
         }
         var demand = state.ActiveDemand;
         if (demand is not null && scope == $"demand-{demand.DemandId}-issued")
-            return Chapter3NellCopy.DemandIssuedText(demand.Quantity, demand.ProductName, demand.DueDay);
+            return Chapter3NellCopy.DemandIssuedText(demand.Quantity, demand.ProductName, state.CalendarDay(demand.DueDay));
         if (demand is not null && demand.HandOverCount >= 1 && scope == $"demand-{demand.DemandId}-receipt-{demand.HandOverCount}")
             return Chapter3NellCopy.DemandReceiptText(demand.LastTakeUnits, demand.Quantity - demand.Delivered);
         var outcome = state.LastDemandOutcome;

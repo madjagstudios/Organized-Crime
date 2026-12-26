@@ -122,6 +122,12 @@ internal sealed class BuildStubCourtesyWorld : Release1FullWorldStub
 
 internal sealed class BuildStubPropertyHost : IFishWarehousePropertyHost
 {
+    public int GuestRegistrations { get; private set; }
+    public int GuestResets { get; private set; }
+    public bool RegisterGuestPrefab() { GuestRegistrations++; return true; }
+    public int HostPreparations { get; private set; }
+    public bool PrepareHostPrefab() { HostPreparations++; return true; }
+    public void ResetGuestPrefab() { GuestResets++; }
     public List<string> Calls { get; } = new();
     public IFishWarehouseEmployeeCapacitySource? EmployeeCapacitySource { get; set; }
 

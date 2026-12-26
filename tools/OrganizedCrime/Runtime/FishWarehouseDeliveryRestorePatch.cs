@@ -13,6 +13,8 @@ public sealed record FishWarehouseDeliveryRestoreFlushResult(int PendingCount, s
 
 internal static class FishWarehouseDeliveryRestorePatch
 {
+    public static IReadOnlyList<Native.NativeContract> Contracts => Native.NativeWarehouseContracts.FishWarehouseDeliveryRestorePatch();
+
     private abstract record PendingDeliveryPayload;
 
     private sealed record PendingDispatch(

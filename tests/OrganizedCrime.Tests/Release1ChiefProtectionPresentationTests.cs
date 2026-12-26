@@ -152,7 +152,7 @@ public sealed class Release1ChiefProtectionPresentationTests
     private static Release1StoryState StoryWith(Release1ChiefRecord record)
     {
         var context = new Release1SmallCourtesyDepositTests.FakeContext();
-        var repository = new Release1SmallCourtesyDepositTests.FakeRepository();
+        var repository = new global::OrganizedCrime.Tests.TestKit.FakeStoryRepository();
         using var story = new Release1StoryRuntimeService(context, repository);
         story.OnPreLoad();
         story.OnLoadComplete();

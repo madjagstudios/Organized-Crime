@@ -245,6 +245,31 @@ public sealed class FishWarehousePersistenceTests
     }
 
     [Fact]
+    public void Beta_warehouse_code_wins_over_stale_names_and_never_selects_the_vanilla_docks()
+    {
+        var root = CreateTemporaryFolder();
+        try
+        {
+            var properties = Directory.CreateDirectory(Path.Combine(root, "Properties")).FullName;
+            var definition = RuntimePropertyDefinition.FishWarehouse;
+            var current = Path.Combine(properties, "oc_fishwarehouse.json");
+            var previous = Path.Combine(properties, "Syndicate Warehouse.json");
+            File.WriteAllText(Path.Combine(properties, "dockswarehouse.json"), "{}");
+            File.WriteAllText(Path.Combine(properties, "Fish Warehouse.json"), "{}");
+            File.WriteAllText(previous, "{}");
+            Assert.True(FishWarehouseSavePath.TryResolveNativePropertyPath(root, definition, out var old, out _));
+            Assert.Equal(previous, old);
+            File.WriteAllText(current, "{}");
+            Assert.True(FishWarehouseSavePath.TryResolveNativePropertyPath(root, definition, out var path, out _));
+            Assert.Equal(current, path);
+        }
+        finally
+        {
+            Directory.Delete(root, recursive: true);
+        }
+    }
+
+    [Fact]
     public void Native_property_path_prefers_the_existing_display_name_file_after_the_label_rename()
     {
         var root = CreateTemporaryFolder();

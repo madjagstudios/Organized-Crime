@@ -12,6 +12,8 @@ namespace OrganizedCrime.Runtime;
 /// </summary>
 public sealed class FishWarehouseGarageJambHost
 {
+    public static IReadOnlyList<Native.NativeContract> Contracts => Native.NativeWarehouseContracts.FishWarehouseGarageJambHost();
+
     private const string JambRootName = "OC_FishWarehouse_GarageJambs";
     private const string JambSemanticPrefix = "garage-jamb-";
 

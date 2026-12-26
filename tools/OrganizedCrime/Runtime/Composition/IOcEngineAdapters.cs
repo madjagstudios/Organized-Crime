@@ -5,21 +5,32 @@
 // substitute a recording fake. CompositionTrace is null in production (zero overhead)
 // and collects the exact setup/teardown step sequence in tests.
 using OrganizedCrime.Model;
+using OrganizedCrime.Runtime.Multiplayer;
 using UnityEngine;
 
 namespace OrganizedCrime.Runtime.Composition;
 
 internal interface IOcEngineAdapters
 {
+    public static IReadOnlyList<Native.NativeContract> Contracts => Native.NativeCompositionContracts.IOcEngineAdapters();
+
     IList<string>? CompositionTrace { get; }
 
+    IEnumerable<Native.NativeLiveProbe> ReadNativeProbes();
+
     bool ReadOwnerQaKeys();
+    Func<Chapter4Site?>? CreateDockReader(Action<string> log) => null;
+    IChapter4Waterfront? CreateWaterfront(Action<string> log) => null;
+    FederalRaidScene? CreateFederalRaids(OcOfficerRosterService roster, Action<string> log) => null;
     void RegisterOwnerQaConsoleCommand();
     int ReadTimingThresholdMs();
     Release1PresentationMode ReadPresentationMode();
     Release1QuestPersistencePolicy ReadQuestPolicy();
 
+    IOcPeerSession? CreatePeerSession(OcPrefabRegistry prefabs) => null;
+
     bool IsHost();
+    string ReadPeerRole();
     float DeltaTime();
     string? ActiveSaveFolder();
     bool IsPlayerTyping();
@@ -34,7 +45,7 @@ internal interface IOcEngineAdapters
     void DisposeArthurRuntime(IChapter3ArthurWorld world);
     IChapter3BeatProbeWorld CreateBeatProbeWorld(Action<string> warn, Func<bool> isHost);
     IChapter3BeatingWorld CreateBeatingWorld(Action<string> warn, Func<bool> isHost);
-    IOcOfficerWorld CreateOfficerWorld(Action<string>? warn);
+    IOcOfficerWorld CreateOfficerWorld(Action<string>? warn, Multiplayer.OcPrefabRegistry prefabs);
     IDisposable CreateOvernightLine(Chapter3RuntimeService service, Action<string>? log);
     IChapter3ProductionDemandWorld CreateDemandWorld(
         ISyndicateHqStorageRuntime? holdRoomStorage,
@@ -56,7 +67,7 @@ internal interface IOcEngineAdapters
     IChapter3WantedWriter CreateWantedWriter(Action<string> warn);
     IChapter3PursuitHold CreatePursuitHold(Action<string> warn);
 
-    IFishWarehousePropertyHost CreatePropertyHost();
+    IFishWarehousePropertyHost CreatePropertyHost(OcPrefabRegistry prefabs);
     ILocalPressureRuntimeHostAdapter CreateLawHostAdapter(Action<string>? log);
 
     bool ApplyArthurResponse(Action<string>? log);

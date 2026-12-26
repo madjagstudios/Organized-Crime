@@ -1,3 +1,4 @@
+using OrganizedCrime.Runtime.Multiplayer;
 using Il2CppFishNet;
 using Il2CppFishNet.Object;
 using Il2CppScheduleOne.DevUtilities;
@@ -22,6 +23,8 @@ namespace OrganizedCrime.Runtime.Police;
 
 internal sealed class OcOfficerSpawner
 {
+    public static global::System.Collections.Generic.IReadOnlyList<global::OrganizedCrime.Runtime.Native.NativeContract> Contracts => global::OrganizedCrime.Runtime.Native.NativePoliceHqContracts.OcOfficerSpawner();
+
     private readonly OcOfficerWorldContext _context;
     private readonly OcOfficerTemplateBuilder _templates;
 
@@ -115,6 +118,7 @@ internal sealed class OcOfficerSpawner
             RemoveFromStationPools(officer.Pointer.ToInt64());
             try
             {
+                OcPeerObserverHold.AttachBeforeSpawn(network, "Officer");
                 InstanceFinder.ServerManager.Spawn(network);
             }
             catch (Exception exception)

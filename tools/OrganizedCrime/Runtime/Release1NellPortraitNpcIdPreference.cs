@@ -12,6 +12,8 @@ namespace OrganizedCrime.Runtime;
 /// </summary>
 public static class Release1NellPortraitNpcIdPreference
 {
+    public static IReadOnlyList<Native.NativeContract> Contracts => Native.NativeStoryContracts.Release1NellPortraitNpcIdPreference();
+
     private const string CategoryIdentifier = "OrganizedCrime";
     private const string EntryIdentifier = "NellPortraitNpcId";
     private const string DefaultValue = "";

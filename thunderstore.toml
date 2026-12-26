@@ -8,14 +8,14 @@ schemaVersion = "0.0.1"
 [package]
 namespace = "MadJagStudios"
 name = "OrganizedCrime"
-versionNumber = "2.0.0"
-description = "End game story-line expansion. Work for the Cheeky Blinders: run Nell's jobs, owe Arthur when you fail, buy the family's Syndicate Warehouse on the docks, and face police checkpoints, sweeps and raids, or pay the Chief to look away."
+versionNumber = "3.0.0"
+description = "Chapter 4 beta for Schedule I 0.4.9f5 IL2CPP. Single player. Install S1API Forked 3.3.0 manually if missing in your manager. Requires MelonLoader 0.7.5. Run the Dock, hire a crew and face federal investigations."
 websiteUrl = "https://github.com/madjagstudios/Organized-Crime"
 containsNsfwContent = false
 
 [package.dependencies]
-LavaGang-MelonLoader = "0.7.3"
-ifBars-S1API_Forked = "3.2.1"
+LavaGang-MelonLoader = "0.7.5"
+ifBars-S1API_Forked = "3.3.0"
 
 [build]
 icon = "packaging/thunderstore/icon.png"

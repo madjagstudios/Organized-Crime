@@ -10,14 +10,16 @@ namespace OrganizedCrime.Runtime;
 /// <see cref="Release1ShortNoticeQuest"/>, except this quest's one entry never carries a marker, at
 /// any stage: nothing is ever selected at any dead drop or HQ closet for this mission (Decision 13),
 /// so <see cref="Release1DesiredEntry.Marker"/> is always null in every plan Task 6 builds for it, and
-/// <see cref="ApplyEntry"/> below (unchanged from Short Notice) simply projects that null straight
-/// through to <see cref="QuestEntry.POIPosition"/> as <see cref="Vector3.zero"/>. Located through
+/// <see cref="ApplyEntry"/> clears its POI through <see cref="QuestEntry.ClearPOI"/> while
+/// preserving the desired journal entry state. Located through
 /// <c>QuestManager.GetQuestByName</c>, which matches the quest's (get-only, abstract)
 /// <see cref="Title"/>; <see cref="DisplayTitle"/> doubles as both the player-facing title and the
 /// S1API lookup key for this quest.
 /// </summary>
 public sealed class Release1KeepTheLightsOffQuest : Quest
 {
+    public static IReadOnlyList<Native.NativeContract> Contracts => Native.NativeStoryContracts.Release1KeepTheLightsOffQuest();
+
     public const string DisplayTitle = "Keep the Lights Off";
 
     private readonly QuestEntry[] _entries;
@@ -57,9 +59,10 @@ public sealed class Release1KeepTheLightsOffQuest : Quest
     private static void ApplyEntry(QuestEntry entry, Release1DesiredEntry desired)
     {
         entry.Title = Release1PlayerCopy.Normalize(desired.Text);
-        entry.POIPosition = desired.Marker is { } marker
-            ? new Vector3(marker.X, marker.Y, marker.Z)
-            : Vector3.zero;
+        if (desired.Marker is null)
+            entry.ClearPOI();
+        else
+            entry.POIPosition = new Vector3(desired.Marker.X, desired.Marker.Y, desired.Marker.Z);
 
         switch (Release1NativePresentationSupport.ClassifyEntryAction(desired.State))
         {

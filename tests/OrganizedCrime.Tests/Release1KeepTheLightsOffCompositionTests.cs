@@ -23,8 +23,8 @@ public sealed class Release1KeepTheLightsOffCompositionTests
     [Fact]
     public void Real_composition_drives_the_mission_end_to_end_with_no_reward_and_a_full_reconstruction_changes_nothing_further()
     {
-        var repository = new Release1KeepTheLightsOffHarness.FakeRepository();
-        var context = new Release1KeepTheLightsOffHarness.FakeContext();
+        var repository = new global::OrganizedCrime.Tests.TestKit.FakeStoryRepository();
+        var context = new global::OrganizedCrime.Tests.TestKit.FakeEpoch88HostContext();
         var world = new Release1KeepTheLightsOffHarness.FakeWorld();
         SetNoEmployeeWorld(world);
         SeedShortNoticeSatisfied(context, repository);
@@ -32,7 +32,7 @@ public sealed class Release1KeepTheLightsOffCompositionTests
 
         Release1KeepTheLightsOffAssignment assignment;
         using (var phone = new Release1PhoneCallService(
-                   story, new Release1KeepTheLightsOffHarness.FakeQueue(), new Release1KeepTheLightsOffHarness.FakeCue()))
+                   story, new Release1KeepTheLightsOffHarness.FakeQueue(), new global::OrganizedCrime.Tests.TestKit.FakePayphoneCue()))
         using (var composition = new Release1KeepTheLightsOffComposition(story, world, phone))
         {
             composition.OnLoadComplete();
@@ -40,6 +40,11 @@ public sealed class Release1KeepTheLightsOffCompositionTests
             // No employee anywhere the player owns: Nell has nothing to ask the player to stop.
             Assert.Equal(Release1KeepTheLightsOffOfferStatus.Ineligible, composition.Service.OfferStatus);
             Assert.Equal(Release1KeepTheLightsOffReviewStatus.Ineligible, composition.Presenter.TryReview().Status);
+            var waiting = new Release1PresentationInputs(story.State, false, false, null, null,
+                KeepTheLightsOff: composition.Presenter.View);
+            var plan = Release1PresentationPlanner.Build(waiting);
+            Assert.Null(plan.Decision);
+            Assert.Contains("Hire an employee", Assert.Single(Assert.Single(plan.Quests).Entries).Text);
 
             // An employee is assigned at the one owned property: the offer appears on the very next
             // review.
@@ -47,6 +52,7 @@ public sealed class Release1KeepTheLightsOffCompositionTests
             world.TotalMinutes = 6_000d;
             var review = composition.Presenter.TryReview();
             Assert.Equal(Release1KeepTheLightsOffReviewStatus.Ready, review.Status);
+            Assert.False(composition.Presenter.View.NeedsCrew);
 
             var decision = composition.Presenter.TryAccept();
             Assert.Equal(Release1KeepTheLightsOffDecisionStatus.Accepted, decision.Status);
@@ -117,14 +123,14 @@ public sealed class Release1KeepTheLightsOffCompositionTests
     [Fact]
     public void A_breach_inside_the_grace_never_fails_the_stage_through_the_real_composition()
     {
-        var repository = new Release1KeepTheLightsOffHarness.FakeRepository();
-        var context = new Release1KeepTheLightsOffHarness.FakeContext();
+        var repository = new global::OrganizedCrime.Tests.TestKit.FakeStoryRepository();
+        var context = new global::OrganizedCrime.Tests.TestKit.FakeEpoch88HostContext();
         var world = new Release1KeepTheLightsOffHarness.FakeWorld();
         SeedShortNoticeSatisfied(context, repository);
         var story = NewStory(context, repository);
 
         using var phone = new Release1PhoneCallService(
-            story, new Release1KeepTheLightsOffHarness.FakeQueue(), new Release1KeepTheLightsOffHarness.FakeCue());
+            story, new Release1KeepTheLightsOffHarness.FakeQueue(), new global::OrganizedCrime.Tests.TestKit.FakePayphoneCue());
         using var composition = new Release1KeepTheLightsOffComposition(story, world, phone);
         composition.OnLoadComplete();
         world.TotalMinutes = 6_000d;
@@ -163,14 +169,14 @@ public sealed class Release1KeepTheLightsOffCompositionTests
     [Fact]
     public void A_breach_past_the_grace_fails_once_and_rings_arthur_exactly_once_through_the_real_composition()
     {
-        var repository = new Release1KeepTheLightsOffHarness.FakeRepository();
-        var context = new Release1KeepTheLightsOffHarness.FakeContext();
+        var repository = new global::OrganizedCrime.Tests.TestKit.FakeStoryRepository();
+        var context = new global::OrganizedCrime.Tests.TestKit.FakeEpoch88HostContext();
         var world = new Release1KeepTheLightsOffHarness.FakeWorld();
         SeedShortNoticeSatisfied(context, repository);
         var story = NewStory(context, repository);
 
         var queue = new Release1KeepTheLightsOffHarness.FakeQueue();
-        using var phone = new Release1PhoneCallService(story, queue, new Release1KeepTheLightsOffHarness.FakeCue());
+        using var phone = new Release1PhoneCallService(story, queue, new global::OrganizedCrime.Tests.TestKit.FakePayphoneCue());
         using var composition = new Release1KeepTheLightsOffComposition(story, world, phone);
         composition.OnLoadComplete();
         world.TotalMinutes = 6_000d;
@@ -215,14 +221,14 @@ public sealed class Release1KeepTheLightsOffCompositionTests
     }
 
     private static void RestoreAndAssertNothingFurther(
-        Release1KeepTheLightsOffHarness.FakeRepository repository,
+        global::OrganizedCrime.Tests.TestKit.FakeStoryRepository repository,
         Release1KeepTheLightsOffHarness.FakeWorld world,
         Release1KeepTheLightsOffAssignment assignment)
     {
-        var context = new Release1KeepTheLightsOffHarness.FakeContext();
+        var context = new global::OrganizedCrime.Tests.TestKit.FakeEpoch88HostContext();
         var story = NewStory(context, repository);
         using var phone = new Release1PhoneCallService(
-            story, new Release1KeepTheLightsOffHarness.FakeQueue(), new Release1KeepTheLightsOffHarness.FakeCue());
+            story, new Release1KeepTheLightsOffHarness.FakeQueue(), new global::OrganizedCrime.Tests.TestKit.FakePayphoneCue());
         using var composition = new Release1KeepTheLightsOffComposition(story, world, phone);
         world.ResetMutationEvidence();
 
@@ -247,7 +253,7 @@ public sealed class Release1KeepTheLightsOffCompositionTests
     // Release1ShortNoticeCompositionTests carries its own copy rather than reaching into another
     // file's private helpers).
     private static void SeedShortNoticeSatisfied(
-        Release1KeepTheLightsOffHarness.FakeContext context, Release1KeepTheLightsOffHarness.FakeRepository repository)
+        global::OrganizedCrime.Tests.TestKit.FakeEpoch88HostContext context, global::OrganizedCrime.Tests.TestKit.FakeStoryRepository repository)
     {
         var state = Release1StoryState.CreateAccepted(context.Snapshot.PlayerId, Release1LogicalCorrelation.Create(
             context.Snapshot.PlayerId, Release1MissionCatalog.IntroScopeKey, 0, Release1TransitionKind.IntroAccepted, "intro-keep-the-lights-off-composition").Value);
@@ -259,7 +265,7 @@ public sealed class Release1KeepTheLightsOffCompositionTests
     }
 
     private static Release1StoryState Satisfy(
-        Release1KeepTheLightsOffHarness.FakeContext context, Release1StoryState state, string missionKey)
+        global::OrganizedCrime.Tests.TestKit.FakeEpoch88HostContext context, Release1StoryState state, string missionKey)
     {
         var sessionEpoch = context.Snapshot.SessionEpoch;
         var loadEpoch = context.Snapshot.LoadEpoch;
@@ -294,7 +300,7 @@ public sealed class Release1KeepTheLightsOffCompositionTests
     }
 
     private static Release1StoryRuntimeService NewStory(
-        Release1KeepTheLightsOffHarness.FakeContext context, Release1KeepTheLightsOffHarness.FakeRepository repository)
+        global::OrganizedCrime.Tests.TestKit.FakeEpoch88HostContext context, global::OrganizedCrime.Tests.TestKit.FakeStoryRepository repository)
     {
         var story = new Release1StoryRuntimeService(context, repository);
         story.OnPreLoad();

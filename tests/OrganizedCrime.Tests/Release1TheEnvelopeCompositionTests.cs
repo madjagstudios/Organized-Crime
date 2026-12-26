@@ -19,7 +19,7 @@ public sealed class Release1TheEnvelopeCompositionTests
     [Fact]
     public void Real_composition_drives_the_whole_mission_end_to_end_through_recovery_and_a_full_reconstruction_pays_nothing_further()
     {
-        var repository = new Release1TheEnvelopeHarness.FakeRepository();
+        var repository = new global::OrganizedCrime.Tests.TestKit.FakeStoryRepository();
         var context = new Release1TheEnvelopeHarness.FakeContext();
         var world = new Release1TheEnvelopeHarness.FakeWorld();
         SeedKeepTheLightsOffSatisfied(context, repository);
@@ -28,7 +28,7 @@ public sealed class Release1TheEnvelopeCompositionTests
 
         Release1TheEnvelopeAssignment assignment;
         using (var phone = new Release1PhoneCallService(
-                   story, new Release1TheEnvelopeHarness.FakeQueue(), new Release1TheEnvelopeHarness.FakeCue()))
+                   story, new Release1TheEnvelopeHarness.FakeQueue(), new global::OrganizedCrime.Tests.TestKit.FakePayphoneCue()))
         using (var composition = new Release1TheEnvelopeComposition(story, world, phone))
         {
             composition.OnLoadComplete();
@@ -113,14 +113,14 @@ public sealed class Release1TheEnvelopeCompositionTests
     [Fact]
     public void A_spread_across_two_closets_holds_and_consumes_nothing_through_the_real_composition()
     {
-        var repository = new Release1TheEnvelopeHarness.FakeRepository();
+        var repository = new global::OrganizedCrime.Tests.TestKit.FakeStoryRepository();
         var context = new Release1TheEnvelopeHarness.FakeContext();
         var world = new Release1TheEnvelopeHarness.FakeWorld();
         SeedKeepTheLightsOffSatisfied(context, repository);
         var story = NewStory(context, repository);
 
         using var phone = new Release1PhoneCallService(
-            story, new Release1TheEnvelopeHarness.FakeQueue(), new Release1TheEnvelopeHarness.FakeCue());
+            story, new Release1TheEnvelopeHarness.FakeQueue(), new global::OrganizedCrime.Tests.TestKit.FakePayphoneCue());
         using var composition = new Release1TheEnvelopeComposition(story, world, phone);
         composition.OnLoadComplete();
         world.TotalMinutes = 6_000d;
@@ -150,14 +150,14 @@ public sealed class Release1TheEnvelopeCompositionTests
     [Fact]
     public void A_lapsed_primary_window_with_a_partial_deposit_leaves_A_slots_0_1_2_at_1000_each()
     {
-        var repository = new Release1TheEnvelopeHarness.FakeRepository();
+        var repository = new global::OrganizedCrime.Tests.TestKit.FakeStoryRepository();
         var context = new Release1TheEnvelopeHarness.FakeContext();
         var world = new Release1TheEnvelopeHarness.FakeWorld();
         SeedKeepTheLightsOffSatisfied(context, repository);
         var story = NewStory(context, repository);
 
         using var phone = new Release1PhoneCallService(
-            story, new Release1TheEnvelopeHarness.FakeQueue(), new Release1TheEnvelopeHarness.FakeCue());
+            story, new Release1TheEnvelopeHarness.FakeQueue(), new global::OrganizedCrime.Tests.TestKit.FakePayphoneCue());
         using var composition = new Release1TheEnvelopeComposition(story, world, phone);
         composition.OnLoadComplete();
         world.TotalMinutes = 6_000d;
@@ -192,14 +192,14 @@ public sealed class Release1TheEnvelopeCompositionTests
     [Fact]
     public void A_make_good_completion_reaches_Release1Recognized_exactly_once_through_the_real_composition()
     {
-        var repository = new Release1TheEnvelopeHarness.FakeRepository();
+        var repository = new global::OrganizedCrime.Tests.TestKit.FakeStoryRepository();
         var context = new Release1TheEnvelopeHarness.FakeContext();
         var world = new Release1TheEnvelopeHarness.FakeWorld();
         SeedKeepTheLightsOffSatisfied(context, repository);
         var story = NewStory(context, repository);
 
         using var phone = new Release1PhoneCallService(
-            story, new Release1TheEnvelopeHarness.FakeQueue(), new Release1TheEnvelopeHarness.FakeCue());
+            story, new Release1TheEnvelopeHarness.FakeQueue(), new global::OrganizedCrime.Tests.TestKit.FakePayphoneCue());
         using var composition = new Release1TheEnvelopeComposition(story, world, phone);
         composition.OnLoadComplete();
         world.TotalMinutes = 6_000d;
@@ -239,14 +239,14 @@ public sealed class Release1TheEnvelopeCompositionTests
     [Fact]
     public void A_recovery_completion_reaches_Release1Recognized_exactly_once_through_the_real_composition()
     {
-        var repository = new Release1TheEnvelopeHarness.FakeRepository();
+        var repository = new global::OrganizedCrime.Tests.TestKit.FakeStoryRepository();
         var context = new Release1TheEnvelopeHarness.FakeContext();
         var world = new Release1TheEnvelopeHarness.FakeWorld();
         SeedKeepTheLightsOffSatisfied(context, repository);
         var story = NewStory(context, repository);
 
         using var phone = new Release1PhoneCallService(
-            story, new Release1TheEnvelopeHarness.FakeQueue(), new Release1TheEnvelopeHarness.FakeCue());
+            story, new Release1TheEnvelopeHarness.FakeQueue(), new global::OrganizedCrime.Tests.TestKit.FakePayphoneCue());
         using var composition = new Release1TheEnvelopeComposition(story, world, phone);
         composition.OnLoadComplete();
         world.TotalMinutes = 6_000d;
@@ -294,7 +294,7 @@ public sealed class Release1TheEnvelopeCompositionTests
     }
 
     private static void RestoreAndAssertNothingFurther(
-        Release1TheEnvelopeHarness.FakeRepository repository,
+        global::OrganizedCrime.Tests.TestKit.FakeStoryRepository repository,
         Release1TheEnvelopeHarness.FakeWorld world,
         Release1TheEnvelopeAssignment assignment,
         string closetA)
@@ -302,7 +302,7 @@ public sealed class Release1TheEnvelopeCompositionTests
         var context = new Release1TheEnvelopeHarness.FakeContext();
         var story = NewStory(context, repository);
         using var phone = new Release1PhoneCallService(
-            story, new Release1TheEnvelopeHarness.FakeQueue(), new Release1TheEnvelopeHarness.FakeCue());
+            story, new Release1TheEnvelopeHarness.FakeQueue(), new global::OrganizedCrime.Tests.TestKit.FakePayphoneCue());
         using var composition = new Release1TheEnvelopeComposition(story, world, phone);
         world.ResetMutationEvidence();
 
@@ -331,7 +331,7 @@ public sealed class Release1TheEnvelopeCompositionTests
     // lands on a separate branch), so it is satisfied the same generic way as every other prior
     // mission here, never through a working service of its own.
     private static void SeedKeepTheLightsOffSatisfied(
-        Release1TheEnvelopeHarness.FakeContext context, Release1TheEnvelopeHarness.FakeRepository repository)
+        Release1TheEnvelopeHarness.FakeContext context, global::OrganizedCrime.Tests.TestKit.FakeStoryRepository repository)
     {
         var state = Release1StoryState.CreateAccepted(context.Snapshot.PlayerId, Release1LogicalCorrelation.Create(
             context.Snapshot.PlayerId, Release1MissionCatalog.IntroScopeKey, 0, Release1TransitionKind.IntroAccepted, "intro-the-envelope-composition").Value);
@@ -379,7 +379,7 @@ public sealed class Release1TheEnvelopeCompositionTests
     }
 
     private static Release1StoryRuntimeService NewStory(
-        Release1TheEnvelopeHarness.FakeContext context, Release1TheEnvelopeHarness.FakeRepository repository)
+        Release1TheEnvelopeHarness.FakeContext context, global::OrganizedCrime.Tests.TestKit.FakeStoryRepository repository)
     {
         var story = new Release1StoryRuntimeService(context, repository);
         story.OnPreLoad();

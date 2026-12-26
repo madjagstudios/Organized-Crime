@@ -4,11 +4,14 @@
 // IRuntimePropertyHost cannot be extended instead: three test fakes implement it.
 using Il2CppScheduleOne.Persistence.Datas;
 using Il2CppScheduleOne.Property;
+using OrganizedCrime.Runtime.Multiplayer;
 
 namespace OrganizedCrime.Runtime.Composition;
 
-public interface IFishWarehousePropertyHost : IRuntimePropertyHost, IFishWarehouseLightingOwnerQa
+public interface IFishWarehousePropertyHost : IRuntimePropertyHost, IFishWarehouseLightingOwnerQa, IOcWarehousePrefabClientTarget
 {
+    public static IReadOnlyList<Native.NativeContract> Contracts => Native.NativeCompositionContracts.IFishWarehousePropertyHost();
+
     bool CanRestoreDeliveries { get; }
     bool TryPlaceEmployeeHome();
     IFishWarehouseEmployeeCapacitySource? EmployeeCapacitySource { get; set; }

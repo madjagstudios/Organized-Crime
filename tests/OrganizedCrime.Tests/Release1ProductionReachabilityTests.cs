@@ -1053,7 +1053,7 @@ public sealed class Release1ProductionReachabilityTests
         var attributeEnd = mod.IndexOf(")]", attributeStart, StringComparison.Ordinal);
         Assert.True(attributeStart >= 0 && attributeEnd > attributeStart, "MelonInfo attribute was not found.");
         var attributeText = mod[attributeStart..attributeEnd];
-        Assert.Contains("\"2.0.0\"", attributeText, StringComparison.Ordinal);
+        Assert.Contains("\"3.0.0\"", attributeText, StringComparison.Ordinal);
         Assert.Contains("\"Organized Crime\"", attributeText, StringComparison.Ordinal);
         Assert.Contains("\"MadJag Studios\"", attributeText, StringComparison.Ordinal);
     }

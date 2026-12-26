@@ -31,6 +31,8 @@ namespace OrganizedCrime.Runtime;
 /// </summary>
 public sealed class FishWarehouseDockDeliveryBridgeHost
 {
+    public static IReadOnlyList<Native.NativeContract> Contracts => Native.NativeWarehouseContracts.FishWarehouseDockDeliveryBridgeHost();
+
     private readonly FishWarehouseDockDeliveryPopulationLatch _populationLatch = new();
 
     /// <summary>Per-tick bridge. Safe to call every frame while owned; host authority required.</summary>

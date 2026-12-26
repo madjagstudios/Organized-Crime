@@ -57,6 +57,8 @@ internal interface INativePoliceDispatchBoundary
 
 internal sealed class NativePoliceDispatchBoundary : INativePoliceDispatchBoundary
 {
+    public static global::System.Collections.Generic.IReadOnlyList<global::OrganizedCrime.Runtime.Native.NativeContract> Contracts => global::OrganizedCrime.Runtime.Native.NativePoliceHqContracts.NativePoliceDispatchBoundary();
+
     internal readonly OcNativeDispatchPoolGuard PoolGuard = new();
     public bool IsMorePatrolsPresent() =>
         AppDomain.CurrentDomain.GetAssemblies().Any(assembly =>

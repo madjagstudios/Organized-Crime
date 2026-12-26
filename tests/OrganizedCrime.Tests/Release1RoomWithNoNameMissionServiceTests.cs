@@ -1,3 +1,8 @@
+using WorldSnapshot = OrganizedCrime.Tests.TestKit.WorldInventorySnapshot;
+using FakeSubscription = OrganizedCrime.Tests.TestKit.FakeCallbackDropSubscription;
+using FakeContext = OrganizedCrime.Tests.TestKit.FakeEpoch77HostContext;
+using FakeCue = OrganizedCrime.Tests.TestKit.FakePayphoneCue;
+using FakeRepository = OrganizedCrime.Tests.TestKit.FakeStoryRepository;
 using OrganizedCrime.Runtime.Release1.World;
 using OrganizedCrime.Model;
 using OrganizedCrime.Persistence;
@@ -100,7 +105,7 @@ public sealed class Release1RoomWithNoNameMissionServiceTests
     [Fact]
     public void Not_now_defers_once_and_the_next_load_reoffers_with_one_attempt_increment()
     {
-        var repository = new Release1RoomWithNoNameHarness.FakeRepository();
+        var repository = new global::OrganizedCrime.Tests.TestKit.FakeStoryRepository();
         var world = new Release1RoomWithNoNameHarness.FakeWorld();
         using (var first = Release1RoomWithNoNameHarness.Offered(repository, world))
         {
@@ -610,14 +615,6 @@ internal static class Release1RoomWithNoNameHarness
         }
     }
 
-    internal sealed class FakeCue : IRelease1PayphoneCue
-    {
-        public bool TryShow(string correlationId) => true;
-        public void End(string correlationId) { }
-        public void Reconcile(string correlationId) { }
-        public void Dispose() { }
-    }
-
     internal sealed class FakeWorld : IRoomMissionWorld
     {
         private Action<string>? _closed;
@@ -1066,10 +1063,6 @@ internal static class Release1RoomWithNoNameHarness
             CashBalance = snapshot.CashBalance;
         }
 
-        public readonly record struct WorldSnapshot(
-            Dictionary<string, Dictionary<int, Release1SmallCourtesySlotSnapshot>> DropSlots,
-            float CashBalance);
-
         public void RaiseClosed(string deadDropGuid) => _closed?.Invoke(deadDropGuid);
 
         public bool TryPlayerSetQuantity(string deadDropGuid, int slotIndex, int quantity)
@@ -1081,52 +1074,6 @@ internal static class Release1RoomWithNoNameHarness
             return true;
         }
 
-        private sealed class FakeSubscription : IRelease1SmallCourtesyDropSubscription
-        {
-            private readonly Action _dispose;
-            private bool _disposed;
-            public FakeSubscription(string deadDropGuid, Action dispose) { DeadDropGuid = deadDropGuid; _dispose = dispose; }
-            public string DeadDropGuid { get; }
-            public void Dispose() { if (_disposed) return; _disposed = true; _dispose(); }
-        }
     }
 
-    internal sealed class FakeContext : IRelease1StoryHostContext
-    {
-        public Release1StoryHostContextSnapshot Snapshot { get; } = new(SessionEpoch, 1, PlayerId, Path.GetTempPath());
-        public Release1StoryHostContextReadStatus TryRead(out Release1StoryHostContextSnapshot snapshot)
-        {
-            snapshot = Snapshot;
-            return Release1StoryHostContextReadStatus.Ready;
-        }
-    }
-
-    internal sealed class FakeRepository : IRelease1StoryRepository, IRelease1StorySaveFolderBoundRepository
-    {
-        public string BoundSaveFolder { get; } = Path.GetFullPath(Path.GetTempPath());
-        public Release1StoryState? StoredState { get; private set; }
-        public List<Release1StoryState> Updates { get; } = new();
-        public bool FailNextUpdate { get; set; }
-
-        public Release1StoryStoreLoadResult Load() => new(
-            true,
-            StoredState is null ? Release1StoryStoreLoadStatus.Empty : Release1StoryStoreLoadStatus.Loaded,
-            new Release1StorySaveEnvelope(Release1StorySaveCodec.CurrentSchemaVersion, StoredState),
-            Release1StoryStoreFailureReason.None,
-            string.Empty);
-
-        public Release1StoryStoreUpdateResult Update(Release1StoryState? state)
-        {
-            if (FailNextUpdate)
-            {
-                FailNextUpdate = false;
-                return new(false, Release1StoryStoreUpdateStatus.Rejected, null, Release1StoryStoreFailureReason.AtomicReplacementFailed, "synthetic save failure");
-            }
-            StoredState = state;
-            if (state is not null) Updates.Add(state);
-            return new(true, Release1StoryStoreUpdateStatus.Updated, new Release1StorySaveEnvelope(Release1StorySaveCodec.CurrentSchemaVersion, state), Release1StoryStoreFailureReason.None, string.Empty);
-        }
-
-        public void ResetEvidence() => Updates.Clear();
-    }
 }

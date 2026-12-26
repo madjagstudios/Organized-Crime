@@ -13,6 +13,8 @@ namespace OrganizedCrime.Runtime;
 /// </summary>
 public sealed class Chapter3DayClockAdapter : IChapter3DayClock, IDisposable
 {
+    public static IReadOnlyList<Native.NativeContract> Contracts => Native.NativeStoryContracts.Chapter3DayClockAdapter();
+
     private readonly Action<string> _log;
     private Action? _dayPassHandler;
     private Action? _weekPassHandler;

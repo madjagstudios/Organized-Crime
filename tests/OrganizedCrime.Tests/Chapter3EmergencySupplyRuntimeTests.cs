@@ -1,3 +1,8 @@
+using Harness = OrganizedCrime.Tests.TestKit.Chapter3DeliveryHarness;
+using FakeContext = OrganizedCrime.Tests.TestKit.FakeEpoch66HostContext;
+using FakeClock = OrganizedCrime.Tests.TestKit.FakeClock;
+using FakeGate = OrganizedCrime.Tests.TestKit.FakeStoryGate;
+using FakeRepository = OrganizedCrime.Tests.TestKit.FakeChapter3Repository;
 using OrganizedCrime.Model;
 using OrganizedCrime.Persistence;
 using OrganizedCrime.Runtime;
@@ -560,87 +565,4 @@ public sealed class Chapter3EmergencySupplyRuntimeTests
     private static Release1SmallCourtesyDropCandidate Drop(string guid, string name, bool isEmpty) =>
         new(guid, name, "description", 1d, 2d, 3d, isEmpty);
 
-    private sealed class Harness
-    {
-        public DeadDropFakeWorld World { get; } = new();
-        public FakeRepository Repository { get; } = new();
-        public FakeClock Clock { get; } = new() { ElapsedDays = 11 };
-        public List<string> Logs { get; } = new();
-        public Chapter3RuntimeService Service { get; }
-
-        public Harness()
-        {
-            Service = new Chapter3RuntimeService(
-                new FakeContext(), Repository, new FakeGate { Satisfied = true }, Clock, Logs.Add);
-            Service.Wallet = new Chapter3Wallet(World);
-            Service.DeadDropWorld = World;
-        }
-
-        public void Activate()
-        {
-            Service.OnPreLoad();
-            Service.OnLoadComplete();
-            Service.OnDayPassed();
-        }
-
-        public void TickTo(int elapsedDays)
-        {
-            Clock.ElapsedDays = elapsedDays;
-            Service.OnDayPassed();
-        }
-    }
-
-    private sealed class FakeContext : IRelease1StoryHostContext
-    {
-        public Release1StoryHostContextSnapshot Snapshot { get; } = new(Guid.Parse("66666666-6666-6666-6666-666666666666"), 1, PlayerId, System.IO.Path.GetTempPath());
-
-        public Release1StoryHostContextReadStatus TryRead(out Release1StoryHostContextSnapshot snapshot)
-        {
-            snapshot = Snapshot;
-            return Release1StoryHostContextReadStatus.Ready;
-        }
-    }
-
-    private sealed class FakeRepository : IChapter3Repository, IChapter3SaveFolderBoundRepository, IChapter3RawContentPreservingRepository
-    {
-        public string BoundSaveFolder { get; } = System.IO.Path.GetFullPath(System.IO.Path.GetTempPath());
-        public Chapter3State? Stored { get; set; }
-
-        public Chapter3StoreLoadResult Load() => Stored is null
-            ? new(true, Chapter3StoreLoadStatus.Empty, Chapter3SaveEnvelope.CreateEmpty(), Chapter3StoreFailureReason.None, "Fake empty sidecar.")
-            : new(true, Chapter3StoreLoadStatus.Loaded, new Chapter3SaveEnvelope(Chapter3SaveCodec.CurrentSchemaVersion, Stored), Chapter3StoreFailureReason.None, "Fake loaded sidecar.");
-
-        public Chapter3StoreUpdateResult Update(Chapter3State? state)
-        {
-            Stored = state;
-            return new(true, Chapter3StoreUpdateStatus.Updated, null, Chapter3StoreFailureReason.None, "Fake stored.");
-        }
-
-        public Chapter3StoreUpdateResult PreserveRawContents(string rawContents) =>
-            new(true, Chapter3StoreUpdateStatus.Updated, null, Chapter3StoreFailureReason.None, "Fake preserved.");
-    }
-
-    private sealed class FakeGate : IChapter3StoryGate
-    {
-        public bool Satisfied { get; set; }
-        public bool IsEnvelopeSatisfied() => Satisfied;
-    }
-
-    private sealed class FakeClock : IChapter3DayClock
-    {
-        public int ElapsedDays { get; set; }
-        public bool Readable { get; set; } = true;
-        public event Action? DayPassed;
-        public event Action? WeekPassed;
-
-        public bool TryReadElapsedDays(out int elapsedDays)
-        {
-            elapsedDays = ElapsedDays;
-            return Readable;
-        }
-
-        public void RaiseDay() => DayPassed?.Invoke();
-
-        public void RaiseWeek() => WeekPassed?.Invoke();
-    }
 }

@@ -1,3 +1,5 @@
+using FakeGate = OrganizedCrime.Tests.TestKit.FakeClosedStoryGate;
+using FakeRepository = OrganizedCrime.Tests.TestKit.FakeUnboundChapter3Repository;
 using OrganizedCrime.Model;
 using OrganizedCrime.Persistence;
 using OrganizedCrime.Runtime;
@@ -16,7 +18,7 @@ public sealed class OcOfficerRosterCompositionTests
     [Fact]
     public void Officers_qa_refuses_while_unwired()
     {
-        var service = new Chapter3RuntimeService(new FakeContext(), new FakeRepository(), new FakeGate(), new FakeClock());
+        var service = new Chapter3RuntimeService(new FakeContext(), new FakeRepository(), new FakeGate(), new RosterSilentClock());
 
         Assert.Equal(new[] { "officers: the roster is not wired." }, service.QaOfficersStatus());
         Assert.False(service.QaOfficersSpawn(2).Ok);
@@ -26,7 +28,7 @@ public sealed class OcOfficerRosterCompositionTests
     [Fact]
     public void Officers_qa_flows_through_the_command_to_the_wired_roster()
     {
-        var service = new Chapter3RuntimeService(new FakeContext(), new FakeRepository(), new FakeGate(), new FakeClock());
+        var service = new Chapter3RuntimeService(new FakeContext(), new FakeRepository(), new FakeGate(), new RosterSilentClock());
         service.OfficerRoster = new OcOfficerRosterService(new FakeOfficerWorld(), "wired");
 
         var spawned = Chapter3QaCommand.Execute(service, new[] { "officers", "spawn", "2" }, qaEnabled: true);
@@ -128,21 +130,7 @@ public sealed class OcOfficerRosterCompositionTests
         }
     }
 
-    private sealed class FakeRepository : IChapter3Repository
-    {
-        public Chapter3StoreLoadResult Load() =>
-            new(true, Chapter3StoreLoadStatus.Empty, Chapter3SaveEnvelope.CreateEmpty(), Chapter3StoreFailureReason.None, "Fake empty sidecar.");
-
-        public Chapter3StoreUpdateResult Update(Chapter3State? state) =>
-            new(true, Chapter3StoreUpdateStatus.Updated, null, Chapter3StoreFailureReason.None, "Fake stored.");
-    }
-
-    private sealed class FakeGate : IChapter3StoryGate
-    {
-        public bool IsEnvelopeSatisfied() => false;
-    }
-
-    private sealed class FakeClock : IChapter3DayClock
+    private sealed class RosterSilentClock : IChapter3DayClock
     {
         public event Action? DayPassed;
         public event Action? WeekPassed;

@@ -15,5 +15,7 @@ Roots: tests
 | tests/OrganizedCrime.Tests/Core/ |
 | tests/OrganizedCrime.Tests/Fixtures/ |
 | tests/OrganizedCrime.Tests/Fixtures/Migration/ |
+| tests/OrganizedCrime.Tests/Multiplayer/ |
+| tests/OrganizedCrime.Tests/TestKit/ |
 | tests/PropertyProbe.Tests/ |
 

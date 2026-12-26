@@ -655,6 +655,8 @@ public sealed class S1ApiRelease1SmallCourtesyWorld : IRelease1SmallCourtesyWorl
 
 internal sealed class S1ApiRelease1SmallCourtesyWorldAccess : IRelease1SmallCourtesyWorldAccess
 {
+    public static IReadOnlyList<Native.NativeContract> Contracts => Native.NativeStoryContracts.S1ApiRelease1SmallCourtesyWorldAccess();
+
     private const string UnpackagedId = "unpackaged";
 
     /// <summary>
@@ -1347,6 +1349,8 @@ internal sealed class S1ApiRelease1SmallCourtesyWorldAccess : IRelease1SmallCour
 
     private sealed class S1ApiCloseRegistration : IRelease1SmallCourtesyCloseRegistration
     {
+        public static IReadOnlyList<Native.NativeContract> Contracts => Native.NativeStoryContracts.S1ApiCloseRegistration();
+
         private readonly DeadDropInstance _drop;
         private readonly StorageInstance _storage;
         private readonly Action _callback;

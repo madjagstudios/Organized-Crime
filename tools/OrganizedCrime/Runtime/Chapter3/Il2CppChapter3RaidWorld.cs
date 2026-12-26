@@ -16,6 +16,8 @@ namespace OrganizedCrime.Runtime.Chapter3;
 
 internal sealed class Il2CppChapter3RaidWorld : IChapter3RaidWorld, IChapter3RaidSeizureWorld, IChapter3RaidPollingWorld, IChapter3RaidLoadWorld, IChapter3RaidStorageReader
 {
+    public static IReadOnlyList<Native.NativeContract> Contracts => Native.NativeStoryContracts.Il2CppChapter3RaidWorld();
+
     private readonly Chapter3RaidScanCache _stock = new();
     private readonly Chapter3RaidWrapperCache<StorageInstance> _wrappers = new();
     private readonly Dictionary<string, HashSet<Guid>> _storageGuids = new(StringComparer.Ordinal);
@@ -74,7 +76,7 @@ internal sealed class Il2CppChapter3RaidWorld : IChapter3RaidWorld, IChapter3Rai
         var matches = new List<(BuildableItem Owner, Il2CppScheduleOne.Storage.StorageEntity Storage)>();
         foreach (var item in property.BuildableItems)
         {
-            if (!UnityLife.IsAlive(item) || !Guid.TryParse(item.GUID.ToString(), out var guid) || guid != id.StorageGuid || UnityLife.IsAlive(item.TryCast<BedItem>())) continue;
+            if (!UnityLife.IsAlive(item) || !Guid.TryParse(item.GUID.ToString(), out var guid) || guid != id.StorageGuid || UnityLife.IsAlive(item.gameObject.GetComponentInChildren<Bed>(true))) continue;
             var placeable = item.TryCast<PlaceableStorageEntity>(); var surface = item.TryCast<SurfaceStorageEntity>();
             var entity = UnityLife.IsAlive(placeable) ? placeable!.StorageEntity : UnityLife.IsAlive(surface) ? surface!.StorageEntity : null;
             if (!UnityLife.IsAlive(entity)) return false;
@@ -281,7 +283,7 @@ internal sealed class Il2CppChapter3RaidWorld : IChapter3RaidWorld, IChapter3Rai
             if (!UnityLife.IsAlive(item)) throw new InvalidOperationException("Buildable unreadable.");
             // Il2Cpp list projections require TryCast; a machinery child storage
             // component does not turn its owning BuildableItem into storage.
-            if (UnityLife.IsAlive(item.TryCast<BedItem>())) continue;
+            if (UnityLife.IsAlive(item.gameObject.GetComponentInChildren<Bed>(true))) continue;
             var placeable = item.TryCast<PlaceableStorageEntity>();
             var surface = item.TryCast<SurfaceStorageEntity>();
             var placeableAlive = UnityLife.IsAlive(placeable);

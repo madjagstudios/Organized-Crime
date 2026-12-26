@@ -8,6 +8,8 @@ namespace OrganizedCrime.Runtime;
 
 public sealed class SyndicateHqHostContextAdapter : IRelease1StoryHostContext
 {
+    public static global::System.Collections.Generic.IReadOnlyList<global::OrganizedCrime.Runtime.Native.NativeContract> Contracts => global::OrganizedCrime.Runtime.Native.NativePoliceHqContracts.SyndicateHqHostContextAdapter();
+
     private readonly Guid _sessionEpoch = Guid.NewGuid();
     private long _loadEpoch;
 

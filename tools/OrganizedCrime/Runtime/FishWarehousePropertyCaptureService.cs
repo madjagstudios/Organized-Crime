@@ -61,6 +61,26 @@ internal sealed record FishWarehousePropertyCapturePolicyDecision(
 
 internal static class FishWarehousePropertyCapturePolicy
 {
+    // An empty unowned property cannot become replay-ready until the paid
+    // story acquisition spawns it. Only admit that bootstrap on matching
+    // current evidence. Never end replay or relax snapshot write protection.
+    internal static bool CanStartHandover(FishWarehouseSaveState? state, FishWarehouseReplayCheckpoint? capture,
+        bool nativeUnowned)
+    {
+        if (!nativeUnowned || state is not
+            {
+                Owned: false, Unlocked: false, EmployeeHomePlaced: false, EmployeeAgentTypeId: null,
+                UnsupportedEmployees.Count: 0, Replay: { } current
+            } || capture == null) return false;
+        static bool Empty(FishWarehouseReplayCheckpoint c) =>
+            c is { Phase: FishWarehouseReplayPhase.Captured, CapturedObjectCount: 0, CapturedEmployeeCount: 0,
+                ReplayedObjectCount: 0, ReplayedEmployeeCount: 0, FailurePhase: null, FailureReason: null } &&
+            c.InventoryRestoredEmployeeGuids is null or { Count: 0 };
+        return Empty(current) && Empty(capture) && current.GenerationId == capture.GenerationId &&
+            current.SaveFolderKey == capture.SaveFolderKey && current.SnapshotSha256 == capture.SnapshotSha256 &&
+            current.SnapshotRelativePath == capture.SnapshotRelativePath;
+    }
+
     public static FishWarehousePropertyCapturePolicyDecision EvaluateLoad(
         bool isAuthoritativeHost,
         string? propertyCode,
@@ -110,6 +130,8 @@ internal static class FishWarehousePropertyCapturePolicy
 
 public sealed class FishWarehousePropertyCaptureService
 {
+    public static IReadOnlyList<Native.NativeContract> Contracts => Native.NativeWarehouseContracts.FishWarehousePropertyCaptureService();
+
     private readonly IFishWarehousePropertySnapshotStore _snapshotStore;
     private readonly FishWarehouseNativePropertySnapshotInspector _inspector;
     private readonly FishWarehousePersistenceService _persistenceService;
@@ -145,6 +167,12 @@ public sealed class FishWarehousePropertyCaptureService
             ? failedReplay.GenerationId
             : null);
     public bool IsDegraded { get; private set; }
+    private bool _capturedUnowned;
+    internal bool CanStartHandover => State == FishWarehousePropertyCaptureState.Captured && !IsDegraded &&
+        _persistedCapturedCheckpoint is { } checkpoint && _generationId == checkpoint.GenerationId &&
+        _replayLifecycle.CurrentCheckpoint?.Phase == FishWarehouseReplayPhase.Captured &&
+        _replayLifecycle.CurrentCheckpoint.GenerationId == checkpoint.GenerationId &&
+        FishWarehousePropertyCapturePolicy.CanStartHandover(_persistenceService.CurrentState, checkpoint, _capturedUnowned);
 
     public static IReadOnlyList<FishWarehouseEmployeeReplayDescriptor> CreateEmployeeReplayDescriptors(
         IReadOnlyList<FishWarehouseNativePropertyEmployeeSnapshot> records) =>
@@ -280,6 +308,7 @@ public sealed class FishWarehousePropertyCaptureService
 
         _latestAttempt = attempt with { CheckpointPersistenceSucceeded = true, FailureReason = null, FailureDetail = null };
         _persistedCapturedCheckpoint = checkpoint;
+        _capturedUnowned = inspection is { IsOwned: false, Objects.Count: 0, Employees.Count: 0 };
         if (existingFailedCheckpoint &&
             !_replayLifecycle.TryRecoverCaptureFailure(checkpoint, out var recoveryFailure))
         {
@@ -434,6 +463,7 @@ public sealed class FishWarehousePropertyCaptureService
 
         _latestAttempt = attempt with { CheckpointPersistenceSucceeded = true, FailureReason = null };
         _persistedCapturedCheckpoint = checkpoint;
+        _capturedUnowned = inspection is { IsOwned: false, Objects.Count: 0, Employees.Count: 0 };
         if (!_replayLifecycle.TryRecoverCaptureFailure(checkpoint, out var recoveryFailure))
         {
             _persistenceService.TryPersistReplayCheckpoint(_replayLifecycle.CurrentCheckpoint!);

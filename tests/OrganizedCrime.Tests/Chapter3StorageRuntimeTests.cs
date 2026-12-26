@@ -1,3 +1,5 @@
+using HostContext = OrganizedCrime.Tests.TestKit.FakeAuthorityHostContext;
+using DuringCreditWallet = OrganizedCrime.Tests.TestKit.CaptureCreditWallet;
 using OrganizedCrime.Core.Diagnostics;
 using OrganizedCrime.Model;
 using OrganizedCrime.Persistence;
@@ -428,14 +430,6 @@ public sealed class Chapter3StorageRuntimeTests
         Assert.Throws<ArgumentException>(() => h.Offer.StorageRun!.Validate(reward + 1, true));
     }
 
-    private sealed class DuringCreditWallet : IChapter3Wallet
-    {
-        private readonly IChapter3Wallet _inner;
-        private readonly Action _capture;
-        internal DuringCreditWallet(IChapter3Wallet inner, Action capture) { _inner = inner; _capture = capture; }
-        public Chapter3WalletDebit TryDebit(int amount) => _inner.TryDebit(amount);
-        public Chapter3WalletCredit TryCredit(int amount) { _capture(); return _inner.TryCredit(amount); }
-    }
     internal static Release1SmallCourtesySlotSnapshot Slot(int quantity) =>
         new(0, quantity == 0 ? null : "rich", quantity == 0 ? null : "brick", quantity, quantity > 0, 0);
 
@@ -501,13 +495,4 @@ public sealed class Chapter3StorageRuntimeTests
         }
     }
 
-    private sealed class HostContext : IRelease1StoryHostContext
-    {
-        internal bool Ready = true;
-        public Release1StoryHostContextReadStatus TryRead(out Release1StoryHostContextSnapshot snapshot)
-        {
-            snapshot = new(Guid.Parse("66666666-6666-6666-6666-666666666666"), 1, "player", System.IO.Path.GetTempPath());
-            return Ready ? Release1StoryHostContextReadStatus.Ready : Release1StoryHostContextReadStatus.NotAuthoritative;
-        }
-    }
 }

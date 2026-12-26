@@ -98,7 +98,7 @@ public static class Release1PresentationPlanner
     private const string SmallCourtesyAcceptedText = "We know you have the package. Stop fucking around and drop it where instructed.";
     private const string SmallCourtesyCompleteText = "Received and paid. Easy enough.";
     private const string WaitForPaymentText = "Wait for payment";
-    private const string PaymentOnItsWayText = "Payment is on its way";
+    private const string PaymentOnItsWayText = "Delivery received. Save to process payment.";
     private const string DeliveryOnHoldText = "Delivery on hold";
 
     private const string WrongAddressReviewDecisionId = "release1-wa-review";
@@ -234,12 +234,61 @@ public static class Release1PresentationPlanner
             BuildShortNotice(story, inputs.ShortNotice, inputs.ShortNoticeAssignment, inputs.ShortNoticeProgress, messages, quests, ref decision);
 
         if (inputs.KeepTheLightsOff is not null)
+        {
             BuildKeepTheLightsOff(story, inputs.KeepTheLightsOff, inputs.KeepTheLightsOffAssignment, inputs.KeepTheLightsOffProgress, messages, quests, ref decision);
+            if (inputs.KeepTheLightsOff.NeedsCrew && story?.Missions[Release1MissionCatalog.IndexOf(
+                    Release1MissionCatalog.KeepTheLightsOff)].State == Release1MissionState.Offered &&
+                !quests.Any(q => q.Entries.Any(e => e.State == Release1DesiredEntryState.Active)) &&
+                !story.NativeEffects.Any(e => e.MissionKey == Release1MissionCatalog.ShortNotice &&
+                    e.Phase != Release1NativeEffectPhase.Committed))
+                quests.Add(new Release1DesiredQuest(Release1MissionCatalog.KeepTheLightsOff,
+                    Copy(KeepTheLightsOffQuestTitle), new[] { new Release1DesiredEntry(
+                        Copy("Hire an employee at a property you own. Nell will get in touch."),
+                        Release1DesiredEntryState.Active, null) }));
+        }
 
         if (inputs.TheEnvelope is not null)
             BuildTheEnvelope(story, inputs.TheEnvelope, inputs.TheEnvelopeAssignment, inputs.TheEnvelopeProgress, inputs.HoldRoomMarker, messages, quests, ref decision);
 
+        // A durable acceptance is refused while the wallet change still needs a
+        // native save. Keep the handoff visible and offer the next job only
+        // after reconciliation, so the player never consumes an unusable reply.
+        if (story != null)
+        {
+            for (int i = 0; i < quests.Count; ++i)
+            {
+                var quest = quests[i];
+                var mission = story.Missions.FirstOrDefault(m => m.MissionKey == quest.Key);
+                if (mission == null || PendingDeliveryText(story, mission) is not { } text) continue;
+                var entries = quest.Entries.ToArray();
+                entries[^1] = new Release1DesiredEntry(Copy(text), Release1DesiredEntryState.Active, null);
+                quests[i] = quest with { Entries = entries };
+                decision = null;
+            }
+        }
+
         return new Release1PresentationPlan(messages, decision, quests, decisionUndetermined);
+    }
+
+    internal static string? PendingDeliveryText(Release1StoryState story, Release1MissionRecord mission) =>
+        PendingDelivery(story, mission) switch
+        {
+            null => null,
+            { EffectKind: "Reward", Phase: Release1NativeEffectPhase.Applied } => "Paid. Save to unlock the next job.",
+            { EffectKind: "Reward" } => "Delivery confirmed. Save again to process payment.",
+            { Phase: Release1NativeEffectPhase.Prepared } => "Save to confirm the delivery.",
+            _ => PaymentOnItsWayText
+        };
+
+    private static Release1NativeEffectJournalEntry? PendingDelivery(Release1StoryState story, Release1MissionRecord mission)
+    {
+        if (mission.MissionKey is not (Release1MissionCatalog.SmallCourtesy or Release1MissionCatalog.WrongAddress
+            or Release1MissionCatalog.RoomWithNoName or Release1MissionCatalog.ShortNotice)) return null;
+        bool Matches(Release1NativeEffectJournalEntry effect) =>
+            effect.MissionKey == mission.MissionKey && effect.Attempt == mission.Attempt &&
+            effect.Phase != Release1NativeEffectPhase.Committed && !effect.ExecutionBlocked;
+        return story.NativeEffects.FirstOrDefault(e => e.EffectKind == "Reward" && Matches(e)) ??
+               story.NativeEffects.FirstOrDefault(e => e.EffectKind == "CargoTransfer" && Matches(e));
     }
 
     private static void BuildSmallCourtesy(
@@ -285,7 +334,7 @@ public static class Release1PresentationPlanner
             Copy("Small Courtesy"),
             BuildEntries(mission.State, smallCourtesy.Stage, assignment)));
 
-        if (mission.State == Release1MissionState.Satisfied)
+        if (mission.State == Release1MissionState.Satisfied && PendingDelivery(story, mission) == null)
             messages.Add(SmallCourtesyMessage(story.PlayerId, mission.Attempt, Release1TransitionKind.MissionCompleted, SmallCourtesyCompleteReceipt, SmallCourtesyCompleteText));
         else
             messages.Add(SmallCourtesyMessage(story.PlayerId, mission.Attempt, Release1TransitionKind.MissionAccepted, SmallCourtesyAcceptedReceipt, SmallCourtesyAcceptedText));
@@ -381,7 +430,7 @@ public static class Release1PresentationPlanner
             messages.Add(WrongAddressMessage(
                 story.PlayerId, mission.Attempt, Release1TransitionKind.MissionActivated, WrongAddressCustodyReceipt,
                 $"We have eyes everywhere, we know you have the package. Take it to {assignment.HandoffDropName} NOW."));
-        if (mission.State == Release1MissionState.Satisfied)
+        if (mission.State == Release1MissionState.Satisfied && PendingDelivery(story, mission) == null)
             messages.Add(WrongAddressMessage(
                 story.PlayerId, mission.Attempt, Release1TransitionKind.MissionCompleted, WrongAddressDeliveredReceipt,
                 WrongAddressDeliveredText));
@@ -496,7 +545,7 @@ public static class Release1PresentationPlanner
             messages.Add(RoomWithNoNameMessage(
                 story.PlayerId, mission.Attempt, Release1TransitionKind.MissionActivated, RoomWithNoNameReleaseReceipt,
                 $"That is long enough. Take it to {assignment.HandoffDropName} now."));
-        if (mission.State == Release1MissionState.Satisfied)
+        if (mission.State == Release1MissionState.Satisfied && PendingDelivery(story, mission) == null)
             messages.Add(RoomWithNoNameMessage(
                 story.PlayerId, mission.Attempt, Release1TransitionKind.MissionCompleted, RoomWithNoNameDeliveredReceipt,
                 RoomWithNoNameDeliveredText));
@@ -619,7 +668,7 @@ public static class Release1PresentationPlanner
                 story.PlayerId, mission.Attempt, Release1TransitionKind.MissionActivated,
                 ShortNoticeShortfallReceipt(remaining),
                 remaining == 1 ? ShortNoticeShortfallOneText : string.Format(ShortNoticeShortfallManyFormat, remaining)));
-        if (mission.State == Release1MissionState.Satisfied)
+        if (mission.State == Release1MissionState.Satisfied && PendingDelivery(story, mission) == null)
             messages.Add(ShortNoticeMessage(
                 story.PlayerId, mission.Attempt, Release1TransitionKind.MissionCompleted, ShortNoticeDeliveredReceipt,
                 ShortNoticeDeliveredText));

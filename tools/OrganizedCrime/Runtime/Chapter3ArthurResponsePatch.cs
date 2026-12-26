@@ -32,6 +32,8 @@ namespace OrganizedCrime.Runtime;
 /// </summary>
 internal static class Chapter3ArthurResponsePatch
 {
+    public static IReadOnlyList<Native.NativeContract> Contracts => Native.NativeStoryContracts.Chapter3ArthurResponsePatch();
+
     public static bool Apply(HarmonyLib.Harmony harmony, Action<string>? log = null)
     {
         log ??= (_ => { });

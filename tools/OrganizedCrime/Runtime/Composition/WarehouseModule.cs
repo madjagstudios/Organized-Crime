@@ -32,8 +32,9 @@ internal static class WarehouseModule
         engine.ApplyWarehouseCanvas();
         engine.ApplyWarehouseGrid();
         engine.ApplyWarehouseDock();
-        var propertyHost = engine.CreatePropertyHost();
+        var propertyHost = engine.CreatePropertyHost(root.Prefabs);
         root.PropertyHost = propertyHost;
+        root.WarehousePrefabClient = new Multiplayer.OcWarehousePrefabClient(engine.ReadPeerRole, propertyHost, prepareHost: true);
         engine.ApplyWarehouseDeliveryRestore(() => propertyHost.CanRestoreDeliveries, serviceLog);
         var runtimeService = new FishWarehouseRuntimeService(
             propertyHost,
@@ -49,7 +50,8 @@ internal static class WarehouseModule
         chapter3.WarehouseAcquisition =
             new Chapter3WarehouseAcquisition(
                 runtimeService,
-                isOwnershipSettled: () => IsOwnershipSettledForStory(root.WarehouseCapture, root.WarehousePersistence));
+                isOwnershipSettled: () => IsOwnershipSettledForStory(root.WarehouseCapture, root.WarehousePersistence) ||
+                    chapter3.State?.WarehouseOffer?.Purchased == true && root.WarehouseCapture?.CanStartHandover == true);
         engine.CompositionTrace?.Add("step:Warehouse.Acquisition");
         var snapshotStore = new FishWarehousePropertySnapshotStore();
         engine.CompositionTrace?.Add("step:Warehouse.SnapshotStore");

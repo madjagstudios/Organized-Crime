@@ -176,7 +176,7 @@ public sealed class LocalPressureRuntimeWiringTests
             "engine.ApplyWarehouseCanvas();",
             "engine.ApplyWarehouseGrid();",
             "engine.ApplyWarehouseDock();",
-            "engine.CreatePropertyHost()",
+            "engine.CreatePropertyHost(root.Prefabs)",
             "engine.ApplyWarehouseDeliveryRestore(",
             "new FishWarehouseRuntimeService(",
             "new Chapter3WarehouseAcquisition(",

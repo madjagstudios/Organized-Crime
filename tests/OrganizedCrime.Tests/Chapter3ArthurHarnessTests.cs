@@ -1,3 +1,4 @@
+using FakePresence = OrganizedCrime.Tests.TestKit.FakeInactiveHqPresence;
 using OrganizedCrime.Runtime;
 using Xunit;
 
@@ -347,14 +348,6 @@ public sealed class Chapter3ArthurHarnessTests
         Assert.Contains("host only", Chapter3ArthurHarness.TryHqHere(new FakeWorld { Authority = false }, visit).Message);
         Assert.Contains("not wired up", Chapter3ArthurHarness.TryHqHere(null, visit).Message);
         Assert.Contains("not wired up", Chapter3ArthurHarness.TryHqHere(world, null).Message);
-    }
-
-    private sealed class FakePresence : IChapter3HqPresence
-    {
-        public bool Chapter;
-        public bool Inside;
-        public bool ChapterActive => Chapter;
-        public bool PlayerInsideHq => Inside;
     }
 
     private sealed class FakeWorld : IChapter3ArthurWorld

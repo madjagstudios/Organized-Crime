@@ -12,6 +12,8 @@ namespace OrganizedCrime.Runtime;
 /// </summary>
 public sealed class S1ApiChapter3PursuitHold : IChapter3PursuitHold
 {
+    public static IReadOnlyList<Native.NativeContract> Contracts => Native.NativeForcedWantedContracts.PursuitHold();
+
     private readonly Action<string> _warn;
     // Review fix: the hold runs every tick, so a persistent fault would warn every frame.
     // The adapter warns once per instance; the service keeps its own once-per-session line.

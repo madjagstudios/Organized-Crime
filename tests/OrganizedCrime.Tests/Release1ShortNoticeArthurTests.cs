@@ -38,7 +38,7 @@ public sealed class Release1ShortNoticeArthurTests
     [Fact]
     public void A_required_failure_queues_the_warning_call_exactly_once_across_a_reconstruction()
     {
-        var repository = new Release1ShortNoticeHarness.FakeRepository();
+        var repository = new global::OrganizedCrime.Tests.TestKit.FakeStoryRepository();
         var world = new Release1ShortNoticeHarness.FakeWorld();
         using (var first = Release1ShortNoticeHarness.MakeGoodOffered(repository, world, withPhone: true))
         {
@@ -48,13 +48,13 @@ public sealed class Release1ShortNoticeArthurTests
             first.Service.OnPreLoad();
         }
 
-        var context = new Release1ShortNoticeHarness.FakeContext();
+        var context = new global::OrganizedCrime.Tests.TestKit.FakeEpoch77HostContext();
         var story = new Release1StoryRuntimeService(context, repository);
         story.OnPreLoad();
         story.OnLoadComplete();
         var queue = new Release1ShortNoticeHarness.FakeQueue();
         var logs = new List<string>();
-        var phone = new Release1PhoneCallService(story, queue, new Release1ShortNoticeHarness.FakeCue(), log: logs.Add);
+        var phone = new Release1PhoneCallService(story, queue, new global::OrganizedCrime.Tests.TestKit.FakePayphoneCue(), log: logs.Add);
         using var service = new Release1ShortNoticeMissionService(story, world, phone, log: logs.Add);
 
         service.OnLoadComplete();

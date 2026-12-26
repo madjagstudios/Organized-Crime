@@ -1,3 +1,5 @@
+using Clock = OrganizedCrime.Tests.TestKit.FakeSweepClock;
+using Gate = OrganizedCrime.Tests.TestKit.FakeOpenStoryGate;
 using OrganizedCrime.Model;
 using OrganizedCrime.Persistence;
 using OrganizedCrime.Runtime;
@@ -101,11 +103,5 @@ public sealed class Oc175SessionPolishTests
             return new(true, Chapter3StoreUpdateStatus.Updated, null, Chapter3StoreFailureReason.None, "stored");
         }
     }
-    private sealed class Gate : IChapter3StoryGate { public bool IsEnvelopeSatisfied() => true; }
-    private sealed class Clock : IChapter3DayClock
-    {
-        public event Action? DayPassed { add { } remove { } }
-        public event Action? WeekPassed { add { } remove { } }
-        public bool TryReadElapsedDays(out int elapsedDays) { elapsedDays = 0; return true; }
-    }
+
 }

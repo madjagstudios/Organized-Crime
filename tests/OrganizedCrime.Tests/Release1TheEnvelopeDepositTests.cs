@@ -338,7 +338,7 @@ public sealed class Release1TheEnvelopeDepositTests
     [Fact]
     public void A_corrupted_authorization_on_reload_produces_a_rejected_commit_not_a_false_positive()
     {
-        var repository = new Release1TheEnvelopeHarness.FakeRepository();
+        var repository = new global::OrganizedCrime.Tests.TestKit.FakeStoryRepository();
         var world = new Release1TheEnvelopeHarness.FakeWorld();
         var closetA = Release1TheEnvelopeHarness.FakeWorld.AllClosetGuids[0];
         using (var harness = Release1TheEnvelopeHarness.RecoveryActive(repository, world))
@@ -380,7 +380,7 @@ public sealed class Release1TheEnvelopeDepositTests
     [Fact]
     public void A_quit_without_saving_after_the_deposit_re_plans_from_a_fresh_read_and_consumes_once()
     {
-        var repository = new Release1TheEnvelopeHarness.FakeRepository();
+        var repository = new global::OrganizedCrime.Tests.TestKit.FakeStoryRepository();
         var world = new Release1TheEnvelopeHarness.FakeWorld();
         var closetA = Release1TheEnvelopeHarness.FakeWorld.AllClosetGuids[0];
         using (var harness = Release1TheEnvelopeHarness.RecoveryActive(repository, world))
@@ -584,7 +584,7 @@ public sealed class Release1TheEnvelopeDepositTests
     [Fact]
     public void A_full_reconstruction_after_completion_pays_nothing_and_does_not_re_fire_recognition()
     {
-        var repository = new Release1TheEnvelopeHarness.FakeRepository();
+        var repository = new global::OrganizedCrime.Tests.TestKit.FakeStoryRepository();
         var world = new Release1TheEnvelopeHarness.FakeWorld();
         var closetA = Release1TheEnvelopeHarness.FakeWorld.AllClosetGuids[0];
         using (var harness = Release1TheEnvelopeHarness.RecoveryActive(repository, world, withPhone: true))

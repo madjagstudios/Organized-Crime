@@ -1,3 +1,6 @@
+using Context = OrganizedCrime.Tests.TestKit.FakeEmptyEpochHostContext;
+using Clock = OrganizedCrime.Tests.TestKit.FakeZeroClock;
+using Gate = OrganizedCrime.Tests.TestKit.FakeClosedStoryGate;
 using OrganizedCrime.Model;
 using OrganizedCrime.Persistence;
 using OrganizedCrime.Runtime;
@@ -181,21 +184,10 @@ public sealed class OcPatrolRosterTests
         public OcOfficerWorldStatus TryReadPlayerPose(out OcOfficerPosition position, out float yaw) { position = default; yaw = 0; return OcOfficerWorldStatus.Ok; }
     }
 
-    private sealed class Context : IRelease1StoryHostContext
-    {
-        public Release1StoryHostContextReadStatus TryRead(out Release1StoryHostContextSnapshot snapshot)
-        { snapshot = new(Guid.Empty, 1, "player", Path.GetTempPath()); return Release1StoryHostContextReadStatus.Ready; }
-    }
     private sealed class Repository : IChapter3Repository
     {
         public Chapter3StoreLoadResult Load() => new(true, Chapter3StoreLoadStatus.Empty, Chapter3SaveEnvelope.CreateEmpty(), Chapter3StoreFailureReason.None, "empty");
         public Chapter3StoreUpdateResult Update(Chapter3State? state) => new(true, Chapter3StoreUpdateStatus.Updated, null, Chapter3StoreFailureReason.None, "stored");
     }
-    private sealed class Gate : IChapter3StoryGate { public bool IsEnvelopeSatisfied() => false; }
-    private sealed class Clock : IChapter3DayClock
-    {
-        public event Action? DayPassed { add { } remove { } }
-        public event Action? WeekPassed { add { } remove { } }
-        public bool TryReadElapsedDays(out int days) { days = 0; return true; }
-    }
+
 }

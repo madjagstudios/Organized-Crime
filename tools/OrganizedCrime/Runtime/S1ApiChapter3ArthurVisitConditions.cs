@@ -13,6 +13,8 @@ namespace OrganizedCrime.Runtime;
 /// </summary>
 public sealed class S1ApiChapter3ArthurVisitConditions : IChapter3ArthurVisitConditions
 {
+    public static IReadOnlyList<Native.NativeContract> Contracts => Native.NativeStoryContracts.S1ApiChapter3ArthurVisitConditions();
+
     private readonly Action<string> _warn;
     private readonly IChapter3PlayerExposureReader _exposure;
     private bool _disposed;

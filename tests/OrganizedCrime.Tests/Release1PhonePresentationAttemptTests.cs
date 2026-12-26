@@ -1,3 +1,5 @@
+using FakeContext = OrganizedCrime.Tests.TestKit.FakeMutableEpoch33HostContext;
+using CueFake = OrganizedCrime.Tests.TestKit.FakePayphoneCue;
 using System.Reflection;
 using OrganizedCrime.Model;
 using OrganizedCrime.Persistence;
@@ -216,20 +218,6 @@ public sealed class Release1PhonePresentationAttemptTests
             if (ThrowOnInvoke) throw new InvalidOperationException("native queue failure");
             Requests.Add(request);
         }
-    }
-
-    private sealed class CueFake : IRelease1PayphoneCue
-    {
-        public bool TryShow(string correlationId) => true;
-        public void End(string correlationId) { }
-        public void Reconcile(string correlationId) { }
-        public void Dispose() { }
-    }
-
-    private sealed class FakeContext : IRelease1StoryHostContext
-    {
-        public Release1StoryHostContextSnapshot Snapshot { get; set; } = new(Guid.Parse("33333333-3333-3333-3333-333333333333"), 1, "76561190000000001", Path.GetFullPath(Path.GetTempPath()));
-        public Release1StoryHostContextReadStatus TryRead(out Release1StoryHostContextSnapshot snapshot) { snapshot = Snapshot; return Release1StoryHostContextReadStatus.Ready; }
     }
 
     private sealed class FakeRepository : IRelease1StoryRepository, IRelease1StorySaveFolderBoundRepository

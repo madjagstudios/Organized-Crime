@@ -13,6 +13,8 @@ namespace OrganizedCrime.Runtime;
 /// </summary>
 public sealed class S1ApiChapter3PlayerExposureReader : IChapter3PlayerExposureReader
 {
+    public static IReadOnlyList<Native.NativeContract> Contracts => Native.NativeForcedWantedContracts.ExposureReader();
+
     private readonly Action<string> _warn;
     private bool _disposed;
 

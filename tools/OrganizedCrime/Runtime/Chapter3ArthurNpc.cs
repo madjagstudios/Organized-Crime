@@ -14,6 +14,8 @@ namespace OrganizedCrime.Runtime;
 /// </summary>
 public sealed class Chapter3ArthurNpc : NPC
 {
+    public static IReadOnlyList<Native.NativeContract> Contracts => Native.NativeStoryContracts.Chapter3ArthurNpc();
+
     /// <summary>
     /// The installed build declares <c>IsPhysical</c> as
     /// <c>public virtual bool</c> resolved per type through an internal

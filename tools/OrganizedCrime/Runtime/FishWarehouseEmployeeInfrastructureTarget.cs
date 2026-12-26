@@ -84,6 +84,8 @@ public sealed class FishWarehouseEmployeeCapacitySource : IFishWarehouseEmployee
 /// </summary>
 public sealed class FishWarehousePropertyInfrastructureTarget : IFishWarehouseEmployeeInfrastructureTarget<Transform>
 {
+    public static IReadOnlyList<Native.NativeContract> Contracts => Native.NativeWarehouseContracts.FishWarehouseEmployeeInfrastructureTarget();
+
     private readonly Property _property;
     private GameObject? _staging;
 

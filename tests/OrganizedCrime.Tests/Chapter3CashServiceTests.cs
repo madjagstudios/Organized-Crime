@@ -1,3 +1,6 @@
+using Repository = OrganizedCrime.Tests.TestKit.FakeSerializingChapter3Repository;
+using Clock = OrganizedCrime.Tests.TestKit.FakeMutableDay11Clock;
+using Gate = OrganizedCrime.Tests.TestKit.FakeOpenStoryGate;
 using OrganizedCrime.Model;
 using OrganizedCrime.Persistence;
 using OrganizedCrime.Runtime;
@@ -150,29 +153,5 @@ public sealed class Chapter3CashServiceTests
         public void MarkTeardown() { }
         public void Dispose() { }
     }
-    private sealed class Gate : IChapter3StoryGate { public bool IsEnvelopeSatisfied() => true; }
-    private sealed class Clock : IChapter3DayClock
-    {
-        internal int Day = 11;
-        public event Action? DayPassed { add { } remove { } }
-        public event Action? WeekPassed { add { } remove { } }
-        public bool TryReadElapsedDays(out int day) { day = Day; return true; }
-    }
-    private sealed class Repository : IChapter3Repository, IChapter3SaveFolderBoundRepository
-    {
-        public string BoundSaveFolder => System.IO.Path.GetFullPath(System.IO.Path.GetTempPath());
-        internal string? Json;
-        internal int Writes;
-        public Chapter3StoreLoadResult Load()
-        {
-            if (Json is null) return new(true, Chapter3StoreLoadStatus.Empty, Chapter3SaveEnvelope.CreateEmpty(), Chapter3StoreFailureReason.None, "");
-            Assert.True(Chapter3SaveCodec.TryDeserialize(Json, out var loaded, out var read), read.Message);
-            return new(true, Chapter3StoreLoadStatus.Loaded, loaded, Chapter3StoreFailureReason.None, "");
-        }
-        public Chapter3StoreUpdateResult Update(Chapter3State? state)
-        {
-            Writes++; Assert.True(Chapter3SaveCodec.TrySerialize(state, out var json, out var write), write.Message); Json = json;
-            return new(true, Chapter3StoreUpdateStatus.Updated, null, Chapter3StoreFailureReason.None, "");
-        }
-    }
+
 }

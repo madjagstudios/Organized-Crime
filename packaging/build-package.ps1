@@ -2,18 +2,22 @@
 Builds the Thunderstore package for Organized Crime.
 
 Output: dist\MadJagStudios-OrganizedCrime-<version>.zip containing
-  manifest.json, README.md, CHANGELOG.md, icon.png at the root and Mods\OrganizedCrime.dll,
+  manifest.json, README.md, CHANGELOG.md, icon.png, LICENSE at the root and Mods\OrganizedCrime.dll,
 the layout Thunderstore expects for a MelonLoader mod. The same zip is what Nexus takes.
 
 Usage, from anywhere:
   powershell -ExecutionPolicy Bypass -File packaging\build-package.ps1            (builds Release first)
   powershell -ExecutionPolicy Bypass -File packaging\build-package.ps1 -SkipBuild  (packages the DLL already in bin\Release)
+  pwsh -File packaging/build-package.ps1 -BetaGamePath <isolated game folder>  (manual candidate only)
+  Add -Candidate rc2 to either command to keep that build in dist\rc2 without replacing earlier archives.
 
 The version comes from packaging\thunderstore\manifest.json and must match the MelonInfo version in
 tools\OrganizedCrime\Mod.cs; the script refuses to package a mismatch.
 #>
 param(
-    [switch]$SkipBuild
+    [switch]$SkipBuild,
+    [string]$BetaGamePath,
+    [ValidatePattern('^rc[0-9]+$')][string]$Candidate
 )
 
 $ErrorActionPreference = "Stop"
@@ -23,13 +27,49 @@ $project = Join-Path $root "tools\OrganizedCrime\OrganizedCrime.csproj"
 $dll = Join-Path $root "tools\OrganizedCrime\bin\Release\net6.0\OrganizedCrime.dll"
 $modSource = Join-Path $root "tools\OrganizedCrime\Mod.cs"
 $dist = Join-Path $root "dist"
+if ($Candidate) { $dist = Join-Path $dist $Candidate }
 
 $manifest = Get-Content (Join-Path $packaging "manifest.json") -Raw | ConvertFrom-Json
 $version = $manifest.version_number
 if ($manifest.description.Length -gt 250) { throw "manifest description is $($manifest.description.Length) characters; Thunderstore allows 250." }
 
 $modText = Get-Content $modSource -Raw
-if ($modText -notmatch [regex]::Escape("`"$version`"")) {
+if ($PSBoundParameters.ContainsKey("BetaGamePath")) {
+    # The manual archive uses the player instructions from the release notes.
+    # Keep this archive outside the release workflow's upload pattern.
+    if ($SkipBuild -or [string]::IsNullOrWhiteSpace($BetaGamePath)) {
+        throw "A manual candidate requires a fresh build against an explicit game folder."
+    }
+    $game = (Resolve-Path -LiteralPath $BetaGamePath).Path
+    if (!(Test-Path -LiteralPath (Join-Path $game "MelonLoader/Il2CppAssemblies/Assembly-CSharp.dll"))) {
+        throw "No generated IL2CPP assemblies at the selected game path."
+    }
+    $notes = Get-Content (Join-Path $root "docs/RELEASE-NOTES.md") -Raw -Encoding UTF8
+    if ($notes -notmatch '(?ms)\A(# [^\r\n]+\r?\n\s*## (\d+\.\d+\.\d+) candidate\b.*?)(?=^## |\z)') {
+        throw "Missing candidate release notes."
+    }
+    $readme = $Matches[1]
+    $version = $Matches[2]
+    if ($version -ne $manifest.version_number) { throw "Candidate and store versions disagree." }
+    if ($modText -notmatch ('(?s)MelonInfo\(\s*typeof\([^)]+\),\s*"Organized Crime",\s*"' + [regex]::Escape($version) + '"')) {
+        throw "Candidate and MelonInfo versions disagree."
+    }
+    & dotnet build $project -c Release --no-restore "-p:ScheduleOnePath=$game"
+    if ($LASTEXITCODE -ne 0) { throw "Candidate build failed." }
+    New-Item -ItemType Directory -Force $dist | Out-Null
+    $zipPath = Join-Path $dist "OrganizedCrime-$version-manual-beta.zip"
+    Add-Type -AssemblyName System.IO.Compression.FileSystem
+    $zip = [System.IO.Compression.ZipFile]::Open($zipPath, [System.IO.Compression.ZipArchiveMode]::Create)
+    try {
+        [void][System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile($zip, $dll, "Mods/OrganizedCrime.dll")
+        [void][System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile($zip, (Join-Path $root "LICENSE"), "LICENSE")
+        $writer = [System.IO.StreamWriter]::new($zip.CreateEntry("README.md").Open())
+        try { $writer.Write($readme) } finally { $writer.Dispose() }
+    } finally { $zip.Dispose() }
+    Get-FileHash -LiteralPath $zipPath, $dll -Algorithm SHA256
+    return
+}
+if ($modText -notmatch ('(?s)MelonInfo\(\s*typeof\([^)]+\),\s*"Organized Crime",\s*"' + [regex]::Escape($version) + '"')) {
     throw "Mod.cs does not carry MelonInfo version `"$version`"; bump Mod.cs and its reachability test first."
 }
 
@@ -46,27 +86,20 @@ try {
     if ($image.Width -ne 256 -or $image.Height -ne 256) { throw "icon.png must be 256 by 256; it is $($image.Width) by $($image.Height)." }
 } finally { $image.Dispose() }
 
-$staging = Join-Path $dist "staging"
-if (Test-Path $staging) { Remove-Item $staging -Recurse -Force }
-New-Item -ItemType Directory -Force (Join-Path $staging "Mods") | Out-Null
-foreach ($name in @("manifest.json", "README.md", "CHANGELOG.md", "icon.png")) {
-    Copy-Item (Join-Path $packaging $name) (Join-Path $staging $name)
-}
-Copy-Item $dll (Join-Path $staging "Mods\OrganizedCrime.dll")
-
+New-Item -ItemType Directory -Force $dist | Out-Null
 $zipPath = Join-Path $dist "MadJagStudios-OrganizedCrime-$version.zip"
+if ($Candidate -and (Test-Path -LiteralPath $zipPath)) { throw "Candidate already exists. Choose another -Candidate rc number." }
 if (Test-Path $zipPath) { Remove-Item $zipPath -Force }
 Add-Type -AssemblyName System.IO.Compression
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 $zip = [System.IO.Compression.ZipFile]::Open($zipPath, [System.IO.Compression.ZipArchiveMode]::Create)
 try {
-    Get-ChildItem $staging -Recurse -File | ForEach-Object {
-        # Forward slashes in entry names, so the zip opens correctly on every platform and in r2modman.
-        $entryName = $_.FullName.Substring($staging.Length + 1).Replace("\", "/")
-        [System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile($zip, $_.FullName, $entryName) | Out-Null
+    foreach ($name in @("manifest.json", "README.md", "CHANGELOG.md", "icon.png")) {
+        [void][System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile($zip, (Join-Path $packaging $name), $name)
     }
+    [void][System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile($zip, (Join-Path $root "LICENSE"), "LICENSE")
+    [void][System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile($zip, $dll, "Mods/OrganizedCrime.dll")
 } finally { $zip.Dispose() }
-Remove-Item $staging -Recurse -Force
 
 $dllHash = (Get-FileHash $dll -Algorithm SHA256).Hash.ToLower()
 $zipHash = (Get-FileHash $zipPath -Algorithm SHA256).Hash.ToLower()

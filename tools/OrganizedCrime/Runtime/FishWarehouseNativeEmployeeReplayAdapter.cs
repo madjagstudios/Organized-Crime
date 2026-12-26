@@ -13,6 +13,8 @@ namespace OrganizedCrime.Runtime;
 
 public sealed class FishWarehouseNativeEmployeeReplayAdapter : IFishWarehouseNativeEmployeeReplayAdapter
 {
+    public static IReadOnlyList<Native.NativeContract> Contracts => Native.NativeWarehouseContracts.FishWarehouseNativeEmployeeReplayAdapter();
+
     private readonly PropertyData _propertyData;
     private readonly Property _property;
     private readonly EmployeeManager? _employeeManager;

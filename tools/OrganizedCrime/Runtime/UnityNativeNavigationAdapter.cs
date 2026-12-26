@@ -13,6 +13,8 @@ namespace OrganizedCrime.Runtime;
 /// </summary>
 public sealed class UnityNativeNavigationAdapter : IFishWarehouseNativeNavigationAdapter
 {
+    public static global::System.Collections.Generic.IReadOnlyList<global::OrganizedCrime.Runtime.Native.NativeContract> Contracts => global::OrganizedCrime.Runtime.Native.NativePoliceHqContracts.UnityNativeNavigationAdapter();
+
     private readonly Transform _propertyRoot;
     private readonly Dictionary<int, NavMeshDataInstance> _data = new();
     private readonly Dictionary<int, NavMeshLinkInstance> _links = new();

@@ -86,6 +86,8 @@ public sealed record SyndicateHqDoorResolution(SyndicateHqDoorFingerprint Finger
 
 public sealed class SyndicateHqDoorObserver : ISyndicateHqDoorSource, IDisposable
 {
+    public static global::System.Collections.Generic.IReadOnlyList<global::OrganizedCrime.Runtime.Native.NativeContract> Contracts => global::OrganizedCrime.Runtime.Native.NativePoliceHqContracts.SyndicateHqDoorObserver();
+
     private readonly Action<SyndicateHqDoorFingerprint, long> _onInteraction;
     private readonly Action<string> _log;
     private readonly SyndicateHqDoorSubscriptionState _subscriptionState = new();
@@ -338,6 +340,8 @@ public sealed class SyndicateHqDoorObserver : ISyndicateHqDoorSource, IDisposabl
 
     private sealed class SyndicateHqDoorListenerRegistration : ISyndicateHqListenerRegistration
     {
+    public static global::System.Collections.Generic.IReadOnlyList<global::OrganizedCrime.Runtime.Native.NativeContract> Contracts => global::OrganizedCrime.Runtime.Native.NativePoliceHqContracts.SyndicateHqDoorListenerRegistration();
+
         private readonly InteractableObject _target;
         private readonly UnityAction _listener;
         private bool _added;

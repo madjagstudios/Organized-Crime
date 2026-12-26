@@ -52,6 +52,7 @@ public sealed class Release1KeepTheLightsOffMissionService : IDisposable
     }
 
     public Release1KeepTheLightsOffOfferStatus OfferStatus { get; private set; } = Release1KeepTheLightsOffOfferStatus.Inactive;
+    internal bool NeedsCrew { get; private set; }
     public Release1KeepTheLightsOffQuote? ReviewedQuote => _reviewedQuote;
 
     /// <summary>
@@ -289,6 +290,7 @@ public sealed class Release1KeepTheLightsOffMissionService : IDisposable
     private Release1KeepTheLightsOffReviewStatus TryBuildQuoteCore(out Release1KeepTheLightsOffQuote? quote)
     {
         quote = null;
+        NeedsCrew = false;
         var contextStatus = ReadMatchingContext(out var context);
         if (contextStatus != Release1KeepTheLightsOffReviewStatus.Ready) return contextStatus;
         var state = _story.State;
@@ -323,8 +325,12 @@ public sealed class Release1KeepTheLightsOffMissionService : IDisposable
         var activityStatus = _world.TryReadProductionActivity(out var activity);
         if (activityStatus != Release1SmallCourtesyWorldReadStatus.Ready) return Map(activityStatus);
         if (!Release1KeepTheLightsOffAssignmentSelector.TrySelect(
-                activity, mode.Value, attempt, correlation, out var assignment, out _))
+                activity, mode.Value, attempt, correlation, out var assignment, out var selection))
+        {
+            NeedsCrew = selection is Release1KeepTheLightsOffSelectionStatus.NoOwnedProperty
+                or Release1KeepTheLightsOffSelectionStatus.NoAssignedEmployee;
             return Release1KeepTheLightsOffReviewStatus.Ineligible;
+        }
 
         quote = new(assignment!, mode == Release1KeepTheLightsOffAssignmentMode.Recovery ? null : TimedStageDurationHours);
         quote.Validate();

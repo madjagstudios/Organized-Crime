@@ -245,7 +245,7 @@ public sealed class Release1RoomWithNoNameHoldTests
     [Fact]
     public void An_unsaved_quit_after_the_stow_restarts_the_window_on_the_next_stow()
     {
-        var repository = new Release1RoomWithNoNameHarness.FakeRepository();
+        var repository = new global::OrganizedCrime.Tests.TestKit.FakeStoryRepository();
         var world = new Release1RoomWithNoNameHarness.FakeWorld();
         double firstStowedAt;
         using (var first = Release1RoomWithNoNameHarness.Stowed(repository, world))
@@ -275,7 +275,7 @@ public sealed class Release1RoomWithNoNameHoldTests
     [Fact]
     public void A_saved_stow_continues_the_hold_from_the_persisted_stow_time()
     {
-        var repository = new Release1RoomWithNoNameHarness.FakeRepository();
+        var repository = new global::OrganizedCrime.Tests.TestKit.FakeStoryRepository();
         var world = new Release1RoomWithNoNameHarness.FakeWorld();
         double stowedAt;
         using (var first = Release1RoomWithNoNameHarness.Stowed(repository, world))
@@ -296,7 +296,7 @@ public sealed class Release1RoomWithNoNameHoldTests
     [Fact]
     public void Custody_persisted_by_a_save_survives_a_full_preload_and_reload()
     {
-        var repository = new Release1RoomWithNoNameHarness.FakeRepository();
+        var repository = new global::OrganizedCrime.Tests.TestKit.FakeStoryRepository();
         var world = new Release1RoomWithNoNameHarness.FakeWorld();
         using (var first = Release1RoomWithNoNameHarness.InCustody(repository, world))
         {
@@ -313,7 +313,7 @@ public sealed class Release1RoomWithNoNameHoldTests
     [Fact]
     public void A_staged_only_revert_followed_by_reload_re_stages_exactly_once()
     {
-        var repository = new Release1RoomWithNoNameHarness.FakeRepository();
+        var repository = new global::OrganizedCrime.Tests.TestKit.FakeStoryRepository();
         var world = new Release1RoomWithNoNameHarness.FakeWorld();
         using (var first = Release1RoomWithNoNameHarness.Active(repository, world))
         {

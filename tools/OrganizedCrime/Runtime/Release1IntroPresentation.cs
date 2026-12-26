@@ -4,6 +4,8 @@ namespace OrganizedCrime.Runtime;
 
 public sealed class Release1PayphoneBanner : IRelease1PayphoneCue
 {
+    public static IReadOnlyList<Native.NativeContract> Contracts => Native.NativeStoryContracts.Release1PayphoneBanner();
+
     public const string Text = "A nearby payphone is ringing. Answer it.";
     private readonly Func<float> _now;
     private readonly float _durationSeconds;

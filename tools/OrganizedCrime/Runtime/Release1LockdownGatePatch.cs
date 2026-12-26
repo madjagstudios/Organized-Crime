@@ -35,6 +35,8 @@ namespace OrganizedCrime.Runtime;
 /// </summary>
 public static class Release1LockdownGatePatch
 {
+    public static IReadOnlyList<Native.NativeContract> Contracts => Native.NativeStoryContracts.Release1LockdownGatePatch();
+
     private static readonly Release1LockdownGateState State = new();
     private static readonly Release1LockdownGateThrottle Throttle = new();
     private static Action<string> _log = _ => { };

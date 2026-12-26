@@ -23,6 +23,8 @@ internal sealed record OcCheckpointSwap(bool Swapped, object? Original)
 /// </summary>
 internal static class OcCheckpointSwapState
 {
+    public static global::System.Collections.Generic.IReadOnlyList<global::OrganizedCrime.Runtime.Native.NativeContract> Contracts => global::OrganizedCrime.Runtime.Native.NativePoliceHqContracts.OcCheckpointSwapState();
+
     internal const NativeLocation CloneLocation = NativeLocation.Western;
 
     private static readonly object _gate = new();

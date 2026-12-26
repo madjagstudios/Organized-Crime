@@ -31,6 +31,20 @@ public sealed class Chapter3PatrolServiceTests
     }
 
     [Fact]
+    public void Federal_slots_yield_on_the_same_poll_that_lockdown_ends()
+    {
+        using var f = new Fixture();
+        f.Input = f.Input with { Lockdown = true, CheckpointDesired = 4 };
+        f.Step();
+        Assert.Equal(2, f.Roster.FederalCapacity);
+        Assert.Equal(OcOfficerRequestStatus.Accepted, f.Roster.TryRequest("federal:1:a:0", default, out _));
+        f.Input = f.Input with { Lockdown = false, CheckpointDesired = 6 };
+        f.Step();
+        Assert.Equal(0, f.Roster.FederalCapacity);
+        Assert.DoesNotContain(f.Roster.Snapshot(), s => s.OwnerKey.StartsWith("federal:", StringComparison.Ordinal));
+    }
+
+    [Fact]
     public void Critical_reserves_checkpoint_demand_before_they_have_spawned()
     {
         using var f = new Fixture();

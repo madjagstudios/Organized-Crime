@@ -49,6 +49,8 @@ public sealed class Release1StorySyndicateHqUnlockAuthority : ISyndicateHqUnlock
 
 public sealed class SyndicateHqRuntimeService : IDisposable
 {
+    public static global::System.Collections.Generic.IReadOnlyList<global::OrganizedCrime.Runtime.Native.NativeContract> Contracts => global::OrganizedCrime.Runtime.Native.NativePoliceHqContracts.SyndicateHqRuntimeService();
+
     private readonly IRelease1StoryHostContext _context;
     private readonly ISyndicateHqUnlockAuthority _authority;
     private readonly ISyndicateHqDoorSource _doorObserver;
@@ -522,6 +524,8 @@ public sealed class SyndicateHqRuntimeService : IDisposable
 
 public sealed class SyndicateHqNativePlayerTransport : ISyndicateHqPlayerTransport
 {
+    public static global::System.Collections.Generic.IReadOnlyList<global::OrganizedCrime.Runtime.Native.NativeContract> Contracts => global::OrganizedCrime.Runtime.Native.NativePoliceHqContracts.SyndicateHqNativePlayerTransport();
+
     private readonly Action<string> _log;
     private Player? _player;
 

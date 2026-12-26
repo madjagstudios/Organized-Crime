@@ -5,6 +5,8 @@ namespace OrganizedCrime.Runtime;
 
 public sealed class FishWarehouseEmployeeReplayHost
 {
+    public static IReadOnlyList<Native.NativeContract> Contracts => Native.NativeWarehouseContracts.FishWarehouseEmployeeReplayHost();
+
     public const float ConfigurationVerificationTimeoutSeconds = 3f;
 
     private readonly IFishWarehouseNativeEmployeeReplayAdapter _adapter;

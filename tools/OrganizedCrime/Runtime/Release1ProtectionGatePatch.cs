@@ -53,6 +53,8 @@ namespace OrganizedCrime.Runtime;
 /// </summary>
 internal static class Release1ProtectionGatePatch
 {
+    public static IReadOnlyList<Native.NativeContract> Contracts => Native.NativeStoryContracts.Release1ProtectionGatePatch();
+
     private static bool _patched;
 
     public static bool Apply(HarmonyLib.Harmony harmony, Action<string>? log = null)

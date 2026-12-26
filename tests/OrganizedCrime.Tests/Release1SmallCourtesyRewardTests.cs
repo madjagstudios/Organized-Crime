@@ -207,7 +207,7 @@ public sealed class Release1SmallCourtesyRewardTests
     [Fact]
     public void Quit_after_live_payment_before_applied_save_replays_once_from_persisted_baseline()
     {
-        var repository = new Release1SmallCourtesyDepositTests.FakeRepository();
+        var repository = new global::OrganizedCrime.Tests.TestKit.FakeStoryRepository();
         var world = new Release1SmallCourtesyDepositTests.FakeWorld(ContextSnapshot());
         float baseline;
         using (var first = Release1SmallCourtesyDepositTests.ActiveMission(repository, world))

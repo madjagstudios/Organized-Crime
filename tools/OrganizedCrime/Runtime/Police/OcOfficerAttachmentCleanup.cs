@@ -9,6 +9,8 @@ namespace OrganizedCrime.Runtime.Police;
 
 internal static class OcOfficerAttachmentCleanup
 {
+    public static global::System.Collections.Generic.IReadOnlyList<global::OrganizedCrime.Runtime.Native.NativeContract> Contracts => global::OrganizedCrime.Runtime.Native.NativePoliceHqContracts.OcOfficerAttachmentCleanup();
+
     // Only called with the fresh Object.Instantiate result, before activation.
     // Never repair Parent: the clone appearance creates its own initialized set.
     internal static int RemoveBeforeActivation(GameObject root, PoliceOfficer officer)

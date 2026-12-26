@@ -25,6 +25,8 @@ internal sealed record Chapter3CoreOutputs(
 
 internal static class Chapter3Module
 {
+    public static IReadOnlyList<Native.NativeContract> Contracts => Native.NativeCompositionContracts.Chapter3Module();
+
     public static Chapter3CoreOutputs BuildCore(
         OcCompositionRoot root,
         IOcEngineAdapters engine,
@@ -66,7 +68,9 @@ internal static class Chapter3Module
         service.BeatingWorld = beating;
         // OC-140: the shared OC officer roster, host only; the Chapter 3 QA
         // officers subcommands drive it through the runtime service link.
-        var officerWorld = engine.CreateOfficerWorld(serviceWarn);
+        var officerWorld = engine.CreateOfficerWorld(serviceWarn, root.Prefabs);
+        if (officerWorld is Multiplayer.IOcOfficerPrefabClientTarget guestPrefabs)
+            root.OfficerPrefabClient = new Multiplayer.OcOfficerPrefabClient(engine.ReadPeerRole, guestPrefabs, prepareHost: true);
         var roster = new OcOfficerRosterService(officerWorld, log: serviceLog);
         engine.CompositionTrace?.Add("step:Chapter3.Roster");
         root.OfficerRoster = roster;
@@ -96,8 +100,12 @@ internal static class Chapter3Module
             Action<string> serviceLog = message => log($"[Organized Crime] {message}");
             var projector = new Chapter3PresentationProjector(
                 chapter3Service,
-                () => chapter3Service.GetPresentationPlan(
-                    root.Production?.Projector?.LastPlan?.Decision is not null),
+                () =>
+                {
+                    var plan = chapter3Service.GetPresentationPlan(
+                        root.Production?.Projector?.LastPlan?.Decision is not null);
+                    return root.Dock?.Reminder?.Append(plan, chapter3Service.State?.PlayerId) ?? plan;
+                },
                 native,
                 new Chapter3PresentationCommandRouter(chapter3Service),
                 serviceLog,
@@ -193,6 +201,11 @@ internal static class Chapter3Module
         // OC-141: police checkpoints near the busiest property, staffed by the
         // shared officer roster. The checkpoint QA drives it through the runtime link.
         var checkpointWorld = engine.CreateCheckpointWorld(serviceWarn, serviceLog);
+        if (checkpointWorld is Multiplayer.IOcCheckpointPrefabClientTarget checkpointPrefabs)
+        {
+            checkpointPrefabs.UsePrefabRegistry(root.Prefabs);
+            root.CheckpointPrefabClient = new Multiplayer.OcCheckpointPrefabClient(engine.ReadPeerRole, checkpointPrefabs, prepareHost: true);
+        }
         var checkpoints = new Chapter3CheckpointService(
             service,
             chiefService,

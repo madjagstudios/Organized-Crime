@@ -1,3 +1,5 @@
+using QueueFake = OrganizedCrime.Tests.TestKit.FakeCountingPhoneQueue;
+using ReaderFake = OrganizedCrime.Tests.TestKit.FakeUnlockedReader;
 using System.Linq;
 using System.Reflection;
 using OrganizedCrime.Model;
@@ -726,24 +728,6 @@ public sealed class Release1ProductionCompositionTests
             snapshot = Snapshot;
             return Release1StoryHostContextReadStatus.Ready;
         }
-    }
-
-    private sealed class ReaderFake : IRelease1PostBenziesUnlockReader
-    {
-        private readonly Release1StoryHostContextSnapshot _context;
-        public ReaderFake(Release1StoryHostContextSnapshot context) => _context = context;
-        public Release1PostBenziesUnlockReadStatus TryRead(out Release1PostBenziesUnlockSnapshot snapshot)
-        {
-            snapshot = new(_context, Release1CartelStatus.Defeated);
-            return Release1PostBenziesUnlockReadStatus.Unlocked;
-        }
-    }
-
-    private sealed class QueueFake : IRelease1PhoneCallQueue
-    {
-        public int Invocations { get; private set; }
-        public bool IsAvailable(Release1PhoneCallRequest request) => true;
-        public void Invoke(Release1PhoneCallRequest request) => Invocations++;
     }
 
     private sealed class RepositoryFake : IRelease1StoryRepository, IRelease1StorySaveFolderBoundRepository

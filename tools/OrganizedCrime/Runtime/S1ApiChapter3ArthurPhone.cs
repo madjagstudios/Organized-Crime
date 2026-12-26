@@ -18,6 +18,8 @@ namespace OrganizedCrime.Runtime;
 /// </summary>
 public sealed class S1ApiChapter3ArthurPhone : IChapter3ArthurPhone
 {
+    public static IReadOnlyList<Native.NativeContract> Contracts => Native.NativeStoryContracts.S1ApiChapter3ArthurPhone();
+
     private readonly IRelease1PayphoneCue? _cue;
     private readonly Func<bool> _isAuthoritativeHost;
     private readonly Func<bool> _isAvailable;

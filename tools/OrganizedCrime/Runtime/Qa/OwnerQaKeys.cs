@@ -24,6 +24,8 @@ internal sealed record QaKeyBinding(KeyCode Key, string Name, Action Handler);
 
 internal sealed class OwnerQaKeys
 {
+    public static IReadOnlyList<Native.NativeContract> Contracts => Native.NativeStoryContracts.OwnerQaKeys();
+
     private readonly OcCompositionRoot _root;
     private readonly IOcEngineAdapters _engine;
     private readonly Action<string> _log;
@@ -141,7 +143,7 @@ internal sealed class OwnerQaKeys
                                 if (slot != null && slot.Quantity > 0) occupied++;
                             }
                         }
-                        OrganizedCrimeLog.Diagnostic($"[Organized Crime] OC-52 staging proof: entity {entity.GUID} name {entity.gameObject.name} changed {entity.HasChanged} slots {slotCount} occupied {occupied}", _log);
+                        OrganizedCrimeLog.Diagnostic($"[Organized Crime] OC-52 staging proof: entity {entity.GUID} name {entity.gameObject.name} shouldSave {entity.ShouldSave()} slots {slotCount} occupied {occupied}", _log);
                         if (slots != null)
                         {
                             for (var slotIndex = 0; slotIndex < slots.Count; slotIndex++)

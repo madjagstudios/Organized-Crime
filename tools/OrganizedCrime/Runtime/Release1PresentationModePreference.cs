@@ -10,6 +10,8 @@ namespace OrganizedCrime.Runtime;
 /// </summary>
 public static class Release1PresentationModePreference
 {
+    public static IReadOnlyList<Native.NativeContract> Contracts => Native.NativeStoryContracts.Release1PresentationModePreference();
+
     private const string CategoryIdentifier = "OrganizedCrime";
     private const string EntryIdentifier = "Release1PresentationMode";
     private const string DefaultValue = "Native";
@@ -32,6 +34,8 @@ public static class Release1PresentationModePreference
 /// </summary>
 public static class Release1QuestPersistencePolicyPreference
 {
+    public static IReadOnlyList<Native.NativeContract> Contracts => Native.NativeStoryContracts.Release1QuestPersistencePolicyPreference();
+
     private const string CategoryIdentifier = "OrganizedCrime";
     private const string EntryIdentifier = "Release1QuestPersistencePolicy";
     private const string DefaultValue = "DisposablePerLoad";
@@ -55,6 +59,8 @@ public static class Release1QuestPersistencePolicyPreference
 /// </summary>
 public static class Release1ChiefPortraitNpcIdPreference
 {
+    public static IReadOnlyList<Native.NativeContract> Contracts => Native.NativeStoryContracts.Release1ChiefPortraitNpcIdPreference();
+
     private const string CategoryIdentifier = "OrganizedCrime";
     private const string EntryIdentifier = "ChiefPortraitNpcId";
     private const string DefaultValue = "";

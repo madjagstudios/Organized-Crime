@@ -10,6 +10,7 @@ Roots: tools
 
 | Directory |
 |---|
+| tools/Art/ |
 | tools/LocalDevelopment/ |
 | tools/OrganizedCrime/ |
 | tools/OrganizedCrime.Census/ |
@@ -23,14 +24,19 @@ Roots: tools
 | tools/OrganizedCrime/Core/Diagnostics/ |
 | tools/OrganizedCrime/Core/Hosting/ |
 | tools/OrganizedCrime/Core/Lifecycle/ |
+| tools/OrganizedCrime/Core/Multiplayer/ |
 | tools/OrganizedCrime/Core/Persistence/ |
 | tools/OrganizedCrime/Core/Scheduling/ |
 | tools/OrganizedCrime/Core/Time/ |
 | tools/OrganizedCrime/Model/ |
+| tools/OrganizedCrime/Model/Multiplayer/ |
 | tools/OrganizedCrime/Persistence/ |
 | tools/OrganizedCrime/Runtime/ |
 | tools/OrganizedCrime/Runtime/Chapter3/ |
+| tools/OrganizedCrime/Runtime/Chapter4/ |
 | tools/OrganizedCrime/Runtime/Composition/ |
+| tools/OrganizedCrime/Runtime/Multiplayer/ |
+| tools/OrganizedCrime/Runtime/Native/ |
 | tools/OrganizedCrime/Runtime/Platform/ |
 | tools/OrganizedCrime/Runtime/Police/ |
 | tools/OrganizedCrime/Runtime/Qa/ |

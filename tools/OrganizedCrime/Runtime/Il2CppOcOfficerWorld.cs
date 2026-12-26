@@ -1,4 +1,5 @@
 using OrganizedCrime.Runtime.Police;
+using OrganizedCrime.Runtime.Multiplayer;
 
 namespace OrganizedCrime.Runtime;
 
@@ -6,12 +7,9 @@ namespace OrganizedCrime.Runtime;
 /// The production OC officer world: every native lookup the roster needs,
 /// ported from the OC-107 clone proof and re-verified against the 0.4.7f9
 /// interop by reflection. Every call returns a status and never throws.
-/// f9 differences from the f6 proof: <c>NPCSpeedController</c> lost its
-/// parameterless constructor (only <c>(float)</c> remains), and FishNet's
-/// <c>PrefabObjects</c> still offers no single-entry removal, so a destroyed
-/// template's numeric registration stays behind, never referenced again.
+/// The local officer template owns collection 65001 and removes it on reset.
 /// </summary>
-public sealed class Il2CppOcOfficerWorld : IOcOfficerWorld, IOcPatrolWorld, IOcOfficerAttachmentDiagnostics, IOcOfficerPoolRecoveryWorld, IOcOfficerDependencyWorld, IOcOfficerGuidWorld
+public sealed class Il2CppOcOfficerWorld : IOcOfficerWorld, IOcPatrolWorld, IOcOfficerAttachmentDiagnostics, IOcOfficerPoolRecoveryWorld, IOcOfficerDependencyWorld, IOcOfficerGuidWorld, IOcOfficerPrefabClientTarget, IOcOfficerSourceReset
 {
     private readonly OcOfficerWorldContext _context;
     private readonly OcOfficerTemplateBuilder _templates;
@@ -21,15 +19,24 @@ public sealed class Il2CppOcOfficerWorld : IOcOfficerWorld, IOcPatrolWorld, IOcO
     private readonly OcPatrolBindings _patrols;
     private readonly Il2CppOcPatrolNative _patrolNative;
 
-    public Il2CppOcOfficerWorld(Action<string>? warn = null)
+    public Il2CppOcOfficerWorld(Action<string>? warn = null, OcPrefabRegistry? prefabs = null)
     {
-        _context = new OcOfficerWorldContext(warn);
+        _context = new OcOfficerWorldContext(warn, prefabs);
         _templates = new OcOfficerTemplateBuilder(_context);
         _spawner = new OcOfficerSpawner(_context, _templates);
         _duty = new OcOfficerDutyBinder(_context);
         _diagnostics = new OcOfficerDiagnostics(_context);
         _patrolNative = new Il2CppOcPatrolNative(_context);
         _patrols = new OcPatrolBindings(_patrolNative);
+    }
+
+    public OcOfficerWorldStatus RegisterGuestOfficerPrefab() => _templates.RegisterGuestOfficerPrefab();
+    public OcOfficerWorldStatus PrepareHostOfficerPrefab() => _templates.PrepareHostOfficerPrefab();
+    public void ResetOfficerSources() => _context._sourceSelection.Reset();
+    public void ResetGuestOfficerPrefab()
+    {
+        ResetOfficerSources();
+        _templates.TryDestroyTemplate(out _);
     }
 
     OcOfficerWorldStatus IOcPatrolWorld.TryReadPatrolState(OcOfficerCloneRef clone, out OcPatrolCloneState state) =>

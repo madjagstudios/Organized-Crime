@@ -16,39 +16,28 @@
   </PropertyGroup>
 
   <!--
-    This tool must build and run without MelonLoader or Schedule I installed: it links the pure,
-    game-free slice of the mod's Release 1 story engine (state, transitions, and the save codec)
-    straight out of tools/OrganizedCrime by source, the same linking approach the test project uses,
-    but it carries none of the MelonLoader/Unity/Il2Cpp <Reference> entries the mod project and the
-    test project need for the rest of the mod. Every file below is free of those usings; that is
-    what makes linking them into a plain console app possible.
+    Link the engine-free Model, Persistence and Core folders recursively so their shared
+    dependencies stay in sync with the mod (enforced by ArchitectureBoundaryTests).
+    Runtime remains an explicit allowlist: only the story service and its engine-free
+    dependencies belong here. Never glob Runtime or add game/loader assembly references.
   -->
   <ItemGroup>
-    <Compile Include="..\OrganizedCrime\Model\Release1ProductionActivityContracts.cs" Link="Model\Release1ProductionActivityContracts.cs" />
+    <Compile Include="..\OrganizedCrime\Model\**\*.cs" Link="Model\%(RecursiveDir)%(Filename)%(Extension)" />
+    <Compile Include="..\OrganizedCrime\Persistence\**\*.cs" Link="Persistence\%(RecursiveDir)%(Filename)%(Extension)" />
+    <Compile Include="..\OrganizedCrime\Core\**\*.cs" Link="Core\%(RecursiveDir)%(Filename)%(Extension)" />
     <Compile Include="..\OrganizedCrime\Runtime\OrganizedCrimeLog.cs" Link="Runtime\OrganizedCrimeLog.cs" />
-    <Compile Include="..\OrganizedCrime\Model\Release1MissionCatalog.cs" Link="Model\Release1MissionCatalog.cs" />
-    <Compile Include="..\OrganizedCrime\Model\Release1StoryContracts.cs" Link="Model\Release1StoryContracts.cs" />
-    <Compile Include="..\OrganizedCrime\Model\Release1StoryTransitions.cs" Link="Model\Release1StoryTransitions.cs" />
-    <Compile Include="..\OrganizedCrime\Model\Release1LogicalCorrelation.cs" Link="Model\Release1LogicalCorrelation.cs" />
-    <Compile Include="..\OrganizedCrime\Model\Release1NativeEffectJournal.cs" Link="Model\Release1NativeEffectJournal.cs" />
-    <Compile Include="..\OrganizedCrime\Model\Release1SmallCourtesyAssignment.cs" Link="Model\Release1SmallCourtesyAssignment.cs" />
-    <Compile Include="..\OrganizedCrime\Model\Release1WrongAddressAssignment.cs" Link="Model\Release1WrongAddressAssignment.cs" />
-    <Compile Include="..\OrganizedCrime\Model\Release1RoomWithNoNameAssignment.cs" Link="Model\Release1RoomWithNoNameAssignment.cs" />
-    <Compile Include="..\OrganizedCrime\Model\Release1ShortNoticeAssignment.cs" Link="Model\Release1ShortNoticeAssignment.cs" />
-    <Compile Include="..\OrganizedCrime\Model\Release1KeepTheLightsOffAssignment.cs" Link="Model\Release1KeepTheLightsOffAssignment.cs" />
-    <Compile Include="..\OrganizedCrime\Model\Release1TheEnvelopeAssignment.cs" Link="Model\Release1TheEnvelopeAssignment.cs" />
-    <Compile Include="..\OrganizedCrime\Model\Release1DeadDropSelection.cs" Link="Model\Release1DeadDropSelection.cs" />
-    <Compile Include="..\OrganizedCrime\Model\Release1PhonePresentationAttempt.cs" Link="Model\Release1PhonePresentationAttempt.cs" />
-    <Compile Include="..\OrganizedCrime\Model\Release1PresentationReceipt.cs" Link="Model\Release1PresentationReceipt.cs" />
-    <Compile Include="..\OrganizedCrime\Persistence\Release1StorySaveEnvelope.cs" Link="Persistence\Release1StorySaveEnvelope.cs" />
-    <Compile Include="..\OrganizedCrime\Persistence\Release1StorySaveCodec.cs" Link="Persistence\Release1StorySaveCodec.cs" />
-    <Compile Include="..\OrganizedCrime\Persistence\Release1StorySavePath.cs" Link="Persistence\Release1StorySavePath.cs" />
-    <Compile Include="..\OrganizedCrime\Persistence\Release1StoryStateStore.cs" Link="Persistence\Release1StoryStateStore.cs" />
     <Compile Include="..\OrganizedCrime\Runtime\Release1StoryRuntimeContracts.cs" Link="Runtime\Release1StoryRuntimeContracts.cs" />
-    <Compile Include="..\OrganizedCrime\Model\Release1StoryRuntimeContracts.cs" Link="Model\Release1StoryRuntimeContracts.cs" />
     <Compile Include="..\OrganizedCrime\Runtime\Release1StoryRuntimeService.cs" Link="Runtime\Release1StoryRuntimeService.cs" />
     <Compile Include="..\OrganizedCrime\Runtime\OrganizedCrimeTimingReceipts.cs" Link="Runtime\OrganizedCrimeTimingReceipts.cs" />
-    <Compile Include="..\OrganizedCrime\Model\Release1ShortNoticeValueRule.cs" Link="Model\Release1ShortNoticeValueRule.cs" />
     <Compile Include="..\OrganizedCrime\Runtime\Release1PhoneCallContracts.cs" Link="Runtime\Release1PhoneCallContracts.cs" />
+    <Compile Include="..\OrganizedCrime\Runtime\Release1\Missions\Release1MissionCommandHandler.cs" Link="Runtime\Release1\Missions\Release1MissionCommandHandler.cs" />
+    <Compile Include="..\OrganizedCrime\Runtime\Release1\Missions\Release1MissionDescriptor.cs" Link="Runtime\Release1\Missions\Release1MissionDescriptor.cs" />
+    <Compile Include="..\OrganizedCrime\Runtime\Release1\Missions\Release1NativeEffectJournalHost.cs" Link="Runtime\Release1\Missions\Release1NativeEffectJournalHost.cs" />
+    <!-- The journal needs Release1ChiefEffect, co-located in the ledger; the following
+         contracts/observer complete that file's engine-free dependency closure. -->
+    <Compile Include="..\OrganizedCrime\Runtime\Release1ChiefLedger.cs" Link="Runtime\Release1ChiefLedger.cs" />
+    <Compile Include="..\OrganizedCrime\Runtime\Release1ChiefTierObserver.cs" Link="Runtime\Release1ChiefTierObserver.cs" />
+    <Compile Include="..\OrganizedCrime\Runtime\Chapter3ForcedWantedContracts.cs" Link="Runtime\Chapter3ForcedWantedContracts.cs" />
+    <Compile Include="..\OrganizedCrime\Runtime\NativeLawResponseContracts.cs" Link="Runtime\NativeLawResponseContracts.cs" />
   </ItemGroup>
 </Project>

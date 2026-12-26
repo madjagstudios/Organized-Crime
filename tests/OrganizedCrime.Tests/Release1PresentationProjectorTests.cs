@@ -1,3 +1,4 @@
+using FakeContext = OrganizedCrime.Tests.TestKit.FakeMutableHostContext;
 using OrganizedCrime.Model;
 using OrganizedCrime.Persistence;
 using OrganizedCrime.Runtime;
@@ -1143,17 +1144,6 @@ public sealed class Release1PresentationProjectorTests
 
         public Release1PresentationProjector CreateProjector(Func<Release1PresentationInputs> inputs, Action<string>? log = null) =>
             new(Story, () => Release1PresentationPlanner.Build(inputs()), Native, Commands, log);
-    }
-
-    private sealed class FakeContext : IRelease1StoryHostContext
-    {
-        public Release1StoryHostContextReadStatus Status { get; set; } = Release1StoryHostContextReadStatus.Ready;
-        public Release1StoryHostContextSnapshot Snapshot { get; set; }
-        public Release1StoryHostContextReadStatus TryRead(out Release1StoryHostContextSnapshot snapshot)
-        {
-            snapshot = Snapshot;
-            return Status;
-        }
     }
 
     private sealed class FakeRepository : IRelease1StoryRepository, IRelease1StorySaveFolderBoundRepository

@@ -301,7 +301,7 @@ public sealed class Release1PresentationPlannerTests
 
         var payment = quest.Entries[1];
         Assert.Equal(Release1DesiredEntryState.Active, payment.State);
-        Assert.Equal("Payment is on its way", payment.Text);
+        Assert.Equal("Delivery received. Save to process payment.", payment.Text);
         Assert.Null(payment.Marker);
     }
 
@@ -1656,6 +1656,51 @@ public sealed class Release1PresentationPlannerTests
             custody ? Release1WrongAddressCardStage.InCustody : Release1WrongAddressCardStage.Active,
             "Status line.");
         return new Release1PresentationInputs(story, false, false, null, null, view, assignment, progress);
+    }
+
+    [Theory]
+    [InlineData(Release1NativeEffectPhase.Prepared)]
+    [InlineData(Release1NativeEffectPhase.Applied)]
+    [InlineData(Release1NativeEffectPhase.Committed)]
+    public void Reward_receipt_controls_the_next_offer_and_payment_message(Release1NativeEffectPhase phase)
+    {
+        var inputs = SatisfiedWrongAddressInputs();
+        var reward = new Release1NativeEffectJournalEntry("wa-reward", Release1MissionCatalog.WrongAddress,
+            1, "Reward", "family", "wallet", "1500", phase,
+            phase == Release1NativeEffectPhase.Prepared ? null : "receipt", 1,
+            phase == Release1NativeEffectPhase.Committed
+                ? Release1LogicalCorrelation.Create(PlayerId, Release1MissionCatalog.WrongAddress, 1,
+                    Release1TransitionKind.MissionCompleted, "wa-complete").Value : null);
+        var progress = WithSmallCourtesyState(inputs.Story!, Release1MissionState.Satisfied);
+        var story = progress with
+        {
+            NativeEffects = new[] { reward },
+            Missions = progress.Missions.Select(m => m.MissionKey == Release1MissionCatalog.RoomWithNoName
+                ? m with { State = Release1MissionState.Offered } : m).ToArray()
+        };
+        var plan = Release1PresentationPlanner.Build(inputs with
+        {
+            Story = story,
+            RoomWithNoName = RoomOfferView()
+        });
+        var entry = Assert.Single(plan.Quests).Entries[^1];
+        var journal = OfficeJournal.Read(new(story, null), null, 0, true, null);
+        if (phase != Release1NativeEffectPhase.Committed)
+        {
+            Assert.Equal(entry.Text, journal.Objective);
+            Assert.Equal("Wrong Address", journal.Title);
+            Assert.DoesNotContain(journal.Jobs, j => j.Title == "A Room With No Name");
+        }
+        else Assert.Equal("A Room With No Name", journal.Title);
+        bool saved = phase == Release1NativeEffectPhase.Committed;
+        Assert.Equal(saved, plan.Decision != null);
+        Assert.Equal(saved, plan.Messages.Any(m => m.Text.StartsWith("Received and paid")));
+        Assert.Equal(saved ? Release1DesiredEntryState.Complete : Release1DesiredEntryState.Active, entry.State);
+        if (!saved)
+        {
+            Assert.Null(entry.Marker);
+            Assert.Contains(phase == Release1NativeEffectPhase.Prepared ? "process payment" : "unlock the next job", entry.Text);
+        }
     }
 
     private static Release1PresentationInputs SatisfiedWrongAddressInputs(int attempt = 1)

@@ -222,7 +222,7 @@ public sealed class Release1KeepTheLightsOffCensusTests
     [Fact]
     public void A_migrated_active_attempt_restores_its_assignment_on_the_first_pass()
     {
-        var repository = new Release1KeepTheLightsOffHarness.FakeRepository();
+        var repository = new global::OrganizedCrime.Tests.TestKit.FakeStoryRepository();
         var world = new Release1KeepTheLightsOffHarness.FakeWorld();
         Release1KeepTheLightsOffAssignment originalAssignment;
         int standingBefore;

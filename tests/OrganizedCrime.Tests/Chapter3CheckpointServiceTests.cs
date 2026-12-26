@@ -1,3 +1,7 @@
+using Ch3FakeContext = OrganizedCrime.Tests.TestKit.FakeStatusEpoch33HostContext;
+using FakeLedger = OrganizedCrime.Tests.TestKit.FakeReadOnlyPressureLedger;
+using Ch3FakeGate = OrganizedCrime.Tests.TestKit.FakeStoryGate;
+using Ch3FakeRepository = OrganizedCrime.Tests.TestKit.FakeChapter3Repository;
 using OrganizedCrime.Model;
 using OrganizedCrime.Persistence;
 using OrganizedCrime.Runtime;
@@ -20,6 +24,33 @@ public sealed class Chapter3CheckpointServiceTests
         var target = harness.Runtime.ReadCheckpointTarget();
         Assert.Equal("barn", target.PropertyCode);
         Assert.Equal(5, target.PickDay);
+    }
+
+    [Fact]
+    public void Checkpoints_wait_for_the_chapter_state_before_picking()
+    {
+        using var harness = CheckpointHarness.Create();
+        harness.Runtime.OnPreLoad();
+        Assert.Null(harness.Runtime.State);
+        harness.Tick();
+        Assert.DoesNotContain(harness.Logs, line => line.Contains("Checkpoint pick", StringComparison.Ordinal));
+        harness.Runtime.OnLoadComplete();
+        harness.Service.OnLoadComplete();
+        harness.Tick();
+        Assert.Equal("barn", harness.Runtime.ReadCheckpointTarget().PropertyCode);
+    }
+
+    [Fact]
+    public void Save_freezes_checkpoint_selection_until_same_minute_resume()
+    {
+        using var harness = CheckpointHarness.Create();
+        var prior = harness.Runtime.ReadCheckpointTarget();
+        harness.Service.OnSaveStart();
+        harness.Tick();
+        Assert.Equal(prior, harness.Runtime.ReadCheckpointTarget());
+        harness.Service.OnSaveComplete();
+        harness.Tick();
+        Assert.Equal("barn", harness.Runtime.ReadCheckpointTarget().PropertyCode);
     }
 
     [Fact]
@@ -687,7 +718,7 @@ public sealed class Chapter3CheckpointServiceTests
             Assert.Equal(Chapter3RuntimePhase.Active, runtime.Phase);
 
             var storyContext = new Release1SmallCourtesyDepositTests.FakeContext();
-            var story = new Release1StoryRuntimeService(storyContext, new Release1SmallCourtesyDepositTests.FakeRepository());
+            var story = new Release1StoryRuntimeService(storyContext, new global::OrganizedCrime.Tests.TestKit.FakeStoryRepository());
             story.OnPreLoad();
             story.OnLoadComplete();
             const string receipt = "checkpoint-service-test-intro";
@@ -758,44 +789,6 @@ public sealed class Chapter3CheckpointServiceTests
         }
     }
 
-    private sealed class Ch3FakeContext : IRelease1StoryHostContext
-    {
-        public Release1StoryHostContextReadStatus Status { get; set; } = Release1StoryHostContextReadStatus.Ready;
-        public Release1StoryHostContextSnapshot Snapshot { get; } = new(Guid.Parse("33333333-3333-3333-3333-333333333333"), 1, PlayerId, System.IO.Path.GetTempPath());
-
-        public Release1StoryHostContextReadStatus TryRead(out Release1StoryHostContextSnapshot snapshot)
-        {
-            snapshot = Snapshot;
-            return Status;
-        }
-    }
-
-    private sealed class Ch3FakeRepository : IChapter3Repository, IChapter3SaveFolderBoundRepository, IChapter3RawContentPreservingRepository
-    {
-        public string BoundSaveFolder { get; } = System.IO.Path.GetFullPath(System.IO.Path.GetTempPath());
-        public Chapter3State? Stored { get; set; }
-
-        public Chapter3StoreLoadResult Load() =>
-            Stored is null
-                ? new(true, Chapter3StoreLoadStatus.Empty, Chapter3SaveEnvelope.CreateEmpty(), Chapter3StoreFailureReason.None, "Fake empty sidecar.")
-                : new(true, Chapter3StoreLoadStatus.Loaded, new Chapter3SaveEnvelope(Chapter3SaveCodec.CurrentSchemaVersion, Stored), Chapter3StoreFailureReason.None, "Fake loaded sidecar.");
-
-        public Chapter3StoreUpdateResult Update(Chapter3State? state)
-        {
-            Stored = state;
-            return new(true, Chapter3StoreUpdateStatus.Updated, null, Chapter3StoreFailureReason.None, "Fake stored.");
-        }
-
-        public Chapter3StoreUpdateResult PreserveRawContents(string rawContents) =>
-            new(true, Chapter3StoreUpdateStatus.Updated, null, Chapter3StoreFailureReason.None, "Fake preserved.");
-    }
-
-    private sealed class Ch3FakeGate : IChapter3StoryGate
-    {
-        public bool Satisfied { get; set; }
-        public bool IsEnvelopeSatisfied() => Satisfied;
-    }
-
     private sealed class Ch3FakeClock : IChapter3DayClock
     {
         public int ElapsedDays { get; set; }
@@ -809,25 +802,6 @@ public sealed class Chapter3CheckpointServiceTests
         }
 
         public void Raise() => DayPassed?.Invoke();
-    }
-
-    private sealed class FakeLedger
-    {
-        public LocalPressureState? State { get; set; }
-        public Guid SessionEpoch { get; set; }
-        public long LoadEpoch { get; set; }
-
-        public LocalPressureState? Read(string playerId) => State;
-
-        public LocalPressureEvidenceWriteResult Wipe(string playerId) =>
-            new(true, LocalPressureEvidenceWriteRejectReason.None, null, "wiped");
-
-        public bool Epochs(out Guid sessionEpoch, out long loadEpoch)
-        {
-            sessionEpoch = SessionEpoch;
-            loadEpoch = LoadEpoch;
-            return true;
-        }
     }
 
     private sealed class FakeChiefWorld : Release1ChiefWorldStub

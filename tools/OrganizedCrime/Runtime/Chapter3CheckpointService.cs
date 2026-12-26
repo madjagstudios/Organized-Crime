@@ -78,6 +78,7 @@ public sealed class Chapter3CheckpointService : IDisposable
     private string? _assertedNative;
     private bool _needsPostLoadPick;
     private bool _disposed;
+    private bool _saving;
 
     public Chapter3CheckpointService(
         IChapter3CheckpointHost runtime,
@@ -98,7 +99,9 @@ public sealed class Chapter3CheckpointService : IDisposable
 
     public void Update()
     {
-        if (_disposed) return;
+        // The chapter snapshot is frozen and native officer bindings are being
+        // rebuilt. Do not advance the daily pick or bind officers in this gap.
+        if (_disposed || _saving) return;
         if (!IsHost()) return;
         var minutes = _world.TryReadCanonicalTotalMinutes(out var read) == Release1SmallCourtesyWorldReadStatus.Ready
             ? (double?)read : null;
@@ -112,12 +115,15 @@ public sealed class Chapter3CheckpointService : IDisposable
 
     public void OnSaveStart()
     {
-        if (!_disposed) _throttle.Clear();
+        if (_disposed) return;
+        _saving = true;
+        _throttle.Clear();
     }
 
     public void OnSaveComplete()
     {
         if (_disposed) return;
+        _saving = false;
         _throttle.Clear();
         MarkBindsStale(_managed);
         MarkBindsStale(_tests);
@@ -143,6 +149,7 @@ public sealed class Chapter3CheckpointService : IDisposable
     public void OnLoadComplete()
     {
         if (_disposed) return;
+        _saving = false;
         _throttle.Clear();
         _needsPostLoadPick = true;
     }
@@ -355,7 +362,9 @@ public sealed class Chapter3CheckpointService : IDisposable
 
     private void MaybePick(double? minutes, int? today)
     {
-        if (today is null || minutes is null) return;
+        // A host can exist before the Chapter 3 player state has loaded.
+        // ReadCheckpointTarget returns an empty target then, not a writable one.
+        if (today is null || minutes is null || _runtime.State is null) return;
         var target = _runtime.ReadCheckpointTarget();
         if (target.PickDay == today)
         {

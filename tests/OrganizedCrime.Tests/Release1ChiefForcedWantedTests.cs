@@ -1,3 +1,4 @@
+using FakeLedger = OrganizedCrime.Tests.TestKit.FakeCountingPressureLedger;
 using OrganizedCrime.Model;
 using OrganizedCrime.Runtime;
 using Xunit;
@@ -1076,7 +1077,7 @@ public sealed class Release1ChiefForcedWantedTests
         public static Harness Create()
         {
             var context = new Release1SmallCourtesyDepositTests.FakeContext();
-            var repository = new Release1SmallCourtesyDepositTests.FakeRepository();
+            var repository = new global::OrganizedCrime.Tests.TestKit.FakeStoryRepository();
             var story = new Release1StoryRuntimeService(context, repository);
             story.OnPreLoad();
             story.OnLoadComplete();
@@ -1179,7 +1180,7 @@ public sealed class Release1ChiefForcedWantedTests
         public static CompositionHarness Create()
         {
             var context = new Release1SmallCourtesyDepositTests.FakeContext();
-            var repository = new Release1SmallCourtesyDepositTests.FakeRepository();
+            var repository = new global::OrganizedCrime.Tests.TestKit.FakeStoryRepository();
             var story = new Release1StoryRuntimeService(context, repository);
             story.OnPreLoad();
             story.OnLoadComplete();
@@ -1220,31 +1221,6 @@ public sealed class Release1ChiefForcedWantedTests
         {
             Composition.Dispose();
             Story.Dispose();
-        }
-    }
-
-    private sealed class FakeLedger
-    {
-        public LocalPressureState? State { get; set; }
-        public int WipeCalls { get; private set; }
-        public LocalPressureEvidenceWriteResult WipeResult { get; set; } =
-            new(true, LocalPressureEvidenceWriteRejectReason.None, null, "wiped");
-        public Guid SessionEpoch { get; set; }
-        public long LoadEpoch { get; set; }
-
-        public LocalPressureState? Read(string playerId) => State;
-
-        public LocalPressureEvidenceWriteResult Wipe(string playerId)
-        {
-            WipeCalls++;
-            return WipeResult;
-        }
-
-        public bool Epochs(out Guid sessionEpoch, out long loadEpoch)
-        {
-            sessionEpoch = SessionEpoch;
-            loadEpoch = LoadEpoch;
-            return true;
         }
     }
 

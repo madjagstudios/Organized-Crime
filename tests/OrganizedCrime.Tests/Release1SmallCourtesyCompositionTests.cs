@@ -10,7 +10,7 @@ public sealed class Release1SmallCourtesyCompositionTests
     [Fact]
     public void Real_composition_completes_once_across_save_boundaries_and_full_reconstruction()
     {
-        var repository = new Release1SmallCourtesyDepositTests.FakeRepository();
+        var repository = new global::OrganizedCrime.Tests.TestKit.FakeStoryRepository();
         var context = new Release1SmallCourtesyDepositTests.FakeContext();
         var world = new Release1SmallCourtesyDepositTests.FakeWorld(context.Snapshot);
         var story = LoadStory(context, repository);
@@ -58,7 +58,7 @@ public sealed class Release1SmallCourtesyCompositionTests
     [Fact]
     public void Lifecycle_is_idempotent_and_disposes_world_after_service()
     {
-        var repository = new Release1SmallCourtesyDepositTests.FakeRepository();
+        var repository = new global::OrganizedCrime.Tests.TestKit.FakeStoryRepository();
         var context = new Release1SmallCourtesyDepositTests.FakeContext();
         var story = LoadStory(context, repository);
         AuthorIntroAndDeliveredNell(story, context);
@@ -79,7 +79,7 @@ public sealed class Release1SmallCourtesyCompositionTests
 
     private static Release1StoryRuntimeService LoadStory(
         Release1SmallCourtesyDepositTests.FakeContext context,
-        Release1SmallCourtesyDepositTests.FakeRepository repository)
+        global::OrganizedCrime.Tests.TestKit.FakeStoryRepository repository)
     {
         var story = new Release1StoryRuntimeService(context, repository);
         story.OnPreLoad();

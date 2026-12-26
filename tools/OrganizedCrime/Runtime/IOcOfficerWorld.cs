@@ -104,3 +104,9 @@ public interface IOcOfficerWorld
 
     OcOfficerWorldStatus TryReadPlayerPose(out OcOfficerPosition position, out float yawDegrees);
 }
+
+/// <summary>Scene/reset boundary, separate from destroying a faulted template for retry.</summary>
+public interface IOcOfficerSourceReset
+{
+    void ResetOfficerSources();
+}

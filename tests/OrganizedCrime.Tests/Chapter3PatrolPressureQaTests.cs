@@ -119,7 +119,7 @@ public sealed class Chapter3PatrolPressureQaTests
         internal bool Host = true;
         internal ChiefFixture()
         {
-            Story = new(Context, new Release1SmallCourtesyDepositTests.FakeRepository());
+            Story = new(Context, new global::OrganizedCrime.Tests.TestKit.FakeStoryRepository());
             Story.OnPreLoad(); Story.OnLoadComplete();
             const string receipt = "oc170-qa-intro";
             var correlation = Release1LogicalCorrelation.Create(Context.Snapshot.PlayerId,

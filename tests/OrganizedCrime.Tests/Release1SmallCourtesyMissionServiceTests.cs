@@ -1,3 +1,4 @@
+using FakeContext = OrganizedCrime.Tests.TestKit.FakeEpoch51HostContext;
 using OrganizedCrime.Runtime.Release1.World;
 using OrganizedCrime.Model;
 using OrganizedCrime.Persistence;
@@ -453,16 +454,6 @@ public sealed class Release1SmallCourtesyMissionServiceTests
         public Release1SmallCourtesyWorldMutationStatus TryDebitCashBalance(float amount) =>
             Release1SmallCourtesyWorldMutationStatus.Unavailable;
 
-    }
-
-    private sealed class FakeContext : IRelease1StoryHostContext
-    {
-        public Release1StoryHostContextSnapshot Snapshot { get; } = new(SessionEpoch, 1, PlayerId, Path.GetTempPath());
-        public Release1StoryHostContextReadStatus TryRead(out Release1StoryHostContextSnapshot snapshot)
-        {
-            snapshot = Snapshot;
-            return Release1StoryHostContextReadStatus.Ready;
-        }
     }
 
     private sealed class FakeRepository : IRelease1StoryRepository, IRelease1StorySaveFolderBoundRepository

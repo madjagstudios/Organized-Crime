@@ -198,7 +198,7 @@ public sealed class Release1NativePresentationBoundaryTests
         // through Release1PlayerCopy.Normalize so a native em/en dash still matches the already-
         // normalized desired labels. There is no loaded-response fallback for observation: an empty
         // native read means "no decision", full stop.
-        Assert.Contains("labels.Add(Release1PlayerCopy.Normalize(response.label ?? string.Empty));", boundary, StringComparison.Ordinal);
+        Assert.Contains("labels.Add(Release1PlayerCopy.Normalize(response.Label ?? string.Empty));", boundary, StringComparison.Ordinal);
         Assert.DoesNotContain("ReadObservedResponseLabels(", boundary, StringComparison.Ordinal);
     }
 
@@ -678,6 +678,22 @@ public sealed class Release1NativePresentationBoundaryTests
         var boundary = ReadNormalized(BoundaryPath);
         Assert.Contains("native.EntryCount != quest.Entries.Count", boundary, StringComparison.Ordinal);
         Assert.Contains("native.End();", boundary, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("Release1SmallCourtesyQuest.cs")]
+    [InlineData("Release1WrongAddressQuest.cs")]
+    [InlineData("Release1RoomWithNoNameQuest.cs")]
+    [InlineData("Release1ShortNoticeQuest.cs")]
+    [InlineData("Release1KeepTheLightsOffQuest.cs")]
+    [InlineData("Release1TheEnvelopeQuest.cs")]
+    public void Oc93_release1_quest_clears_poi_on_null_marker(string fileName)
+    {
+        var quest = ReadNormalized(Path.Combine(RepositoryRoot, "tools", "OrganizedCrime", "Runtime", fileName));
+
+        Assert.Contains("if (desired.Marker is null)", quest, StringComparison.Ordinal);
+        Assert.Contains("entry.ClearPOI();", quest, StringComparison.Ordinal);
+        Assert.DoesNotContain("Vector3.zero", quest, StringComparison.Ordinal);
     }
 
     private static int Count(string text, string value)

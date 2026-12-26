@@ -1,3 +1,5 @@
+using HostContext = OrganizedCrime.Tests.TestKit.FakeAuthorityHostContext;
+using Gate = OrganizedCrime.Tests.TestKit.FakeOpenStoryGate;
 using OrganizedCrime.Core.Diagnostics;
 using OrganizedCrime.Model;
 using OrganizedCrime.Persistence;
@@ -190,17 +192,6 @@ public sealed class Chapter3StorageMinorFollowupTests
         }
     }
 
-    private sealed class HostContext : IRelease1StoryHostContext
-    {
-        internal bool Ready = true;
-        public Release1StoryHostContextReadStatus TryRead(out Release1StoryHostContextSnapshot snapshot)
-        {
-            snapshot = new(Guid.Parse("66666666-6666-6666-6666-666666666666"), 1, "player", System.IO.Path.GetTempPath());
-            return Ready ? Release1StoryHostContextReadStatus.Ready : Release1StoryHostContextReadStatus.NotAuthoritative;
-        }
-    }
-
-    private sealed class Gate : IChapter3StoryGate { public bool IsEnvelopeSatisfied() => true; }
     private sealed class Clock : IChapter3DayClock
     {
         internal int Day;

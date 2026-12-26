@@ -24,6 +24,7 @@ internal sealed record LifecycleGateStep(string Name, Func<bool> Run);
 
 internal sealed class LifecycleSlots
 {
+    public Action? PrefabUpdate { get; set; }
     public Action? HqUpdate { get; set; }
     public Action? ProductionUpdate { get; set; }
     public Action? ProjectorReconcile { get; set; }
@@ -42,10 +43,17 @@ internal sealed class LifecycleSlots
     public Action? QaPoll { get; set; }
     public Action? HqGui { get; set; }
     public Action? ProductionGui { get; set; }
+    public Action? DockUpdate { get; set; }
+    public Action? DockGui { get; set; }
+    public Action? DockReset { get; set; }
 }
 
 internal sealed class LifecycleTables
 {
+    public Action? PeerStart { get; init; }
+    public Action? PeerStop { get; init; }
+    public Action? PrefabReset { get; init; }
+    public Action? PrefabLoadComplete { get; init; }
     public IReadOnlyList<LifecycleStep> SaveComplete { get; init; } = Array.Empty<LifecycleStep>();
     public IReadOnlyList<LifecycleStep> SaveStart { get; init; } = Array.Empty<LifecycleStep>();
     public IReadOnlyList<LifecycleStep> PreLoad { get; init; } = Array.Empty<LifecycleStep>();
@@ -54,6 +62,7 @@ internal sealed class LifecycleTables
     public LifecycleStep? LoadCompleteHq { get; init; }
     public LifecycleStep? LoadCompleteFish { get; init; }
     public Action? LoadCompleteTail { get; init; }
+    public Action? LoadCompleteProbes { get; init; }
     public IReadOnlyList<LifecycleStep> PreSceneChange { get; init; } = Array.Empty<LifecycleStep>();
     public LifecycleSlots Update { get; init; } = new();
 
@@ -65,11 +74,16 @@ internal sealed class LifecycleTables
         var warn = root.Warn;
         return new LifecycleTables
         {
+            PeerStart = () => root.PeerSession?.Start(),
+            PeerStop = () => root.PeerSession?.Stop(),
+            PrefabReset = () => { root.Prefabs.ResetPreparation(); root.WarehousePrefabClient?.Reset(); root.OfficerPrefabClient?.Reset(); root.CheckpointPrefabClient?.Reset(); },
+            PrefabLoadComplete = () => { root.WarehousePrefabClient?.OnLoadComplete(); root.OfficerPrefabClient?.OnLoadComplete(); root.CheckpointPrefabClient?.OnLoadComplete(); root.FinalizePrefabPreparation(); },
             SaveComplete = new[]
             {
                 new LifecycleStep("save-complete/story", () => Release1StoryLifecycleLogging.LogIfRejected("OnSaveComplete", root.Story?.OnSaveComplete())),
                 new LifecycleStep("save-complete/chapter3", () => Chapter3LifecycleLogging.LogIfRejected("OnSaveComplete", root.Chapter3?.OnSaveComplete())),
                 new LifecycleStep("save-complete/chapter3-projector", () => root.Chapter3Projector?.OnSaveComplete()),
+                new LifecycleStep("save-complete/chapter4", () => root.Chapter4?.OnSaveComplete()),
                 new LifecycleStep("save-complete/officers", () => root.OfficerRoster?.OnSaveComplete()),
                 new LifecycleStep("save-complete/checkpoints", () => { root.Checkpoints?.OnSaveComplete(); root.Patrols?.OnSaveComplete(); }),
                 new LifecycleStep("save-complete/production", () => root.Production?.OnSaveComplete()),
@@ -82,6 +96,7 @@ internal sealed class LifecycleTables
                 new LifecycleStep("save-start/story", () => Release1StoryLifecycleLogging.LogIfRejected("OnSaveStart", root.Story?.OnSaveStart())),
                 new LifecycleStep("save-start/chapter3", () => Chapter3LifecycleLogging.LogIfRejected("OnSaveStart", root.Chapter3?.OnSaveStart())),
                 new LifecycleStep("save-start/chapter3-projector", () => root.Chapter3Projector?.OnSaveStart()),
+                new LifecycleStep("save-start/chapter4", () => { root.Dock?.Raids?.Clear(); root.Chapter4?.OnSaveStart(); }),
                 new LifecycleStep("save-start/officers", () => { root.Patrols?.OnSaveStart(); root.OfficerRoster?.OnSaveStart(); }),
                 new LifecycleStep("save-start/checkpoints", () => root.Checkpoints?.OnSaveStart()),
                 new LifecycleStep("save-start/production", () => root.Production?.OnSaveStart()),
@@ -97,6 +112,7 @@ internal sealed class LifecycleTables
                 new LifecycleStep("pre-load/story", () => Release1StoryLifecycleLogging.LogIfRejected("OnPreLoad", root.Story?.OnPreLoad())),
                 new LifecycleStep("pre-load/chapter3", () => Chapter3LifecycleLogging.LogIfRejected("OnPreLoad", root.Chapter3?.OnPreLoad())),
                 new LifecycleStep("pre-load/chapter3-projector", () => root.Chapter3Projector?.OnPreLoad()),
+                new LifecycleStep("pre-load/chapter4", () => { root.Dock?.Reset(); root.Chapter4?.OnPreLoad(); }),
                 new LifecycleStep("pre-load/officers", () => { root.Patrols?.OnPreLoad(); root.OfficerRoster?.OnPreLoad(); }),
                 new LifecycleStep("pre-load/checkpoints", () => root.Checkpoints?.OnPreLoad()),
                 // The warehouse load reset is deliberately not host-gated: a rejoining client
@@ -110,6 +126,7 @@ internal sealed class LifecycleTables
                 new LifecycleStep("load-complete/story", () => Release1StoryLifecycleLogging.LogIfRejected("OnLoadComplete", root.Story?.OnLoadComplete())),
                 new LifecycleStep("load-complete/chapter3", () => Chapter3LifecycleLogging.LogIfRejected("OnLoadComplete", root.Chapter3?.OnLoadComplete())),
                 new LifecycleStep("load-complete/chapter3-projector", () => root.Chapter3Projector?.OnLoadComplete()),
+                new LifecycleStep("load-complete/chapter4", () => root.Chapter4?.OnLoadComplete()),
                 new LifecycleStep("load-complete/officers", () => root.OfficerRoster?.OnLoadComplete()),
                 new LifecycleStep("load-complete/checkpoints", () => { root.Checkpoints?.OnLoadComplete(); root.Patrols?.OnLoadComplete(); }),
                 new LifecycleStep("load-complete/production", () => root.Production?.OnLoadComplete()),
@@ -141,6 +158,7 @@ internal sealed class LifecycleTables
                     }
                 }
             },
+            LoadCompleteProbes = () => root.Lifetime.ReadNativeProbes(engine.ReadNativeProbes, log, warn),
             PreSceneChange = new[]
             {
                 new LifecycleStep("pre-scene-change/production", () => root.Production?.OnPreSceneChange()),
@@ -149,6 +167,7 @@ internal sealed class LifecycleTables
             },
             Update = new LifecycleSlots
             {
+                PrefabUpdate = () => { root.WarehousePrefabClient?.Update(); root.OfficerPrefabClient?.Update(); root.CheckpointPrefabClient?.Update(); root.FinalizePrefabPreparation(); root.PeerSession?.Pump?.Invoke(); },
                 HqUpdate = () => root.Hq?.Update(),
                 ProductionUpdate = () => root.Production?.Update(),
                 ProjectorReconcile = () => root.Chapter3Projector?.Reconcile(),
@@ -167,6 +186,10 @@ internal sealed class LifecycleTables
                 QaPoll = () => root.QaKeys.Poll(),
                 HqGui = () => root.Hq?.OnGUI(),
                 ProductionGui = () => root.Production?.OnGUI(),
+                DockUpdate = () => root.Dock?.Update(engine.DeltaTime(),
+                    engine.IsHost() && !engine.IsPlayerTyping() && root.Production?.DecisionPromptHost?.ModalOpen != true),
+                DockGui = () => root.Dock?.Draw(),
+                DockReset = () => root.Dock?.Reset(),
             },
         };
     }
@@ -217,6 +240,9 @@ internal sealed class LifecycleFanout
 
     public void HandlePreLoad()
     {
+        _tables.PeerStop?.Invoke();
+        _tables.PeerStart?.Invoke();
+        _tables.PrefabReset?.Invoke();
         var timing = _timing();
         timing.Measure("pre-load", () =>
         {
@@ -232,6 +258,8 @@ internal sealed class LifecycleFanout
 
     public void HandleLoadComplete()
     {
+        _tables.PeerStart?.Invoke();
+        _tables.PrefabLoadComplete?.Invoke();
         var timing = _timing();
         timing.Measure("load-complete", () =>
         {
@@ -249,10 +277,13 @@ internal sealed class LifecycleFanout
                 FishWarehousePersistenceReplayService.RunIfAuthoritativeHost(_engine.IsHost(), () => timing.Measure(fish.Name, fish.Run));
         });
         _tables.LoadCompleteTail?.Invoke();
+        _tables.LoadCompleteProbes?.Invoke();
     }
 
     public void HandlePreSceneChange()
     {
+        _tables.Update.DockReset?.Invoke();
+        _tables.PrefabReset?.Invoke();
         var timing = _timing();
         timing.Measure("pre-scene-change", () =>
         {
@@ -264,10 +295,12 @@ internal sealed class LifecycleFanout
     public void Update()
     {
         var slots = _tables.Update;
+        slots.PrefabUpdate?.Invoke();
         slots.HqUpdate?.Invoke();
         // Chapter 3 reconciles after Release 1 every frame: Nell's decision toasts must
         // defer to vanilla or Release 1 ownership decided this same frame.
         slots.ProductionUpdate?.Invoke();
+        slots.DockUpdate?.Invoke();
         slots.ProjectorReconcile?.Invoke();
         slots.ArthurPoll?.Invoke();
         if (_lifetime is not null)
@@ -328,5 +361,6 @@ internal sealed class LifecycleFanout
     {
         _tables.Update.HqGui?.Invoke();
         _tables.Update.ProductionGui?.Invoke();
+        _tables.Update.DockGui?.Invoke();
     }
 }

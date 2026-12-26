@@ -1,5 +1,34 @@
 # Organized Crime release notes
 
+## 3.0.0 candidate · Bigger Business
+
+Vince has one last order for you. When he misses his shift, the family hands you the keys to a waterfront office. One ship, a small crew and a list of jobs are yours to manage. What happened to Vince is a question the family would rather you left alone.
+
+### Before you load
+
+This single-player candidate targets Schedule I 0.4.9f5 (IL2CPP beta), MelonLoader 0.7.5 and [S1API Forked 3.3.0 by ifBars](https://github.com/ifBars/S1API/releases/tag/v3.3.0). Back up the entire save slot, including the OrganizedCrime folder. Use a separate test installation.
+
+Install MelonLoader first. For a manual install, copy S1API.Il2Cpp.MelonLoader.dll into Mods, S1APILoader.MelonLoader.dll into Plugins and S1Interop.Runtime.dll into UserLibs. Copy this archive’s Mods/OrganizedCrime.dll into Mods, replacing any older copy. Start the game normally. Keep the backup for any downgrade.
+
+### Getting to the Dock
+
+- At family HQ, use the office computer to check story progress and upgrades. At a prompt, press F5 to interact, Enter to choose, N to cycle or confirm, and Esc to leave.
+- Own the Syndicate Warehouse for 21 in-game days and complete at least three warehouse demands. Finish active jobs and outstanding demands, settle Arthur's make-goods and pay overdue cuts. Meet Vince at the Small Warehouse in Northtown. The two warehouses are separate.
+- After Vince's assignment, check your messages. Use Dispatch on his office computer to accept your first order. Pick up the supplied cargo, carry it to Bay 01, load the ship and return to Dispatch to send it out. Collect payment on return.
+- After buying the Dock and finishing an owner voyage, expand the pier through six levels. Ship capacity increases from 80 to 160, 240, 280, 360 and finally 480 units. Prior upgrades count toward the price. Larger jobs pay more through volume. Check payroll, operating costs and the time remaining before committing.
+
+### Consequences
+
+Campbell's local pressure and federal scrutiny are tracked separately. After the story, investigations can interrupt shipments and bring agents to your properties. Your choices during questioning affect employee trust. Check the office Journal for orders, affected addresses and return dates.
+
+Repeat cases can hold a hire and a dealer, take part of your bank balance and seize a property. Waiting clears timed holds. A seized property stays locked until you buy it back at its entrance after review. The contents remain inside. At maximum federal heat, agents may open fire even if you have not attacked anyone.
+
+### Beta fixes and limits
+
+The family Journal follows payment, hiring and warehouse objectives. Family deadlines in the office and new warehouse orders from Nell use the day shown on the desktop clock. Dispatch shows the last day to pay before bonuses pause.
+
+Officers finish their facial animation before leaving a lethal pursuit. Returning to the main menu before quitting is recommended. Direct exits from the world can log native lighting and pause-menu errors. Multiplayer remains unsupported.
+
 ## 2.0.0: Chapter 3
 
 Requires Schedule I 0.4.7 (default branch) and S1API 3.2.1. Your 1.0 saves

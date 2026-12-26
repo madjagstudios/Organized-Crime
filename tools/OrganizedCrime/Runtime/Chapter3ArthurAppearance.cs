@@ -30,6 +30,8 @@ namespace OrganizedCrime.Runtime;
 /// </summary>
 public static class Chapter3ArthurAppearance
 {
+    public static IReadOnlyList<Native.NativeContract> Contracts => Native.NativeStoryContracts.Chapter3ArthurAppearance();
+
     public const string OldPersonWrinklesPath = "avatar/layers/face/oldpersonwrinkles";
     public const string ButtonUpPath = "avatar/layers/top/buttonup";
     public const string JeansPath = "avatar/layers/bottom/jeans";

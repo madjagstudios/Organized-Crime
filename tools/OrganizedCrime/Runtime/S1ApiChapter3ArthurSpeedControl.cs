@@ -20,6 +20,8 @@ namespace OrganizedCrime.Runtime;
 /// </summary>
 public sealed class S1ApiChapter3ArthurSpeedControl : IChapter3ArthurSpeedControl
 {
+    public static IReadOnlyList<Native.NativeContract> Contracts => Native.NativeStoryContracts.S1ApiChapter3ArthurSpeedControl();
+
     private readonly Func<GameObject?> _resolveBody;
     private readonly Action<string> _warn;
 

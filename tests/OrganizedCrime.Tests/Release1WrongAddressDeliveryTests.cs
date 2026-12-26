@@ -174,7 +174,7 @@ public sealed class Release1WrongAddressDeliveryTests
     [Fact]
     public void A_quit_without_saving_after_delivery_reverts_and_the_next_pass_pays_exactly_once()
     {
-        var repository = new Release1WrongAddressHarness.FakeRepository();
+        var repository = new global::OrganizedCrime.Tests.TestKit.FakeStoryRepository();
         var world = new Release1WrongAddressHarness.FakeWorld();
         using (var first = Release1WrongAddressHarness.InCustody(repository, world))
         {
@@ -196,7 +196,7 @@ public sealed class Release1WrongAddressDeliveryTests
     [Fact]
     public void A_persisted_prepared_effect_with_the_exact_post_state_infers_applied_without_consuming_again()
     {
-        var repository = new Release1WrongAddressHarness.FakeRepository();
+        var repository = new global::OrganizedCrime.Tests.TestKit.FakeStoryRepository();
         var world = new Release1WrongAddressHarness.FakeWorld();
         using (var first = Release1WrongAddressHarness.InCustody(repository, world))
         {
@@ -281,7 +281,7 @@ public sealed class Release1WrongAddressDeliveryTests
     [Fact]
     public void A_persisted_prepared_effect_with_the_exact_pre_state_consumes_once_and_pays_once_on_reload()
     {
-        var repository = new Release1WrongAddressHarness.FakeRepository();
+        var repository = new global::OrganizedCrime.Tests.TestKit.FakeStoryRepository();
         var world = new Release1WrongAddressHarness.FakeWorld();
         using (var first = Release1WrongAddressHarness.InCustody(repository, world))
         {
@@ -320,7 +320,7 @@ public sealed class Release1WrongAddressDeliveryTests
             first.Story.OnPreLoad();
         }
 
-        var context = new Release1WrongAddressHarness.FakeContext();
+        var context = new global::OrganizedCrime.Tests.TestKit.FakeEpoch77HostContext();
         var story = new Release1StoryRuntimeService(context, repository);
         story.OnPreLoad();
         story.OnLoadComplete();

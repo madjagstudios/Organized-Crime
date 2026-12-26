@@ -11,6 +11,8 @@ namespace OrganizedCrime.Runtime;
 /// </summary>
 public sealed class FishWarehouseNativeNavigationHost
 {
+    public static IReadOnlyList<Native.NativeContract> Contracts => Native.NativeWarehouseContracts.FishWarehouseNativeNavigationHost();
+
     private readonly Func<Transform, Action<string>?, IFishWarehouseNativeNavigationAdapter> _adapterFactory;
     private readonly FishWarehouseNativeNavigationBuildLifecycle _lifecycle = new();
 

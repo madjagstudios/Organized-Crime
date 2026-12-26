@@ -1,11 +1,12 @@
 using MelonLoader;
 using OrganizedCrime.Runtime;
+using OrganizedCrime.Runtime.Multiplayer;
 using OrganizedCrime.Runtime.Composition;
 
 [assembly: MelonInfo(
     typeof(OrganizedCrime.OrganizedCrimeMod),
     "Organized Crime",
-    "2.0.0",
+    "3.0.0",
     "MadJag Studios")]
 
 namespace OrganizedCrime;
@@ -38,6 +39,8 @@ public sealed class OrganizedCrimeMod : MelonMod
         OrganizedCrimeLog.DiagnosticSink = logging.Diagnostic;
         OrganizedCrimeLog.FlushWarningSummaries = logging.FlushWarningSummaries;
         OrganizedCrimeLog.CommandResponse = logging.CommandResponse;
+        OcPeerHoldStartup.Initialize(logging.Warning);
+        OcPeerBroadcastStartup.Initialize(logging.Warning);
         var root = new OcCompositionRoot(
             new MelonEngineAdapters(HarmonyInstance, logging.Warning, enabled => logging.DiagnosticsEnabled = enabled),
             logging.Information,
@@ -45,6 +48,7 @@ public sealed class OrganizedCrimeMod : MelonMod
             _lifetime);
         _root = root;
         root.Build();
+        _lifetime.CheckNativeContracts(logging.Information, logging.Warning);
         logging.Startup(Info.Version);
     }
 
@@ -55,6 +59,7 @@ public sealed class OrganizedCrimeMod : MelonMod
             _root?.Teardown();
         }, _logging, message => LoggerInstance.Error(message), () =>
         {
+            OcPeerHoldStartup.Admission.DisableHold();
             _root = null;
             _logging = null;
             _initialized = false;

@@ -24,7 +24,7 @@ public static class Release1ShortNoticePresentation
     public const string RefusalText = "I need one clear drop before I can set this up. Try me again when the town has room.";
     public const string QuestionText = "Are you taking it?";
     public const string SourceText = "It comes out of your own stock. I am not sending you any. Prove your own worth, I'm not holding your hand like a baby.";
-    public const string PaymentText = "I pay 175 percent of what you leave, the moment it lands. Be happy I give you fucking anything.";
+    public const string PaymentText = "I pay 175 percent of what you leave. Save after delivery and check your quest for payment. Be happy I give you fucking anything.";
     public const string ActiveStatusText = "Leave the whole order in one slot at the drop before the window closes.";
     public const string ShortfallStatusManyFormat = "Part of the order is there. {0} more still needed.";
     public const string ShortfallStatusOneText = "Part of the order is there. One more still needed.";

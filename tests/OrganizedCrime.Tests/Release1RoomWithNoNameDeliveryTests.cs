@@ -165,7 +165,7 @@ public sealed class Release1RoomWithNoNameDeliveryTests
     [Fact]
     public void A_delivery_and_payment_that_was_never_saved_reverts_and_replays_exactly_once()
     {
-        var repository = new Release1RoomWithNoNameHarness.FakeRepository();
+        var repository = new global::OrganizedCrime.Tests.TestKit.FakeStoryRepository();
         var world = new Release1RoomWithNoNameHarness.FakeWorld();
         float cashBefore;
         using (var first = Release1RoomWithNoNameHarness.Released(repository, world))
@@ -248,7 +248,7 @@ public sealed class Release1RoomWithNoNameDeliveryTests
     [Fact]
     public void A_hand_off_already_at_the_exact_post_state_completes_and_pays_nothing_further()
     {
-        var repository = new Release1RoomWithNoNameHarness.FakeRepository();
+        var repository = new global::OrganizedCrime.Tests.TestKit.FakeStoryRepository();
         var world = new Release1RoomWithNoNameHarness.FakeWorld();
         using (var first = Release1RoomWithNoNameHarness.Released(repository, world))
         {
