@@ -14,7 +14,7 @@ public sealed class OcOfficerMoveCharacterizationTests
     // OC match membership after despawn; their two hashes reflect that addition.
     [Theory]
     [InlineData("tools/OrganizedCrime/Runtime/Il2CppOcOfficerWorld.cs", "tools/OrganizedCrime/Runtime/Police/OcOfficerTemplateBuilder.cs", "TryEnsureTemplate", "b0e1b1b0cdf3e33f16ebfe56890af0e5456febdc1d1645d1d00cf2e5c277f972")]
-    [InlineData("tools/OrganizedCrime/Runtime/Il2CppOcOfficerWorld.cs", "tools/OrganizedCrime/Runtime/Police/OcOfficerTemplateBuilder.cs", "TryDestroyTemplate", "0e8d1962b48ca7e2ab687a469c2e575a9e5867032340ac6d71ba570104dd1434")]
+    [InlineData("tools/OrganizedCrime/Runtime/Il2CppOcOfficerWorld.cs", "tools/OrganizedCrime/Runtime/Police/OcOfficerTemplateBuilder.cs", "TryDestroyTemplate", "446bb7393a2094a7ed2b9d794e0ed942766d1b5c27b62b4e4e463ac4fe521630")]
     [InlineData("tools/OrganizedCrime/Runtime/Il2CppOcOfficerWorld.cs", "tools/OrganizedCrime/Runtime/Police/OcOfficerTemplateBuilder.cs", "TryReadTemplateStatus", "a3ff6be19a7f10c8e0ade23424af6a169a53986ff699307301dfb4ef1de09868")]
     [InlineData("tools/OrganizedCrime/Runtime/Il2CppOcOfficerWorld.cs", "tools/OrganizedCrime/Runtime/Police/OcOfficerTemplateBuilder.cs", "TemplateValid", "d451365d353dfe9229fa8c808540401fee75b4e31ed20da00a54a3198667db31")]
     [InlineData("tools/OrganizedCrime/Runtime/Il2CppOcOfficerWorld.cs", "tools/OrganizedCrime/Runtime/Police/OcOfficerTemplateBuilder.cs", "DestroyTemplateObject", "45c238fbfe34df79e7cbf34f971b56833704e6faedf012a3e3fb000a0f0ac947")]
