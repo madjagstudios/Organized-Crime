@@ -12,6 +12,8 @@ using Xunit;
 
 namespace OrganizedCrime.Tests;
 
+// Swaps the shared log sink, so it can't run beside other tests.
+[Collection("OC-151 composition scope")]
 public sealed class Oc183RaidNativeSeizureTests
 {
     [Theory]
