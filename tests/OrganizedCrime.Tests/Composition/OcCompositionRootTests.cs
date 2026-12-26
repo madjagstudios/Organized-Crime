@@ -1060,6 +1060,16 @@ public sealed class OcCompositionRootTests
     }
 
     [Fact]
+    public void Loading_a_save_clears_the_previous_saves_lockdown()
+    {
+        using var scope = new CompositionScope();
+
+        LifecycleTables.ForRoot(scope.Root).PreLoad.Single(step => step.Name == "pre-load/lockdown").Run();
+
+        Assert.Equal(new[] { "load:ClearLockdown" }, scope.Engine.ResetCalls);
+    }
+
+    [Fact]
     public void Update_slots_drive_roster_checkpoints_warehouse_ensure_ui_and_qa()
     {
         using var scope = new CompositionScope(engine => engine.FishWarehouseReadyResult = true);

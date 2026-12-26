@@ -17,11 +17,9 @@ public enum Release1StagingHarnessStatus
     // case; Ambiguous is an expected, non exceptional outcome the owner protocol's own PASS bar
     // already names, so it must be a status this enum can actually print.
     Ambiguous,
-    // OC-73: the lockdown gate could not safely take a host side action (specifically, enabling
-    // curfew on a save where it was not yet unlocked by the story) because this session is not the
-    // authoritative host. This is not a fault: the read succeeded and nothing was left half changed,
-    // there is simply a second, owner driven path needed instead (see
-    // docs/worknotes/evidence/oc-73-lockdown-gate-owner-protocol.md).
+    // Curfew could not be switched on or off, because this session isn't the host, or there is no
+    // local connection or curfew manager. On engage nothing changes. On release the lockdown is
+    // already off, but curfew stays enabled on the save.
     NeedsOptionB
 }
 

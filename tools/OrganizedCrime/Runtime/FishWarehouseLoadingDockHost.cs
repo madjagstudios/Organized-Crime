@@ -15,6 +15,8 @@ namespace OrganizedCrime.Runtime;
 
 public sealed class FishWarehouseLoadingDockHost
 {
+    public static IReadOnlyList<Native.NativeContract> Contracts => Native.NativeWarehouseContracts.FishWarehouseLoadingDockHost();
+
     private Property? _property;
     private GameObject? _root;
     private Il2CppReferenceArray<LoadingDock>? _previousDocks;
@@ -208,10 +210,10 @@ public sealed class FishWarehouseLoadingDockHost
             cloneRoot.transform.rotation = targetRotation * Quaternion.Inverse(alignmentPoint.rotation) * cloneRoot.transform.rotation;
             cloneRoot.transform.position += targetPosition - alignmentPoint.position;
 
-            var runtimeDetectionColliders = detector.detectionColliders?.ToArray() ?? Array.Empty<Collider>();
+            // The current detector has no collider array. Only the clone hierarchy owns the trigger.
             var hierarchyDetectionColliders = detector.GetComponentsInChildren<Collider>(true).ToArray();
             if (!FishWarehouseLoadingDockDefinition.TryBindDetectorCollider(
-                    runtimeDetectionColliders,
+                    Array.Empty<Collider>(),
                     hierarchyDetectionColliders,
                     collider => collider.TryCast<BoxCollider>(),
                     collider => IsChildOf(cloneRoot.transform, collider.transform) &&
@@ -228,8 +230,6 @@ public sealed class FishWarehouseLoadingDockHost
             }
 
             var detectionCollider = selectedCollider;
-            detector.detectionColliders = new Il2CppReferenceArray<Collider>(1);
-            detector.detectionColliders[0] = detectionCollider;
             detector.transform.SetPositionAndRotation(targetPosition, targetRotation);
             detectionCollider.center = new Vector3(0f, FishWarehouseLoadingDockDefinition.DetectorHeight / 2f, 0f);
             detectionCollider.size = new Vector3(definition.HalfWidth * 2f, FishWarehouseLoadingDockDefinition.DetectorHeight, definition.HalfLength * 2f);
@@ -272,7 +272,8 @@ public sealed class FishWarehouseLoadingDockHost
              IsChildOf(entry.Root.transform, entry.Detector.transform) &&
              entry.Dock.Parking == entry.Parking &&
              entry.Dock.VehicleDetector == entry.Detector &&
-             entry.Detector.detectionColliders.Count == 1 && entry.Detector.detectionColliders[0] == entry.DetectionCollider &&
+             entry.DetectionCollider != null && entry.DetectionCollider.isTrigger &&
+             IsChildOf(entry.Detector.transform, entry.DetectionCollider.transform) &&
              entry.DetectionCollider.center == new Vector3(0f, FishWarehouseLoadingDockDefinition.DetectorHeight / 2f, 0f) &&
              entry.DetectionCollider.size == new Vector3(definition.HalfWidth * 2f, FishWarehouseLoadingDockDefinition.DetectorHeight, definition.HalfLength * 2f);
     }

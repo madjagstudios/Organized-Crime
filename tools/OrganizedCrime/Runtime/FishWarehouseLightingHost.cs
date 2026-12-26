@@ -14,6 +14,8 @@ namespace OrganizedCrime.Runtime;
 /// </summary>
 public sealed class FishWarehouseLightingHost
 {
+    public static IReadOnlyList<Native.NativeContract> Contracts => Native.NativeWarehouseContracts.FishWarehouseLightingHost();
+
     private const string LampRootName = "OC_FishWarehouse_Lighting";
     private const string SourceFixturePrefix = "Segmented Light Bar";
     private const string SourceBodyRendererName = "Body";

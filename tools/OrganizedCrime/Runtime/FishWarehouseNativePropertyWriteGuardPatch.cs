@@ -6,6 +6,8 @@ namespace OrganizedCrime.Runtime;
 
 internal static class FishWarehouseNativePropertyWriteGuardPatch
 {
+    public static IReadOnlyList<Native.NativeContract> Contracts => Native.NativeWarehouseContracts.FishWarehouseNativePropertyWriteGuardPatch();
+
     private static Func<bool> _isAuthoritativeHost = () => false;
     private static Func<bool> _isDegraded = () => false;
 

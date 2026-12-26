@@ -11,12 +11,14 @@ internal sealed class CompositionScope : IDisposable
     private readonly Action<string> _savedWarning;
     private readonly Action<string> _savedReceipt;
     private readonly IChapter3QaTarget? _savedService;
+    private readonly Func<IReadOnlyList<string>>? _savedMultiplayerRead;
 
     public CompositionScope(Action<FakeOcEngineAdapters>? configure = null, bool build = true, OcCompositionLifetime? lifetime = null)
     {
         _savedWarning = OrganizedCrimeLog.Warning;
         _savedReceipt = OrganizedCrimeLog.Receipt;
         _savedService = Chapter3QaAccess.Service;
+        _savedMultiplayerRead = MultiplayerQaAccess.ReadServices;
         Engine = new FakeOcEngineAdapters();
         configure?.Invoke(Engine);
         Root = new OcCompositionRoot(Engine, Logs.Add, Warnings.Add, lifetime);
@@ -34,5 +36,6 @@ internal sealed class CompositionScope : IDisposable
         OrganizedCrimeLog.Warning = _savedWarning;
         OrganizedCrimeLog.Receipt = _savedReceipt;
         Chapter3QaAccess.Service = _savedService;
+        MultiplayerQaAccess.ReadServices = _savedMultiplayerRead;
     }
 }

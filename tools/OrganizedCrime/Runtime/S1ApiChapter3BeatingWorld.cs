@@ -36,6 +36,8 @@ namespace OrganizedCrime.Runtime;
 /// </summary>
 public sealed class S1ApiChapter3BeatingWorld : IChapter3BeatingWorld, IDisposable
 {
+    public static IReadOnlyList<Native.NativeContract> Contracts => Native.NativeStoryContracts.S1ApiChapter3BeatingWorld();
+
     private readonly Action<string> _warn;
     private readonly Func<bool> _isHost;
     private bool _disposed;

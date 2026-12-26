@@ -15,6 +15,17 @@ internal sealed class FakeOcEngineAdapters : IOcEngineAdapters
     public IList<string> Trace { get; } = new List<string>();
     public IList<string>? CompositionTrace => Trace;
 
+    public Func<IEnumerable<OrganizedCrime.Runtime.Native.NativeLiveProbe>> NativeProbeFactory { get; set; } = () => Array.Empty<OrganizedCrime.Runtime.Native.NativeLiveProbe>();
+    public int NativeProbeFactoryCalls { get; private set; }
+    public IEnumerable<OrganizedCrime.Runtime.Native.NativeLiveProbe> ReadNativeProbes()
+    {
+        NativeProbeFactoryCalls++;
+        return NativeProbeFactory();
+    }
+
+    internal OrganizedCrime.Runtime.Multiplayer.IOcPeerSession? PeerSessionResult { get; set; }
+    public OrganizedCrime.Runtime.Multiplayer.IOcPeerSession? CreatePeerSession(OrganizedCrime.Runtime.Multiplayer.OcPrefabRegistry prefabs) => PeerSessionResult;
+
     public bool OwnerQaKeysResult { get; set; }
     public int OwnerQaKeysReads { get; private set; }
     public int OwnerQaConsoleRegistrations { get; private set; }
@@ -25,6 +36,8 @@ internal sealed class FakeOcEngineAdapters : IOcEngineAdapters
     public Release1QuestPersistencePolicy QuestPolicyResult { get; set; }
     public int QuestPolicyReads { get; private set; }
 
+    public string PeerRoleResult { get; set; } = "UNKNOWN";
+    public string ReadPeerRole() => PeerRoleResult;
     public bool IsHostResult { get; set; } = true;
     public int IsHostCalls { get; private set; }
     public Queue<float> DeltaTimeValues { get; } = new();
@@ -214,7 +227,7 @@ internal sealed class FakeOcEngineAdapters : IOcEngineAdapters
     public void DisposeArthurRuntime(IChapter3ArthurWorld world) => Disposed("dispose:Arthur");
     public IChapter3BeatProbeWorld CreateBeatProbeWorld(Action<string> warn, Func<bool> isHost) => Made("factory:BeatProbe", BeatProbeWorld);
     public IChapter3BeatingWorld CreateBeatingWorld(Action<string> warn, Func<bool> isHost) => Made("factory:Beating", BeatingWorld);
-    public IOcOfficerWorld CreateOfficerWorld(Action<string>? warn) => Made("factory:OfficerWorld", OfficerWorld);
+    public IOcOfficerWorld CreateOfficerWorld(Action<string>? warn, OrganizedCrime.Runtime.Multiplayer.OcPrefabRegistry prefabs) => Made("factory:OfficerWorld", OfficerWorld);
     public IDisposable CreateOvernightLine(Chapter3RuntimeService service, Action<string>? log) => Made("factory:Overnight", OvernightLine);
     public IChapter3ProductionDemandWorld CreateDemandWorld(ISyndicateHqStorageRuntime? holdRoomStorage, Func<Release1WorldPoint?>? hqDoor, Func<bool>? isHost, Action<string>? log) => Made("factory:Demand", DemandWorld);
     public IChapter3ArthurVisitConditions CreateVisitConditions(Action<string> warn) => Made("factory:VisitConditions", VisitConditions);
@@ -232,7 +245,7 @@ internal sealed class FakeOcEngineAdapters : IOcEngineAdapters
     public IChapter3WantedWriter CreateWantedWriter(Action<string> warn) => Made("factory:WantedWriter", WantedWriter);
     public IChapter3PursuitHold CreatePursuitHold(Action<string> warn) => Made("factory:PursuitHold", PursuitHold);
 
-    public IFishWarehousePropertyHost CreatePropertyHost() => Made("factory:PropertyHost", PropertyHost);
+    public IFishWarehousePropertyHost CreatePropertyHost(OrganizedCrime.Runtime.Multiplayer.OcPrefabRegistry prefabs) => Made("factory:PropertyHost", PropertyHost);
     public ILocalPressureRuntimeHostAdapter CreateLawHostAdapter(Action<string>? log) => Made("factory:LawAdapter", LawAdapter);
 
     public bool ApplyArthurResponse(Action<string>? log)
@@ -286,6 +299,7 @@ internal sealed class FakeOcEngineAdapters : IOcEngineAdapters
         Patch("configure:ProtectionGate");
     }
 
+    public void ClearLockdownForLoad() => Reset("load:ClearLockdown");
     public void ResetLockdownGate() => Reset("reset:LockdownGate");
     public void ResetProtectionGate() => Reset("reset:ProtectionGate");
     public void ResetHqStorageLoad() => Reset("reset:HqStorageLoad");

@@ -15,7 +15,10 @@ public sealed record Release1KeepTheLightsOffViewModel(
     string Body,
     bool CanReview,
     bool CanAccept,
-    bool CanDefer);
+    bool CanDefer)
+{
+    internal bool NeedsCrew { get; init; }
+}
 
 /// <summary>
 /// Builds the Keep the Lights Off card view model, mirroring <see cref="Release1ShortNoticePresentation"/>
@@ -151,7 +154,10 @@ public sealed class Release1KeepTheLightsOffPresenter : IDisposable
             _service.ReviewedQuote,
             CurrentProgress(),
             _feedback,
-            _feedbackStage);
+            _feedbackStage) with
+        {
+            NeedsCrew = _service.OfferStatus == Release1KeepTheLightsOffOfferStatus.Ineligible && _service.NeedsCrew
+        };
 
     public Release1KeepTheLightsOffReviewResult TryReview()
     {

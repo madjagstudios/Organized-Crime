@@ -15,6 +15,8 @@ namespace OrganizedCrime.Runtime;
 /// </summary>
 public sealed class Release1ShortNoticeQuest : Quest
 {
+    public static IReadOnlyList<Native.NativeContract> Contracts => Native.NativeStoryContracts.Release1ShortNoticeQuest();
+
     public const string DisplayTitle = "Short Notice";
 
     private readonly QuestEntry[] _entries;
@@ -54,9 +56,10 @@ public sealed class Release1ShortNoticeQuest : Quest
     private static void ApplyEntry(QuestEntry entry, Release1DesiredEntry desired)
     {
         entry.Title = Release1PlayerCopy.Normalize(desired.Text);
-        entry.POIPosition = desired.Marker is { } marker
-            ? new Vector3(marker.X, marker.Y, marker.Z)
-            : Vector3.zero;
+        if (desired.Marker is null)
+            entry.ClearPOI();
+        else
+            entry.POIPosition = new Vector3(desired.Marker.X, desired.Marker.Y, desired.Marker.Z);
 
         switch (Release1NativePresentationSupport.ClassifyEntryAction(desired.State))
         {

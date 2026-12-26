@@ -20,6 +20,8 @@ namespace OrganizedCrime.Runtime.Police;
 
 internal sealed class OcOfficerDutyBinder
 {
+    public static global::System.Collections.Generic.IReadOnlyList<global::OrganizedCrime.Runtime.Native.NativeContract> Contracts => global::OrganizedCrime.Runtime.Native.NativePoliceHqContracts.OcOfficerDutyBinder();
+
     private readonly OcOfficerWorldContext _context;
 
     internal static OcOfficerWorldStatus PrepareForPatrol(PoliceOfficer officer, out string detail)

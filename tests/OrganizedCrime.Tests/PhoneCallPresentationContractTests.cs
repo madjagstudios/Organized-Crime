@@ -1,3 +1,4 @@
+using RecordingQueue = OrganizedCrime.Tests.TestKit.RecordingProofCallQueue;
 using OrganizedCrime.PhoneCallProof;
 using Xunit;
 
@@ -113,18 +114,4 @@ public sealed class PhoneCallPresentationContractTests
         Assert.Empty(afterReload.Snapshot().CompletedCorrelations);
     }
 
-    private sealed class RecordingQueue : IPhoneCallQueue
-    {
-        public bool IsAvailable { get; set; } = true;
-        public List<PhoneCallProofRequest> Requests { get; } = new();
-
-        public bool TryQueue(PhoneCallProofRequest request)
-        {
-            if (!IsAvailable)
-                return false;
-
-            Requests.Add(request);
-            return true;
-        }
-    }
 }

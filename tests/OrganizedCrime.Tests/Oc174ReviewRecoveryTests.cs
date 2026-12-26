@@ -1,3 +1,4 @@
+using ChiefWorld = OrganizedCrime.Tests.TestKit.FakeUnsupportedChiefWorld;
 using OrganizedCrime.Model;
 using OrganizedCrime.Runtime;
 using OrganizedCrime.Runtime.Chapter3;
@@ -249,7 +250,6 @@ public sealed class Oc174ReviewRecoveryTests
         public OcOfficerWorldStatus TryReadPlayerPose(out OcOfficerPosition position, out float yaw) => Inner.TryReadPlayerPose(out position, out yaw);
     }
 
-    private sealed class ChiefWorld : Release1ChiefWorldStub { }
     private sealed class CheckpointHost : IChapter3CheckpointHost
     {
         public Chapter3State? State => null;

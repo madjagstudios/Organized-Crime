@@ -428,10 +428,9 @@ public sealed class Release1TheEnvelopeMissionService : IDisposable
     };
 
     /// <summary>
-    /// Reads the whole Syndicate HQ hold room, classifies the cash it holds against the frozen
-    /// assignment amount, and either records a shortfall/spread observation or hands a sufficient
-    /// closet's cash to the plan builder. Nothing here mutates the world; <see cref="BeginTransaction"/>
-    /// (Task 4) is the only member allowed to lock or decrement a closet slot.
+    /// Reads the whole Syndicate HQ hold room, compares the cash it holds with the frozen
+    /// assignment amount, and either records a shortfall or spread or starts the deposit. Slots are
+    /// locked and cash is taken only in <c>ConsumeEnvelope</c>.
     /// </summary>
     public Release1TheEnvelopeDepositStatus ReconcileDeposit()
     {

@@ -23,7 +23,7 @@ public static class Release1RoomWithNoNamePresentation
     public const string OfferText = "I have shit that needs to sit somewhere quiet for a day. Don't even think about selling it, or you will hear from Arthur.";
     public const string RefusalText = "I need two clear drops before I can set this up. Try me again when the town has room.";
     public const string QuestionText = "Are you taking it?";
-    public const string PaymentText = "I pay 150 percent of the value the moment you hand it over. Fuck it up and you get nothing.";
+    public const string PaymentText = "I pay 150 percent of the value. Save after delivery and check your quest for payment. Fuck it up and you get nothing.";
 
     public static Release1RoomWithNoNameViewModel Build(
         Release1StoryState? state,

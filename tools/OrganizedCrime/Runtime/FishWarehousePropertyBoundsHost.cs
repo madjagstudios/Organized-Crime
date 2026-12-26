@@ -7,6 +7,8 @@ namespace OrganizedCrime.Runtime;
 
 public sealed class FishWarehousePropertyBoundsHost
 {
+    public static IReadOnlyList<Native.NativeContract> Contracts => Native.NativeWarehouseContracts.FishWarehousePropertyBoundsHost();
+
     private Property? _property;
     private GameObject? _root;
     private BoxCollider? _collider;

@@ -181,7 +181,7 @@ public sealed class Release1ChiefProtectionStoryTests
     private static StoryHarness CreateHarness()
     {
         var context = new Release1SmallCourtesyDepositTests.FakeContext();
-        var repository = new Release1SmallCourtesyDepositTests.FakeRepository();
+        var repository = new global::OrganizedCrime.Tests.TestKit.FakeStoryRepository();
         var story = new Release1StoryRuntimeService(context, repository);
         story.OnPreLoad();
         story.OnLoadComplete();
@@ -195,5 +195,5 @@ public sealed class Release1ChiefProtectionStoryTests
     }
 
     private sealed record StoryHarness(
-        Release1StoryRuntimeService Service, Release1SmallCourtesyDepositTests.FakeRepository Repository);
+        Release1StoryRuntimeService Service, global::OrganizedCrime.Tests.TestKit.FakeStoryRepository Repository);
 }

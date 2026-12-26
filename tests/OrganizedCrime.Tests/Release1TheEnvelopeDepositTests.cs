@@ -6,10 +6,9 @@ using Xunit;
 namespace OrganizedCrime.Tests;
 
 /// <summary>
-/// OC-61 Task 4: the multi slot closet consumption transaction, blocking on the first failure, and
-/// completion with no payout. Every money assertion below names the exact per slot pre and post
-/// balance, per the task brief. <c>A</c> is <see cref="Release1TheEnvelopeHarness.FakeWorld.AllClosetGuids"/>'s
-/// first closet GUID throughout.
+/// Deposits taken from several closet slots: blocking on the first failure, recovery, and
+/// completion with no payout. <c>closetA</c> is the first closet in
+/// <see cref="Release1TheEnvelopeHarness.FakeWorld.AllClosetGuids"/> throughout.
 /// </summary>
 public sealed class Release1TheEnvelopeDepositTests
 {
@@ -189,7 +188,7 @@ public sealed class Release1TheEnvelopeDepositTests
     }
 
     [Fact]
-    public void A_lock_failure_on_any_planned_slot_releases_the_locks_taken_and_holds_without_blocking()
+    public void A_lock_failure_holds_the_deposit_and_moves_no_cash()
     {
         using var harness = Release1TheEnvelopeHarness.RecoveryActive();
         var closetA = Release1TheEnvelopeHarness.FakeWorld.AllClosetGuids[0];
@@ -199,10 +198,8 @@ public sealed class Release1TheEnvelopeDepositTests
 
         var status = harness.Service.ReconcileDeposit();
 
-        // OC-61 decision 7: a lock failure takes no slot, so it is never the one irreversible mid
-        // plan failure. Every lock taken so far is released, the effect stays Prepared and unblocked
-        // (not Ambiguous), and the pass holds so a later pass with locks available can re-run the
-        // plan from scratch.
+        // Failing to lock the slots leaves the effect Prepared and unblocked and moves no cash, so
+        // a later pass can try again.
         Assert.Equal(Release1TheEnvelopeDepositStatus.Held, status);
         for (var slotIndex = 0; slotIndex <= 4; slotIndex++)
             Assert.Equal(1000f, harness.World.ReadClosetCash(closetA, slotIndex));
@@ -338,7 +335,7 @@ public sealed class Release1TheEnvelopeDepositTests
     [Fact]
     public void A_corrupted_authorization_on_reload_produces_a_rejected_commit_not_a_false_positive()
     {
-        var repository = new Release1TheEnvelopeHarness.FakeRepository();
+        var repository = new global::OrganizedCrime.Tests.TestKit.FakeStoryRepository();
         var world = new Release1TheEnvelopeHarness.FakeWorld();
         var closetA = Release1TheEnvelopeHarness.FakeWorld.AllClosetGuids[0];
         using (var harness = Release1TheEnvelopeHarness.RecoveryActive(repository, world))
@@ -380,7 +377,7 @@ public sealed class Release1TheEnvelopeDepositTests
     [Fact]
     public void A_quit_without_saving_after_the_deposit_re_plans_from_a_fresh_read_and_consumes_once()
     {
-        var repository = new Release1TheEnvelopeHarness.FakeRepository();
+        var repository = new global::OrganizedCrime.Tests.TestKit.FakeStoryRepository();
         var world = new Release1TheEnvelopeHarness.FakeWorld();
         var closetA = Release1TheEnvelopeHarness.FakeWorld.AllClosetGuids[0];
         using (var harness = Release1TheEnvelopeHarness.RecoveryActive(repository, world))
@@ -584,7 +581,7 @@ public sealed class Release1TheEnvelopeDepositTests
     [Fact]
     public void A_full_reconstruction_after_completion_pays_nothing_and_does_not_re_fire_recognition()
     {
-        var repository = new Release1TheEnvelopeHarness.FakeRepository();
+        var repository = new global::OrganizedCrime.Tests.TestKit.FakeStoryRepository();
         var world = new Release1TheEnvelopeHarness.FakeWorld();
         var closetA = Release1TheEnvelopeHarness.FakeWorld.AllClosetGuids[0];
         using (var harness = Release1TheEnvelopeHarness.RecoveryActive(repository, world, withPhone: true))

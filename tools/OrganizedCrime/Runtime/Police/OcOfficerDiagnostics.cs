@@ -23,6 +23,8 @@ namespace OrganizedCrime.Runtime.Police;
 
 internal sealed class OcOfficerDiagnostics
 {
+    public static global::System.Collections.Generic.IReadOnlyList<global::OrganizedCrime.Runtime.Native.NativeContract> Contracts => global::OrganizedCrime.Runtime.Native.NativePoliceHqContracts.OcOfficerDiagnostics();
+
     private readonly OcOfficerWorldContext _context;
     private readonly OcOfficerDependencyCheck _dependencies = new();
 
@@ -47,6 +49,9 @@ internal sealed class OcOfficerDiagnostics
     {
         foreach (var pair in _context._ownClones.ToArray())
         {
+            if (_context._ownPointers.Contains(pair.Value.Pointer) &&
+                OcOfficerSpawner.TryGetOfficer(pair.Value, out var actor) && UnityLife.IsAlive(actor))
+                OcOfficerNativeLifetime.BindHolsters(actor!);
             var status = ReadDependencyState(pair.Value);
             _dependencyWarnings.Observe(pair.Value, OcOfficerDependencyWarnings.Problems(status), problem =>
                 _context._warn($"OC clone dependency failure: clone={_context._ownCloneIds.GetValueOrDefault(pair.Key, "unknown")} pointer={pair.Key} missing={problem}. Warning once per load per clone/problem; use oc_ch3 officers status."));

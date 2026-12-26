@@ -7,6 +7,8 @@ namespace OrganizedCrime.Runtime;
 
 public sealed class SyndicateHqInteriorRuntime : ISyndicateHqInterior, IDisposable
 {
+    public static global::System.Collections.Generic.IReadOnlyList<global::OrganizedCrime.Runtime.Native.NativeContract> Contracts => global::OrganizedCrime.Runtime.Native.NativePoliceHqContracts.SyndicateHqInteriorRuntime();
+
     private readonly Action<string> _log;
     private readonly ISyndicateHqStorageRuntime? _storage;
     private GameObject? _root;

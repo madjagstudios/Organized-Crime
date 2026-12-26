@@ -22,6 +22,8 @@ namespace OrganizedCrime.Runtime;
 /// </summary>
 public sealed class FishWarehouseGarageCrossingHost
 {
+    public static IReadOnlyList<Native.NativeContract> Contracts => Native.NativeWarehouseContracts.FishWarehouseGarageCrossingHost();
+
     private const float GarageLinkScopeRadius = 8f;
     // Glide a little past the far link endpoint so the agent lands on solid
     // exterior navmesh rather than exactly on the link boundary (which would let

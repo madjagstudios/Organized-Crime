@@ -1,3 +1,4 @@
+using FakeLedger = OrganizedCrime.Tests.TestKit.FakeCountingPressureLedger;
 using OrganizedCrime.Model;
 using OrganizedCrime.Runtime;
 using Xunit;
@@ -88,9 +89,9 @@ public sealed class Release1ChiefForcedWantedTests
     [Fact]
     public void A_fire_waits_an_hour_of_game_time_after_the_warning()
     {
-        // OC-74 review and owner run: warn and fire used to be able to land on the same pass;
-        // a curfew-night guard then held a morning warning back until 21:00, though the lockdown
-        // holds curfew on all day. A fire now needs an hour of game time after the warning.
+        // A newly recorded warning starts an hour's grace, so the two can't land on the same pass.
+        // The lockdown holds curfew on all day, so after a morning warning the fire doesn't wait
+        // until 21:00.
         var engaged = Open(1) with
         {
             LockdownEngaged = true, LockdownAnnouncements = 1,
@@ -113,8 +114,6 @@ public sealed class Release1ChiefForcedWantedTests
     [Fact]
     public void A_save_with_earlier_lifts_is_warned_once_not_once_per_lift()
     {
-        // OC-74 owner run: with one paid and one cooled lift already on the record, the old
-        // warnings-versus-lifts test sent the warning three times in one pass.
         var engaged = Open(1) with
         {
             LockdownEngaged = true, LockdownAnnouncements = 3, PaidLifts = 1, CooledLifts = 1,
@@ -1076,7 +1075,7 @@ public sealed class Release1ChiefForcedWantedTests
         public static Harness Create()
         {
             var context = new Release1SmallCourtesyDepositTests.FakeContext();
-            var repository = new Release1SmallCourtesyDepositTests.FakeRepository();
+            var repository = new global::OrganizedCrime.Tests.TestKit.FakeStoryRepository();
             var story = new Release1StoryRuntimeService(context, repository);
             story.OnPreLoad();
             story.OnLoadComplete();
@@ -1179,7 +1178,7 @@ public sealed class Release1ChiefForcedWantedTests
         public static CompositionHarness Create()
         {
             var context = new Release1SmallCourtesyDepositTests.FakeContext();
-            var repository = new Release1SmallCourtesyDepositTests.FakeRepository();
+            var repository = new global::OrganizedCrime.Tests.TestKit.FakeStoryRepository();
             var story = new Release1StoryRuntimeService(context, repository);
             story.OnPreLoad();
             story.OnLoadComplete();
@@ -1220,31 +1219,6 @@ public sealed class Release1ChiefForcedWantedTests
         {
             Composition.Dispose();
             Story.Dispose();
-        }
-    }
-
-    private sealed class FakeLedger
-    {
-        public LocalPressureState? State { get; set; }
-        public int WipeCalls { get; private set; }
-        public LocalPressureEvidenceWriteResult WipeResult { get; set; } =
-            new(true, LocalPressureEvidenceWriteRejectReason.None, null, "wiped");
-        public Guid SessionEpoch { get; set; }
-        public long LoadEpoch { get; set; }
-
-        public LocalPressureState? Read(string playerId) => State;
-
-        public LocalPressureEvidenceWriteResult Wipe(string playerId)
-        {
-            WipeCalls++;
-            return WipeResult;
-        }
-
-        public bool Epochs(out Guid sessionEpoch, out long loadEpoch)
-        {
-            sessionEpoch = SessionEpoch;
-            loadEpoch = LoadEpoch;
-            return true;
         }
     }
 

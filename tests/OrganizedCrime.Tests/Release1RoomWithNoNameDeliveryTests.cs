@@ -165,20 +165,15 @@ public sealed class Release1RoomWithNoNameDeliveryTests
     [Fact]
     public void A_delivery_and_payment_that_was_never_saved_reverts_and_replays_exactly_once()
     {
-        var repository = new Release1RoomWithNoNameHarness.FakeRepository();
+        var repository = new global::OrganizedCrime.Tests.TestKit.FakeStoryRepository();
         var world = new Release1RoomWithNoNameHarness.FakeWorld();
         float cashBefore;
         using (var first = Release1RoomWithNoNameHarness.Released(repository, world))
         {
             cashBefore = first.World.CashBalance;
-            // PlaceExactPackage is a raw fixture poke (like SetSlot/EmptySlot) that bypasses
-            // CapturePreSaveSnapshotIfNeeded, so RevertToLastSave() below cannot itself move this
-            // package back to "inventory": the fake has no inventory concept for a dead drop, only
-            // the drop's own slots. What RevertToLastSave() genuinely undoes is the mod's own
-            // TryChangeSlotQuantity(-1) consumption, which *is* captured, so the package correctly
-            // reappears in the same handoff-drop slot it was consumed from once the unsaved session
-            // ends without a save, the same way it would in the real game. Kept as the poke per Task
-            // 6 fix 3's fallback: the fake's snapshot semantics do not extend to a raw placement.
+            // PlaceExactPackage writes straight to the fake's slot. The fake takes its snapshot
+            // later, just before the mod consumes the package, so reverting puts the package back
+            // in the handoff drop.
             first.World.PlaceExactPackage(first.Assignment, first.Assignment.HandoffDropGuid, slotIndex: 2, value: 1_000f);
             first.Service.ReconcileDelivery();
             Assert.Equal(cashBefore + 1_500f, first.World.CashBalance);
@@ -248,7 +243,7 @@ public sealed class Release1RoomWithNoNameDeliveryTests
     [Fact]
     public void A_hand_off_already_at_the_exact_post_state_completes_and_pays_nothing_further()
     {
-        var repository = new Release1RoomWithNoNameHarness.FakeRepository();
+        var repository = new global::OrganizedCrime.Tests.TestKit.FakeStoryRepository();
         var world = new Release1RoomWithNoNameHarness.FakeWorld();
         using (var first = Release1RoomWithNoNameHarness.Released(repository, world))
         {

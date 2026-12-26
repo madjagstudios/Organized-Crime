@@ -23,7 +23,7 @@ public static class Release1WrongAddressPresentation
     public const string OfferText = "Some fucking moron delivered to the wrong address. They have been taken care of, of course. I need you to fix his fuckup.";
     public const string RefusalText = "I need two clear drops before I can point you at one. Try me again when the town has room.";
     public const string QuestionText = "Do you have the balls?";
-    public const string PaymentText = "We pay 125 percent of the package value the moment you hand it over.";
+    public const string PaymentText = "We pay 125 percent of the package value. Save after delivery and check your quest for payment.";
 
     public static Release1WrongAddressViewModel Build(
         Release1StoryState? state,

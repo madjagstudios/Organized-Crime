@@ -13,6 +13,8 @@ namespace OrganizedCrime.Runtime;
 
 public sealed class LocalPressureHostLifecycleAdapter : ILocalPressureRuntimeHostAdapter
 {
+    public static IReadOnlyList<Native.NativeContract> Contracts => Native.NativeStoryContracts.LocalPressureHostLifecycleAdapter();
+
     private readonly Action<string> _log;
     private readonly LocalPressureHostLifecycleBindingState _timeBindingState = new();
     private TimeManager? _timeManager;

@@ -147,16 +147,13 @@ public static class Release1ChiefPresentation
     }
 
     /// <summary>
-    /// The exact correlation Task 4's lockdown reconciler checks for in
-    /// <see cref="Release1StoryState.PresentationReceipts"/> before it ever engages the native curfew
-    /// (spec decision 18: the announcement is a precondition of engaging, never a consequence of it).
+    /// The correlation the lockdown reconciler looks for in
+    /// <see cref="Release1StoryState.PresentationReceipts"/> before it engages the native curfew. The
+    /// announcement has to be delivered first.
     /// </summary>
-    // OC-73 review fix. Was Correlation(playerId, record.DemandRound, ...): an arrest on a standing
-    // decline advances DemandRound while LockdownAnnouncements holds still, which minted a fresh
-    // correlation for the exact same announcement and made HasAnnouncementReceipt (Release1ChiefService)
-    // stop matching the one the projector already recorded, deferring the engage until a duplicate
-    // announcement was sent and receipted. CounterCorrelation pins the round component instead, so the
-    // announcement's own correlation cannot move out from under the receipt check that gates engaging.
+    // Uses CounterCorrelation because an arrest on a standing decline advances DemandRound. Keyed on the
+    // round, the same announcement would get a new correlation, stop matching its receipt, and be sent
+    // again before the lockdown could engage.
     public static string LockdownAnnouncementCorrelation(string playerId, Release1ChiefRecord record) =>
         CounterCorrelation(playerId, LockdownReceipt(record.LockdownAnnouncements));
 

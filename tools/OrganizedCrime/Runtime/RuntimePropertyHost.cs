@@ -4,6 +4,7 @@ using Il2CppFishNet.Managing.Object;
 using Il2CppFishNet.Managing.Server;
 using Il2CppFishNet.Object;
 using Il2CppInterop.Runtime;
+using Il2CppInterop.Runtime.InteropTypes.Arrays;
 using Il2CppScheduleOne.DevUtilities;
 using Il2CppScheduleOne.EntityFramework;
 using Il2CppScheduleOne.Employees;
@@ -19,6 +20,7 @@ using Il2CppScheduleOne.UI.Management;
 using OrganizedCrime.Model;
 using OrganizedCrime.Runtime.Composition;
 using OrganizedCrime.Runtime.Platform;
+using OrganizedCrime.Runtime.Multiplayer;
 using OrganizedCrime.Runtime.Qa;
 using UnityEngine;
 using UnityEngine.AI;
@@ -27,8 +29,13 @@ namespace OrganizedCrime.Runtime;
 
 public sealed class RuntimePropertyHost : IRuntimePropertyHost, IFishWarehouseLightingOwnerQa, IFishWarehousePropertyHost
 {
+    public static IReadOnlyList<Native.NativeContract> Contracts => Native.NativeWarehouseContracts.RuntimePropertyHost();
+
     private const string DocksWarehouseCode = "dockswarehouse";
-    private const string IdentityJson = "{\"propertyCode\":\"oc_fishwarehouse\",\"propertyName\":\"Syndicate Warehouse\"}";
+    private readonly OcPrefabRegistry _prefabs;
+    private WarehouseNetworkPrefab? _guestPrefab;
+    private NetworkManager? _guestManager;
+    private PrefabObjects? _guestBucket;
 
     private GameObject? _root;
     private NetworkObject? _networkObject;
@@ -64,9 +71,14 @@ public sealed class RuntimePropertyHost : IRuntimePropertyHost, IFishWarehouseLi
     private int? _persistenceEmployeeAgentTypeId;
 
     private readonly FishWarehouseLampTuningQa _lampTuning;
+    private readonly Func<bool>? _dockSlot;
 
-    public RuntimePropertyHost()
+    public RuntimePropertyHost(OcPrefabRegistry? prefabs = null) : this(prefabs, null) { }
+
+    internal RuntimePropertyHost(OcPrefabRegistry? prefabs, Func<bool>? dockSlot)
     {
+        _dockSlot = dockSlot;
+        _prefabs = prefabs ?? new OcPrefabRegistry();
         _lampTuning = new FishWarehouseLampTuningQa(this);
     }
 
@@ -74,6 +86,94 @@ public sealed class RuntimePropertyHost : IRuntimePropertyHost, IFishWarehouseLi
     public Transform? CurrentAnchor => _anchor;
     public NetworkObject? CurrentNetworkObject => _networkObject;
     public GameObject? CurrentRoot => _root;
+
+    // Preparation owns an inactive template only. No Start stages, Property-list
+    // mutation, save initialization or local facilities run on this path.
+    public bool RegisterGuestPrefab()
+    {
+        if (WarehouseNetworkPrefab.ReadPeerRole() != "Client") return false;
+        return PrepareLocalPrefab();
+    }
+
+    public bool PrepareHostPrefab()
+    {
+        if (WarehouseNetworkPrefab.ReadPeerRole() != "ListenHost") return false;
+        return PrepareLocalPrefab();
+    }
+
+    private bool PrepareLocalPrefab()
+    {
+        if (_root is not null) return _prefabs.WarehouseRegistered;
+        if (_guestPrefab is not null) return _prefabs.WarehouseRegistered;
+        var definition = RuntimePropertyDefinition.FishWarehouse;
+        try
+        {
+            var anchor = FindAnchor(definition.AnchorPath);
+            var docks = FindProperty(DocksWarehouseCode);
+            var manager = docks is null ? null : ResolveNetworkObject(docks)?.NetworkManager;
+            if (anchor is null || manager is null || manager.SpawnablePrefabs is null)
+                throw new InvalidOperationException("Local warehouse anchor or Docks NetworkManager was unavailable.");
+            if (manager.GetPrefabObjects<SinglePrefabObjects>(OcPrefabRegistry.WarehouseCollectionId, false) is not null)
+                throw new InvalidOperationException("Local warehouse collection already exists.");
+            _guestManager = manager;
+            _guestPrefab = WarehouseNetworkPrefab.Create(definition, anchor.transform);
+            if (!WarehouseNetworkPrefab.ApplyIdentity(_guestPrefab.Property, definition))
+                throw new InvalidOperationException("Local warehouse identity did not apply.");
+            WarehouseNetworkPrefab.UpdateBehaviours(_guestPrefab.Network);
+            _guestBucket = manager.GetPrefabObjects<SinglePrefabObjects>(OcPrefabRegistry.WarehouseCollectionId, true);
+            if (_guestBucket is null) throw new InvalidOperationException("Local warehouse collection creation failed.");
+            _prefabs.RegisterWarehouse(new WarehouseNetworkPrefab.Registration(_guestBucket, _guestPrefab.Network));
+            LogPrefabRegistration(WarehouseNetworkPrefab.ReadPeerRole());
+            return true;
+        }
+        catch (Exception exception)
+        {
+            LogWarning($"Local warehouse prefab registration failed: {exception.Message}");
+            ResetGuestPrefab();
+            return false;
+        }
+    }
+
+    public void ResetGuestPrefab()
+    {
+        // Never erase the host's ledger when the all-peer reset runs on a host.
+        if (_guestPrefab is null && _guestManager is null && _guestBucket is null) return;
+        _prefabs.ForgetWarehouse();
+        try
+        {
+            if (UnityLife.IsAlive(_guestManager) && UnityLife.IsAlive(_guestBucket) &&
+                _guestManager!.GetPrefabObjects<SinglePrefabObjects>(OcPrefabRegistry.WarehouseCollectionId, false) == _guestBucket &&
+                !_guestManager.RemoveSpawnableCollection(OcPrefabRegistry.WarehouseCollectionId))
+                LogWarning("Local warehouse prefab collection cleanup failed.");
+        }
+        catch (Exception exception) { LogWarning($"Local warehouse collection cleanup failed: {exception.Message}"); }
+        try
+        {
+            if (_guestPrefab is not null && UnityLife.IsAlive(_guestPrefab.Root))
+                UnityEngine.Object.DestroyImmediate(_guestPrefab.Root);
+        }
+        catch (Exception exception) { LogWarning($"Local warehouse template cleanup failed: {exception.Message}"); }
+        _guestPrefab = null;
+        _guestManager = null;
+        _guestBucket = null;
+    }
+
+    private bool PreparedWarehouseMatches(PrefabObjects? bucket, NetworkObject? template)
+    {
+        if (!_prefabs.WarehouseRegistered || !UnityLife.IsAlive(bucket) || !UnityLife.IsAlive(template)) return false;
+        var registration = new WarehouseNetworkPrefab.Registration(bucket!, template!);
+        return OcPrefabRegistry.IsPreparedWarehouseSlot(registration.Count, registration.PrefabId,
+            registration.CollectionId, registration.Resolves(true, 0), registration.Resolves(false, 0)) &&
+            _prefabs.Manifest.Entries.Single(e => e.CollectionId == OcPrefabRegistry.WarehouseCollectionId)
+                .BehaviourSignature.SequenceEqual(registration.ReadBehaviourSignature(), StringComparer.Ordinal);
+    }
+
+    private void LogPrefabRegistration(string peer)
+    {
+        var entry = _prefabs.Manifest.Entries.Single(entry => entry.CollectionId == OcPrefabRegistry.WarehouseCollectionId);
+        Log($"OC prefab {peer}: family={entry.Family} collection={entry.CollectionId} prefab={entry.PrefabId} name={entry.StableName} behaviours=[{string.Join(",", entry.BehaviourSignature)}] manifest={Convert.ToHexString(_prefabs.Manifest.Hash())}");
+    }
+
     public bool CanRestoreDeliveries =>
         _property is not null &&
         Read(() => _property.IsOwned) &&
@@ -365,15 +465,21 @@ public sealed class RuntimePropertyHost : IRuntimePropertyHost, IFishWarehouseLi
         if (FindProperty(definition.PropertyCode) is not null)
             return RuntimePropertyHostResult.Failure(stage, $"Property code {definition.PropertyCode} is already registered.");
 
-        if (_networkManager.GetPrefabObjects<SinglePrefabObjects>(definition.RuntimeCollectionId, false) is not null)
+        if (_networkManager.GetPrefabObjects<SinglePrefabObjects>(definition.RuntimeCollectionId, false) is not null &&
+            !PreparedWarehouseMatches(_networkManager.GetPrefabObjects<SinglePrefabObjects>(definition.RuntimeCollectionId, false),
+                _guestManager == _networkManager ? _guestPrefab?.Network : null))
             return RuntimePropertyHostResult.Failure(stage, $"Runtime prefab collection {definition.RuntimeCollectionId} already exists.");
 
         _docksBefore = CaptureDocksIdentity(docksNetworkObject);
-        _root = new GameObject(definition.RootName);
-        _root.transform.SetPositionAndRotation(anchor.transform.position, anchor.transform.rotation);
-        _root.SetActive(false);
-        _networkObject = _root.AddComponent<NetworkObject>();
-        _property = _root.AddComponent<Property>();
+        var prefab = _guestPrefab ?? WarehouseNetworkPrefab.Create(definition, _anchor);
+        _root = prefab.Root;
+        _networkObject = prefab.Network;
+        _property = prefab.Property;
+        // Transfer the prepared object and collection to the normal host lifetime.
+        _bucket = _guestBucket;
+        _guestPrefab = null;
+        _guestManager = null;
+        _guestBucket = null;
 
         return null;
     }
@@ -381,9 +487,7 @@ public sealed class RuntimePropertyHost : IRuntimePropertyHost, IFishWarehouseLi
     private RuntimePropertyHostResult? StartIdentity(RuntimePropertyDefinition definition, ref string stage, bool propertyRegistered, bool networkRegistrationPassed, bool spawnPassed)
     {
         stage = "identity";
-        JsonUtility.FromJsonOverwrite(IdentityJson, _property);
-        if (!string.Equals(_property.PropertyCode, definition.PropertyCode, StringComparison.Ordinal) ||
-            !string.Equals(_property.PropertyName, definition.DisplayName, StringComparison.Ordinal))
+        if (!WarehouseNetworkPrefab.ApplyIdentity(_property, definition))
         {
             return FailAndCleanup(stage, "Serialized Property identity did not apply.", propertyRegistered, networkRegistrationPassed, spawnPassed);
         }
@@ -490,11 +594,49 @@ public sealed class RuntimePropertyHost : IRuntimePropertyHost, IFishWarehouseLi
     private void StartNetworkInitialization(ref string stage)
     {
         stage = "network-initialization";
+        var dockSlot = _dockSlot?.Invoke() == true;
+        if (dockSlot) PreparePropertyDisplay();
         _property.InitializeSaveable();
         _root.SetActive(true);
-        byte componentIndex = 0;
-        _networkObject.UpdateNetworkBehaviours(null, ref componentIndex);
+        // This beta's Awake also appends the pre-registered instance. Remove
+        // only that duplicate so teardown can still remove the sole entry.
+        if (dockSlot && SnapshotProperties(Property.Properties).Count(p => p == _property) == 2)
+            Property.Properties.Remove(_property);
+        WarehouseNetworkPrefab.UpdateBehaviours(_networkObject);
         _property.NetworkInitializeIfDisabled();
+    }
+
+    // 0.4.8f10 Property.Awake writes the map label and the Name and Price
+    // children even for a property that is never listed for sale. Keep these
+    // references under the inactive host so no vanilla listing is registered.
+    private void PreparePropertyDisplay()
+    {
+        // SetContentCulled enumerates this even when the custom property
+        // has no static objects for the native culling pass to hide.
+        _property.ObjectsToCull ??= new Il2CppReferenceArray<GameObject>(0L);
+
+        GameObject Child(Transform parent, string name)
+        {
+            var child = new GameObject(name);
+            child.SetActive(false);
+            child.transform.SetParent(parent, false);
+            return child;
+        }
+
+        // ReceiveOwned enables the point itself. Keep its parent inactive so
+        // the warehouse never asks the map to instantiate a vanilla UI icon.
+        var display = Child(_root.transform, "OC Property Display");
+        if (_property.PoI == null)
+            _property.PoI = Child(display.transform, "OC Property Label").AddComponent<Il2CppScheduleOne.Map.POI>();
+        if (_property.ForSaleSign != null) return;
+        var sign = Child(display.transform, "OC Property Details");
+        foreach (var name in new[] { "Name", "Price" })
+        {
+            var field = Child(sign.transform, name);
+            field.AddComponent<RectTransform>();
+            field.AddComponent<Il2CppTMPro.TextMeshPro>();
+        }
+        _property.ForSaleSign = sign;
     }
 
     private RuntimePropertyHostResult? StartNetworkRegistration(RuntimePropertyDefinition definition, ref string stage, bool propertyRegistered, ref bool networkRegistrationPassed, bool spawnPassed)
@@ -504,12 +646,15 @@ public sealed class RuntimePropertyHost : IRuntimePropertyHost, IFishWarehouseLi
         if (_bucket is null)
             return FailAndCleanup(stage, "Runtime prefab collection creation returned null.", propertyRegistered, networkRegistrationPassed, spawnPassed);
 
-        var beforeCount = ReadInt(() => _bucket.GetObjectCount());
-        _bucket.AddObject(_networkObject, true);
-        var afterCount = ReadInt(() => _bucket.GetObjectCount());
-        networkRegistrationPassed = afterCount > beforeCount;
-        if (!networkRegistrationPassed)
-            return FailAndCleanup(stage, "Runtime prefab registration did not increase the collection count.", propertyRegistered, networkRegistrationPassed, spawnPassed);
+        if (_prefabs.WarehouseRegistered)
+        {
+            if (!PreparedWarehouseMatches(_bucket, _networkObject))
+                return FailAndCleanup(stage, "Prepared warehouse prefab changed before spawn.", propertyRegistered, networkRegistrationPassed, spawnPassed);
+        }
+        else
+            _prefabs.RegisterWarehouse(new WarehouseNetworkPrefab.Registration(_bucket, _networkObject));
+        networkRegistrationPassed = true;
+        LogPrefabRegistration("host");
 
         return null;
     }
@@ -517,6 +662,7 @@ public sealed class RuntimePropertyHost : IRuntimePropertyHost, IFishWarehouseLi
     private RuntimePropertyHostResult StartSpawn(ref string stage, bool propertyRegistered, bool networkRegistrationPassed, ref bool spawnPassed)
     {
         stage = "spawn";
+        OcPeerObserverHold.AttachBeforeSpawn(_networkObject, "Warehouse");
         _serverManager.Spawn(_networkObject, null, _root.scene);
         var postSpawnNetworkObjectSpawned = Read(() => _networkObject.IsSpawned);
         var postSpawnNetworkObjectServerInitialized = Read(() => _networkObject.IsServerInitialized);
@@ -692,6 +838,7 @@ public sealed class RuntimePropertyHost : IRuntimePropertyHost, IFishWarehouseLi
             }
         }
 
+        _prefabs.ForgetWarehouse();
         var authoredUnchanged = _networkManager is null || _authoredCollection is null ||
             ReferenceEquals(_authoredCollection, _networkManager.SpawnablePrefabs);
         var docksUnchanged = true;

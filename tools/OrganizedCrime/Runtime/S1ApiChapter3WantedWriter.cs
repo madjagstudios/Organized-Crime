@@ -11,6 +11,8 @@ namespace OrganizedCrime.Runtime;
 /// </summary>
 public sealed class S1ApiChapter3WantedWriter : IChapter3WantedWriter
 {
+    public static IReadOnlyList<Native.NativeContract> Contracts => Native.NativeForcedWantedContracts.WantedWriter();
+
     private readonly Action<string> _warn;
     private bool _disposed;
 

@@ -301,7 +301,7 @@ public sealed class Release1PresentationPlannerTests
 
         var payment = quest.Entries[1];
         Assert.Equal(Release1DesiredEntryState.Active, payment.State);
-        Assert.Equal("Payment is on its way", payment.Text);
+        Assert.Equal("Delivery received. Save to process payment.", payment.Text);
         Assert.Null(payment.Marker);
     }
 
@@ -717,7 +717,7 @@ public sealed class Release1PresentationPlannerTests
         Assert.True(plan.Decision is null || !plan.Decision.Id.StartsWith("release1-rn-", StringComparison.Ordinal));
     }
 
-    // ---- Short Notice (Task 7) ----------------------------------------------------------------
+    // ---- Short Notice -------------------------------------------------------------------------
 
     [Fact]
     public void The_short_notice_offer_is_the_review_decision_prompt_and_is_never_also_a_message()
@@ -864,7 +864,7 @@ public sealed class Release1PresentationPlannerTests
         Assert.True(plan.Decision is null || !plan.Decision.Id.StartsWith("release1-sn-", StringComparison.Ordinal));
     }
 
-    // ---- Keep the Lights Off (Task 6) ----------------------------------------------------------
+    // ---- Keep the Lights Off -------------------------------------------------------------------
 
     [Fact]
     public void The_keep_the_lights_off_offer_is_the_review_decision_prompt_and_is_never_also_a_message()
@@ -1017,7 +1017,7 @@ public sealed class Release1PresentationPlannerTests
         Assert.True(plan.Decision is null || !plan.Decision.Id.StartsWith("release1-ktlo-", StringComparison.Ordinal));
     }
 
-    // ---- Task 5: the shutdown copy, and the assignment free Completed stage ------------------
+    // ---- The shutdown copy, and the assignment free Completed stage --------------------------
 
     [Fact]
     public void The_open_quest_entry_is_a_plain_string_with_no_format_placeholder()
@@ -1085,7 +1085,7 @@ public sealed class Release1PresentationPlannerTests
         Assert.All(satisfied.Entries, entry => Assert.Null(entry.Marker));
     }
 
-    // ---- The Envelope (Task 6) ----------------------------------------------------------------
+    // ---- The Envelope -------------------------------------------------------------------------
 
     [Fact]
     public void The_envelope_offer_is_the_review_decision_prompt_and_is_never_also_a_message()
@@ -1331,7 +1331,7 @@ public sealed class Release1PresentationPlannerTests
         Assert.True(plan.Decision is null || !plan.Decision.Id.StartsWith("release1-te-", StringComparison.Ordinal));
     }
 
-    // ---- OC-61 Task 5 Step 2: the closet copy table and the hq door marker --------------------
+    // ---- The closet copy table and the hq door marker -----------------------------------------
 
     [Fact]
     public void The_envelope_quest_has_exactly_one_entry_carrying_the_hq_door_marker_when_it_resolves()
@@ -1656,6 +1656,51 @@ public sealed class Release1PresentationPlannerTests
             custody ? Release1WrongAddressCardStage.InCustody : Release1WrongAddressCardStage.Active,
             "Status line.");
         return new Release1PresentationInputs(story, false, false, null, null, view, assignment, progress);
+    }
+
+    [Theory]
+    [InlineData(Release1NativeEffectPhase.Prepared)]
+    [InlineData(Release1NativeEffectPhase.Applied)]
+    [InlineData(Release1NativeEffectPhase.Committed)]
+    public void Reward_receipt_controls_the_next_offer_and_payment_message(Release1NativeEffectPhase phase)
+    {
+        var inputs = SatisfiedWrongAddressInputs();
+        var reward = new Release1NativeEffectJournalEntry("wa-reward", Release1MissionCatalog.WrongAddress,
+            1, "Reward", "family", "wallet", "1500", phase,
+            phase == Release1NativeEffectPhase.Prepared ? null : "receipt", 1,
+            phase == Release1NativeEffectPhase.Committed
+                ? Release1LogicalCorrelation.Create(PlayerId, Release1MissionCatalog.WrongAddress, 1,
+                    Release1TransitionKind.MissionCompleted, "wa-complete").Value : null);
+        var progress = WithSmallCourtesyState(inputs.Story!, Release1MissionState.Satisfied);
+        var story = progress with
+        {
+            NativeEffects = new[] { reward },
+            Missions = progress.Missions.Select(m => m.MissionKey == Release1MissionCatalog.RoomWithNoName
+                ? m with { State = Release1MissionState.Offered } : m).ToArray()
+        };
+        var plan = Release1PresentationPlanner.Build(inputs with
+        {
+            Story = story,
+            RoomWithNoName = RoomOfferView()
+        });
+        var entry = Assert.Single(plan.Quests).Entries[^1];
+        var journal = OfficeJournal.Read(new(story, null), null, 0, true, null);
+        if (phase != Release1NativeEffectPhase.Committed)
+        {
+            Assert.Equal(entry.Text, journal.Objective);
+            Assert.Equal("Wrong Address", journal.Title);
+            Assert.DoesNotContain(journal.Jobs, j => j.Title == "A Room With No Name");
+        }
+        else Assert.Equal("A Room With No Name", journal.Title);
+        bool saved = phase == Release1NativeEffectPhase.Committed;
+        Assert.Equal(saved, plan.Decision != null);
+        Assert.Equal(saved, plan.Messages.Any(m => m.Text.StartsWith("Received and paid")));
+        Assert.Equal(saved ? Release1DesiredEntryState.Complete : Release1DesiredEntryState.Active, entry.State);
+        if (!saved)
+        {
+            Assert.Null(entry.Marker);
+            Assert.Contains(phase == Release1NativeEffectPhase.Prepared ? "process payment" : "unlock the next job", entry.Text);
+        }
     }
 
     private static Release1PresentationInputs SatisfiedWrongAddressInputs(int attempt = 1)

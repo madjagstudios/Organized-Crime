@@ -7,6 +7,32 @@ namespace OrganizedCrime.Tests;
 public sealed class FishWarehousePropertyCapturePolicyTests
 {
     [Fact]
+    public void Only_a_matching_unowned_empty_capture_can_start_a_paid_handover_before_replay()
+    {
+        var cp = new FishWarehouseReplayCheckpoint("first", "slot", FishWarehouseReplayPhase.Captured,
+            "snapshot", "hash", 0, 0);
+        var empty = FishWarehouseSaveState.UnownedState() with { Replay = cp };
+        bool Allows(FishWarehouseSaveState state) => FishWarehousePropertyCapturePolicy.CanStartHandover(state, cp, true);
+        Assert.True(Allows(empty));
+        Assert.False(FishWarehousePropertyCapturePolicy.CanStartHandover(empty, cp, false));
+        Assert.False(FishWarehousePropertyCapturePolicy.CanStartHandover(empty, null, true));
+        Assert.False(Allows(empty with { Owned = true }));
+        Assert.False(Allows(empty with { Unlocked = true }));
+        Assert.False(Allows(empty with { EmployeeHomePlaced = true }));
+        Assert.False(Allows(empty with { UnsupportedEmployees = new[] { new FishWarehouseUnsupportedEmployeeRecord("one", "x", "x", "{}") } }));
+        foreach (var other in new[]
+        {
+            cp with { CapturedObjectCount = 1 }, cp with { CapturedEmployeeCount = 1 },
+            cp with { Phase = FishWarehouseReplayPhase.Failed }, cp with { Phase = FishWarehouseReplayPhase.RuntimeReady },
+            cp with { GenerationId = "other" }, cp with { SaveFolderKey = "different" }, cp with { SnapshotSha256 = "different" }
+        })
+        {
+            Assert.False(Allows(empty with { Replay = other }));
+            Assert.False(FishWarehousePropertyCapturePolicy.CanStartHandover(empty, other, true));
+        }
+    }
+
+    [Fact]
     public void Non_target_property_policy_returns_pass_through()
     {
         var decision = FishWarehousePropertyCapturePolicy.EvaluateLoad(

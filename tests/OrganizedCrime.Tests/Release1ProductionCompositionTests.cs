@@ -1,3 +1,5 @@
+using QueueFake = OrganizedCrime.Tests.TestKit.FakeCountingPhoneQueue;
+using ReaderFake = OrganizedCrime.Tests.TestKit.FakeUnlockedReader;
 using System.Linq;
 using System.Reflection;
 using OrganizedCrime.Model;
@@ -675,13 +677,12 @@ public sealed class Release1ProductionCompositionTests
         Assert.Null(repository.StoredState);
     }
 
-    // Task 6: the production composition never reaches into the shared window engine or reads
-    // production activity directly; the mission service owns both, and this composition only ever
-    // calls through Release1KeepTheLightsOffComposition/Service.
+    // The production composition never reaches into the shared window engine or reads production
+    // activity directly. The mission service owns both, and this composition only calls
+    // Release1KeepTheLightsOffComposition and its service.
     //
-    // OC-73 Task 5: the production composition also never mentions Chief Campbell. He is composed
-    // beside it in Mod.cs (Release1ChiefComposition), never inside it, so the mission ladder, the
-    // Standing table and the quest projection this file owns stay entirely untouched by him.
+    // It never mentions Chief Campbell either. Release1ChiefComposition is composed beside it, so
+    // the missions, the Standing table and the quests stay untouched by him.
     [Fact]
     public void The_composition_never_reaches_the_shared_window_engine_or_the_production_read_directly()
     {
@@ -726,24 +727,6 @@ public sealed class Release1ProductionCompositionTests
             snapshot = Snapshot;
             return Release1StoryHostContextReadStatus.Ready;
         }
-    }
-
-    private sealed class ReaderFake : IRelease1PostBenziesUnlockReader
-    {
-        private readonly Release1StoryHostContextSnapshot _context;
-        public ReaderFake(Release1StoryHostContextSnapshot context) => _context = context;
-        public Release1PostBenziesUnlockReadStatus TryRead(out Release1PostBenziesUnlockSnapshot snapshot)
-        {
-            snapshot = new(_context, Release1CartelStatus.Defeated);
-            return Release1PostBenziesUnlockReadStatus.Unlocked;
-        }
-    }
-
-    private sealed class QueueFake : IRelease1PhoneCallQueue
-    {
-        public int Invocations { get; private set; }
-        public bool IsAvailable(Release1PhoneCallRequest request) => true;
-        public void Invoke(Release1PhoneCallRequest request) => Invocations++;
     }
 
     private sealed class RepositoryFake : IRelease1StoryRepository, IRelease1StorySaveFolderBoundRepository

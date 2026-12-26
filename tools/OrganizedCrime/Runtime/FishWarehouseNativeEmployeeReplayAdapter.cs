@@ -13,6 +13,8 @@ namespace OrganizedCrime.Runtime;
 
 public sealed class FishWarehouseNativeEmployeeReplayAdapter : IFishWarehouseNativeEmployeeReplayAdapter
 {
+    public static IReadOnlyList<Native.NativeContract> Contracts => Native.NativeWarehouseContracts.FishWarehouseNativeEmployeeReplayAdapter();
+
     private readonly PropertyData _propertyData;
     private readonly Property _property;
     private readonly EmployeeManager? _employeeManager;
@@ -146,9 +148,9 @@ public sealed class FishWarehouseNativeEmployeeReplayAdapter : IFishWarehouseNat
     }
 
     // Resolves a live employee of any of the four native types. Packager is
-    // attempted first so the established path resolves exactly as before;
-    // each attempt is exception-safe because a wrong-type registry lookup
-    // may return null or throw depending on the registry state.
+    // attempted first so the established path is unchanged; each attempt is
+    // exception-safe because a wrong-type registry lookup may return null
+    // or throw depending on the registry state.
     private static bool TryResolveEmployee(
         string savedGuid,
         out UnityEngine.Object? employee,
@@ -361,7 +363,7 @@ public sealed class FishWarehouseNativeEmployeeReplayAdapter : IFishWarehouseNat
 
         // Preserved records have no typed payload; their RawJson carries the
         // same employee record, so the configuration is read from it instead.
-        // A present-but-mismatched typed payload still fails, as before.
+        // A present-but-mismatched typed payload still fails.
         string contentsJson;
         if (HasTypedPayload(descriptor))
         {

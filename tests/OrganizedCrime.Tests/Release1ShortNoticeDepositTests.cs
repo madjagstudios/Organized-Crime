@@ -45,7 +45,7 @@ public sealed class Release1ShortNoticeDepositTests
         // two, so PerUnit can no longer be confirmed against it and must block rather than assume
         // agreement and pay out an unverified amount. Only PerStack (the frozen production reading)
         // can pay on a full consumption; see Exactly_N_in_one_slot_consumes_N_and_pays above.
-        var repository = new Release1ShortNoticeHarness.FakeRepository();
+        var repository = new global::OrganizedCrime.Tests.TestKit.FakeStoryRepository();
         var world = new Release1ShortNoticeHarness.FakeWorld { SlotValueSimulation = Release1ShortNoticeValueConvention.PerUnit };
         using var harness = Release1ShortNoticeHarness.Active(repository, world, valueConvention: Release1ShortNoticeValueConvention.PerUnit);
         var assignment = harness.Assignment;
@@ -63,7 +63,7 @@ public sealed class Release1ShortNoticeDepositTests
     [Fact]
     public void The_same_case_under_the_per_stack_convention_pays_the_stack_value_at_one_hundred_and_seventy_five_percent()
     {
-        var repository = new Release1ShortNoticeHarness.FakeRepository();
+        var repository = new global::OrganizedCrime.Tests.TestKit.FakeStoryRepository();
         var world = new Release1ShortNoticeHarness.FakeWorld { SlotValueSimulation = Release1ShortNoticeValueConvention.PerStack };
         using var harness = Release1ShortNoticeHarness.Active(repository, world, valueConvention: Release1ShortNoticeValueConvention.PerStack);
         var assignment = harness.Assignment;
@@ -83,7 +83,7 @@ public sealed class Release1ShortNoticeDepositTests
     [InlineData(Release1ShortNoticeValueConvention.PerStack)]
     public void A_surplus_slot_consumes_exactly_N_and_leaves_the_surplus(Release1ShortNoticeValueConvention convention)
     {
-        var repository = new Release1ShortNoticeHarness.FakeRepository();
+        var repository = new global::OrganizedCrime.Tests.TestKit.FakeStoryRepository();
         var world = new Release1ShortNoticeHarness.FakeWorld { SlotValueSimulation = convention };
         using var harness = Release1ShortNoticeHarness.Active(repository, world, valueConvention: convention);
         var assignment = harness.Assignment;
@@ -170,7 +170,7 @@ public sealed class Release1ShortNoticeDepositTests
     [InlineData(Release1ShortNoticeValueConvention.PerStack)]
     public void A_post_value_that_contradicts_the_frozen_convention_blocks_the_effect_and_pays_nothing(Release1ShortNoticeValueConvention convention)
     {
-        var repository = new Release1ShortNoticeHarness.FakeRepository();
+        var repository = new global::OrganizedCrime.Tests.TestKit.FakeStoryRepository();
         var world = new Release1ShortNoticeHarness.FakeWorld { SlotValueSimulation = convention };
         using var harness = Release1ShortNoticeHarness.Active(repository, world, valueConvention: convention);
         var assignment = harness.Assignment;
@@ -264,7 +264,7 @@ public sealed class Release1ShortNoticeDepositTests
     [Fact]
     public void A_reconstructed_service_from_the_persisted_sidecar_consumes_nothing_further_and_pays_nothing_further()
     {
-        var repository = new Release1ShortNoticeHarness.FakeRepository();
+        var repository = new global::OrganizedCrime.Tests.TestKit.FakeStoryRepository();
         var world = new Release1ShortNoticeHarness.FakeWorld();
         using (var first = Release1ShortNoticeHarness.Active(repository, world))
         {
@@ -286,7 +286,7 @@ public sealed class Release1ShortNoticeDepositTests
     [Fact]
     public void A_quit_without_saving_after_deposit_reverts_and_the_next_pass_pays_exactly_once()
     {
-        var repository = new Release1ShortNoticeHarness.FakeRepository();
+        var repository = new global::OrganizedCrime.Tests.TestKit.FakeStoryRepository();
         var world = new Release1ShortNoticeHarness.FakeWorld();
         Release1ShortNoticeAssignment assignment;
         float cashBaseline;
@@ -439,7 +439,7 @@ public sealed class Release1ShortNoticeDepositTests
         Assert.False(harness.World.IsLocked);
 
         // Path 2: the quantity mutation itself throws.
-        var repository2 = new Release1ShortNoticeHarness.FakeRepository();
+        var repository2 = new global::OrganizedCrime.Tests.TestKit.FakeStoryRepository();
         var world2 = new Release1ShortNoticeHarness.FakeWorld();
         using var harness2 = Release1ShortNoticeHarness.Active(repository2, world2);
         var assignment2 = harness2.Assignment;
@@ -449,7 +449,7 @@ public sealed class Release1ShortNoticeDepositTests
         Assert.False(world2.IsLocked);
 
         // Path 3: the post-mutation read comes back mismatched.
-        var repository3 = new Release1ShortNoticeHarness.FakeRepository();
+        var repository3 = new global::OrganizedCrime.Tests.TestKit.FakeStoryRepository();
         var world3 = new Release1ShortNoticeHarness.FakeWorld();
         using var harness3 = Release1ShortNoticeHarness.Active(repository3, world3);
         var assignment3 = harness3.Assignment;

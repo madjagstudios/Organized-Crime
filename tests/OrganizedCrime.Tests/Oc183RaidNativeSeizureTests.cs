@@ -12,6 +12,8 @@ using Xunit;
 
 namespace OrganizedCrime.Tests;
 
+// Swaps the shared log sink, so it can't run beside other tests.
+[Collection("OC-151 composition scope")]
 public sealed class Oc183RaidNativeSeizureTests
 {
     [Theory]
@@ -130,10 +132,11 @@ public sealed class Oc183RaidNativeSeizureTests
     }
 
     [Fact]
-    public void Installed_321_AddQuantity_IL_calls_ChangeQuantity_with_false_and_Quantity_forwards_native()
+    public void Supported_AddQuantity_IL_calls_ChangeQuantity_with_false_and_Quantity_forwards_native()
     {
         var type = typeof(ItemSlotInstance);
-        Assert.Equal(new Version(3, 2, 1, 0), type.Assembly.GetName().Version);
+        Assert.Contains(type.Assembly.GetName().Version,
+            new[] { new Version(3, 2, 1, 0), new Version(3, 3, 0, 0) });
         var method = type.GetMethod("AddQuantity", new[] { typeof(int) })!;
         var il = method.GetMethodBody()!.GetILAsByteArray()!;
         // ldc.i4.0 immediately precedes callvirt ChangeQuantity(int,bool).
@@ -149,7 +152,10 @@ public sealed class Oc183RaidNativeSeizureTests
         Assert.Equal(typeof(ItemSlot), target.DeclaringType); Assert.Equal("get_Quantity", target.Name);
         Assert.NotNull(typeof(StorageEntity).GetMethod("SetItemSlotQuantity", new[] { typeof(int), typeof(int) }));
         Assert.True(typeof(BuildableItem).GetProperty("HasChanged")!.CanWrite);
-        Assert.NotNull(typeof(BuildableItem).GetMethod("WriteData", new[] { typeof(string) }));
+        Assert.Equal(typeof(Il2CppScheduleOne.Persistence.Datas.DynamicSaveData),
+            typeof(BuildableItem).GetMethod("GetSaveData", Type.EmptyTypes)?.ReturnType);
+        Assert.Equal(typeof(Il2CppSystem.Collections.Generic.List<string>),
+            typeof(Il2CppScheduleOne.Persistence.ISaveable).GetMethod("WriteData", new[] { typeof(string) })?.ReturnType);
         Assert.Equal(Enum.GetNames(typeof(EQuality)), Enum.GetNames(typeof(S1API.Products.ProductInstance).GetProperty("Quality")!.PropertyType));
     }
 

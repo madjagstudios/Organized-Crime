@@ -1,3 +1,4 @@
+using UnboundRepository = OrganizedCrime.Tests.TestKit.FakeUnboundChapter3Repository;
 using System.Reflection;
 using OrganizedCrime.Model;
 using OrganizedCrime.Persistence;
@@ -20,7 +21,7 @@ public sealed class Chapter3LifecycleSequenceTests
         var calls = new List<string>();
         var context = new FakeContext(calls);
         var repository = new FakeRepository(calls);
-        var service = new Chapter3RuntimeService(context, repository, new FakeGate(), new FakeClock());
+        var service = new Chapter3RuntimeService(context, repository, new FakeGate(), new LifecycleDay11Clock());
 
         var preLoad = service.OnPreLoad();
         var load = service.OnLoadComplete();
@@ -45,7 +46,7 @@ public sealed class Chapter3LifecycleSequenceTests
     {
         var context = new FakeContext();
         var repository = new FakeRepository();
-        var service = new Chapter3RuntimeService(context, repository, new FakeGate(), new FakeClock());
+        var service = new Chapter3RuntimeService(context, repository, new FakeGate(), new LifecycleDay11Clock());
 
         var preLoad = service.OnPreLoad();
         var preLoadRepeat = service.OnPreLoad();
@@ -79,7 +80,7 @@ public sealed class Chapter3LifecycleSequenceTests
     public void Save_complete_without_save_start_is_a_noop_and_save_start_while_detached_is_inactive()
     {
         var repository = new FakeRepository();
-        var service = new Chapter3RuntimeService(new FakeContext(), repository, new FakeGate(), new FakeClock());
+        var service = new Chapter3RuntimeService(new FakeContext(), repository, new FakeGate(), new LifecycleDay11Clock());
 
         var saveComplete = service.OnSaveComplete();
         Assert.Equal(Chapter3RuntimeRejectReason.None, saveComplete.RejectReason);
@@ -98,7 +99,7 @@ public sealed class Chapter3LifecycleSequenceTests
     {
         var context = new FakeContext();
         var repository = new FakeRepository();
-        var service = new Chapter3RuntimeService(context, repository, new FakeGate(), new FakeClock());
+        var service = new Chapter3RuntimeService(context, repository, new FakeGate(), new LifecycleDay11Clock());
         service.OnPreLoad();
         service.OnLoadComplete();
 
@@ -119,7 +120,7 @@ public sealed class Chapter3LifecycleSequenceTests
     public void Arthur_is_armed_before_the_repeated_load_guard()
     {
         var context = new FakeContext();
-        var service = new Chapter3RuntimeService(context, new FakeRepository(), new FakeGate(), new FakeClock())
+        var service = new Chapter3RuntimeService(context, new FakeRepository(), new FakeGate(), new LifecycleDay11Clock())
         {
             ArthurWorld = new FakeArthurWorld()
         };
@@ -147,7 +148,7 @@ public sealed class Chapter3LifecycleSequenceTests
         var world = new FakeArthurWorld { HasAuthority = false };
         var context = new FakeContext { Status = Release1StoryHostContextReadStatus.NotAuthoritative };
         var logs = new List<string>();
-        var service = new Chapter3RuntimeService(context, new FakeRepository(), new FakeGate(), new FakeClock(), logs.Add)
+        var service = new Chapter3RuntimeService(context, new FakeRepository(), new FakeGate(), new LifecycleDay11Clock(), logs.Add)
         {
             ArthurWorld = world
         };
@@ -185,7 +186,7 @@ public sealed class Chapter3LifecycleSequenceTests
     public void Client_poll_keeps_an_arm_pending_without_any_pump_or_visit_side_effects()
     {
         var world = new FakeArthurWorld { HasAuthority = false };
-        var service = new Chapter3RuntimeService(new FakeContext(), new FakeRepository(), new FakeGate(), new FakeClock());
+        var service = new Chapter3RuntimeService(new FakeContext(), new FakeRepository(), new FakeGate(), new LifecycleDay11Clock());
         var pump = ArthurPump(service);
         pump.BeginAfterLoad();
 
@@ -212,7 +213,7 @@ public sealed class Chapter3LifecycleSequenceTests
     {
         var world = new FakeArthurWorld { HasAuthority = false };
         var logs = new List<string>();
-        var service = new Chapter3RuntimeService(new FakeContext(), new FakeRepository(), new FakeGate(), new FakeClock(), logs.Add)
+        var service = new Chapter3RuntimeService(new FakeContext(), new FakeRepository(), new FakeGate(), new LifecycleDay11Clock(), logs.Add)
         {
             ArthurWorld = world
         };
@@ -249,7 +250,7 @@ public sealed class Chapter3LifecycleSequenceTests
     [Fact]
     public void Disposed_service_does_not_arm_arthur()
     {
-        var service = new Chapter3RuntimeService(new FakeContext(), new FakeRepository(), new FakeGate(), new FakeClock());
+        var service = new Chapter3RuntimeService(new FakeContext(), new FakeRepository(), new FakeGate(), new LifecycleDay11Clock());
         service.OnPreLoad();
         service.OnLoadComplete();
         var pump = ArthurPump(service);
@@ -266,7 +267,7 @@ public sealed class Chapter3LifecycleSequenceTests
     public void PreLoad_aborts_a_beating_before_state_clears()
     {
         var logs = new List<string>();
-        var service = new Chapter3RuntimeService(new FakeContext(), new FakeRepository(), new FakeGate(), new FakeClock(), logs.Add);
+        var service = new Chapter3RuntimeService(new FakeContext(), new FakeRepository(), new FakeGate(), new LifecycleDay11Clock(), logs.Add);
         service.OnPreLoad();
         service.OnLoadComplete();
         Assert.NotNull(service.State);
@@ -303,7 +304,7 @@ public sealed class Chapter3LifecycleSequenceTests
     {
         const string garbage = "{ this is not valid chapter 3 json";
         var repository = new FakeRepository { LoadFailureContents = garbage };
-        var service = new Chapter3RuntimeService(new FakeContext(), repository, new FakeGate(), new FakeClock());
+        var service = new Chapter3RuntimeService(new FakeContext(), repository, new FakeGate(), new LifecycleDay11Clock());
 
         service.OnPreLoad();
         var load = service.OnLoadComplete();
@@ -340,7 +341,7 @@ public sealed class Chapter3LifecycleSequenceTests
         {
             BoundSaveFolder = Path.Combine(Path.GetTempPath(), "oc-148-other-save-folder")
         };
-        var service = new Chapter3RuntimeService(new FakeContext(), repository, new FakeGate(), new FakeClock());
+        var service = new Chapter3RuntimeService(new FakeContext(), repository, new FakeGate(), new LifecycleDay11Clock());
         service.OnPreLoad();
 
         var mismatch = service.OnLoadComplete();
@@ -351,7 +352,7 @@ public sealed class Chapter3LifecycleSequenceTests
 
         var cased = SwapFirstLetterCase(Path.GetFullPath(Path.GetTempPath()));
         var matching = new FakeRepository { BoundSaveFolder = cased };
-        var matchingService = new Chapter3RuntimeService(new FakeContext(), matching, new FakeGate(), new FakeClock());
+        var matchingService = new Chapter3RuntimeService(new FakeContext(), matching, new FakeGate(), new LifecycleDay11Clock());
         matchingService.OnPreLoad();
 
         var match = matchingService.OnLoadComplete();
@@ -367,7 +368,7 @@ public sealed class Chapter3LifecycleSequenceTests
         {
             Stored = new Chapter3State("76561190000000002", Chapter3Phase.NotStarted, null, 11, 5)
         };
-        var service = new Chapter3RuntimeService(new FakeContext(), repository, new FakeGate(), new FakeClock());
+        var service = new Chapter3RuntimeService(new FakeContext(), repository, new FakeGate(), new LifecycleDay11Clock());
         service.OnPreLoad();
 
         var result = service.OnLoadComplete();
@@ -381,7 +382,7 @@ public sealed class Chapter3LifecycleSequenceTests
     public void Context_pending_and_not_authoritative_do_not_quarantine_and_ready_recovers()
     {
         var context = new FakeContext { Status = Release1StoryHostContextReadStatus.Pending };
-        var service = new Chapter3RuntimeService(context, new FakeRepository(), new FakeGate(), new FakeClock());
+        var service = new Chapter3RuntimeService(context, new FakeRepository(), new FakeGate(), new LifecycleDay11Clock());
         service.OnPreLoad();
 
         var pending = service.OnLoadComplete();
@@ -403,7 +404,7 @@ public sealed class Chapter3LifecycleSequenceTests
     public void Context_and_factory_faults_quarantine()
     {
         var throwingContext = new FakeContext { ThrowOnRead = true };
-        var contextFaulted = new Chapter3RuntimeService(throwingContext, new FakeRepository(), new FakeGate(), new FakeClock());
+        var contextFaulted = new Chapter3RuntimeService(throwingContext, new FakeRepository(), new FakeGate(), new LifecycleDay11Clock());
         contextFaulted.OnPreLoad();
         var contextResult = contextFaulted.OnLoadComplete();
         Assert.Equal(Chapter3RuntimeRejectReason.ContextFaulted, contextResult.RejectReason);
@@ -413,7 +414,7 @@ public sealed class Chapter3LifecycleSequenceTests
             new FakeContext(),
             (Func<string, IChapter3Repository>)(_ => throw new InvalidOperationException("factory boom")),
             new FakeGate(),
-            new FakeClock());
+            new LifecycleDay11Clock());
         throwingFactory.OnPreLoad();
         var factoryResult = throwingFactory.OnLoadComplete();
         Assert.Equal(Chapter3RuntimeRejectReason.RepositoryFaulted, factoryResult.RejectReason);
@@ -424,7 +425,7 @@ public sealed class Chapter3LifecycleSequenceTests
             new FakeContext(),
             (Func<string, IChapter3Repository>)(_ => null!),
             new FakeGate(),
-            new FakeClock());
+            new LifecycleDay11Clock());
         nullFactory.OnPreLoad();
         var nullResult = nullFactory.OnLoadComplete();
         Assert.Equal(Chapter3RuntimeRejectReason.RepositoryFaulted, nullResult.RejectReason);
@@ -435,13 +436,13 @@ public sealed class Chapter3LifecycleSequenceTests
     public void Repository_load_fault_and_unbound_repository_quarantine()
     {
         var repository = new FakeRepository { ThrowOnLoad = true };
-        var service = new Chapter3RuntimeService(new FakeContext(), repository, new FakeGate(), new FakeClock());
+        var service = new Chapter3RuntimeService(new FakeContext(), repository, new FakeGate(), new LifecycleDay11Clock());
         service.OnPreLoad();
         var loadFault = service.OnLoadComplete();
         Assert.Equal(Chapter3RuntimeRejectReason.RepositoryFaulted, loadFault.RejectReason);
         Assert.Equal(Chapter3RuntimePhase.Quarantined, service.Phase);
 
-        var unbound = new Chapter3RuntimeService(new FakeContext(), new UnboundRepository(), new FakeGate(), new FakeClock());
+        var unbound = new Chapter3RuntimeService(new FakeContext(), new UnboundRepository(), new FakeGate(), new LifecycleDay11Clock());
         unbound.OnPreLoad();
         var unboundResult = unbound.OnLoadComplete();
         Assert.Equal(Chapter3RuntimeRejectReason.RepositoryUnbound, unboundResult.RejectReason);
@@ -452,7 +453,7 @@ public sealed class Chapter3LifecycleSequenceTests
     public void SaveComplete_update_failure_and_throw_quarantine()
     {
         var failing = new FakeRepository { FailUpdates = true };
-        var failingService = new Chapter3RuntimeService(new FakeContext(), failing, new FakeGate(), new FakeClock());
+        var failingService = new Chapter3RuntimeService(new FakeContext(), failing, new FakeGate(), new LifecycleDay11Clock());
         failingService.OnPreLoad();
         failingService.OnLoadComplete();
         failingService.OnSaveStart();
@@ -461,7 +462,7 @@ public sealed class Chapter3LifecycleSequenceTests
         Assert.Equal(Chapter3RuntimePhase.Quarantined, failingService.Phase);
 
         var throwing = new FakeRepository { ThrowOnUpdate = true };
-        var throwingService = new Chapter3RuntimeService(new FakeContext(), throwing, new FakeGate(), new FakeClock());
+        var throwingService = new Chapter3RuntimeService(new FakeContext(), throwing, new FakeGate(), new LifecycleDay11Clock());
         throwingService.OnPreLoad();
         throwingService.OnLoadComplete();
         throwingService.OnSaveStart();
@@ -556,15 +557,6 @@ public sealed class Chapter3LifecycleSequenceTests
         }
     }
 
-    private sealed class UnboundRepository : IChapter3Repository
-    {
-        public Chapter3StoreLoadResult Load() =>
-            new(true, Chapter3StoreLoadStatus.Empty, Chapter3SaveEnvelope.CreateEmpty(), Chapter3StoreFailureReason.None, "Fake empty sidecar.");
-
-        public Chapter3StoreUpdateResult Update(Chapter3State? state) =>
-            new(true, Chapter3StoreUpdateStatus.Updated, null, Chapter3StoreFailureReason.None, "Fake stored.");
-    }
-
     private sealed class FakeGate : IChapter3StoryGate
     {
         public bool Satisfied { get; set; } = true;
@@ -572,7 +564,7 @@ public sealed class Chapter3LifecycleSequenceTests
     }
 
     #pragma warning disable CS0067
-    private sealed class FakeClock : IChapter3DayClock
+    private sealed class LifecycleDay11Clock : IChapter3DayClock
     {
         public int ElapsedDays { get; set; } = 11;
         public event Action? DayPassed;

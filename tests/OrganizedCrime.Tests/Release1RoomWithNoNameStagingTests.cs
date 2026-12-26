@@ -142,7 +142,7 @@ public sealed class Release1RoomWithNoNameStagingTests
     [Fact]
     public void Staging_and_custody_revert_with_an_unsaved_quit()
     {
-        var repository = new Release1RoomWithNoNameHarness.FakeRepository();
+        var repository = new global::OrganizedCrime.Tests.TestKit.FakeStoryRepository();
         var world = new Release1RoomWithNoNameHarness.FakeWorld();
         using (var first = Release1RoomWithNoNameHarness.Active(repository, world))
         {

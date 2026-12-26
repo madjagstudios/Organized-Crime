@@ -15,7 +15,7 @@ using NativeVehicleRoute = Il2CppScheduleOne.NPCs.Behaviour.VehiclePatrolRoute;
 namespace OrganizedCrime.Runtime;
 
 /// <summary>
-/// OC-118. The native law gates behind Campbell's protection retainer: nine Harmony prefixes,
+/// The native law gates behind Campbell's protection retainer: nine Harmony prefixes,
 /// each a provider read, a gate-state decision, and a boolean, every one failing open to vanilla
 /// behaviour. The decision core is <see cref="Release1ProtectionGateState"/> (covered on the host,
 /// per gate); this file only adapts native calls into it:
@@ -23,7 +23,7 @@ namespace OrganizedCrime.Runtime;
 /// <item><c>LawManager.PoliceCalled</c>: dropped when the reported player is the local, protected
 /// player. The dispatch and the search-position record inside never run for him; other players
 /// are unaffected, and the officer-vision escalation paths are untouched.</item>
-/// <item><c>CallPoliceBehaviour.IsTargetValid</c> (owner run fix): a civilian's own phone call
+/// <item><c>CallPoliceBehaviour.IsTargetValid</c>: a civilian's own phone call
 /// sets Investigating and adds the crime before PoliceCalled, so for the protected local player
 /// the call's target reads invalid and the behaviour backs out through its own path.</item>
 /// <item><c>PatrolInstance.StartPatrol</c> and <c>LawManager.StartFootpatrol</c>: about half the
@@ -53,6 +53,8 @@ namespace OrganizedCrime.Runtime;
 /// </summary>
 internal static class Release1ProtectionGatePatch
 {
+    public static IReadOnlyList<Native.NativeContract> Contracts => Native.NativeStoryContracts.Release1ProtectionGatePatch();
+
     private static bool _patched;
 
     public static bool Apply(HarmonyLib.Harmony harmony, Action<string>? log = null)
@@ -136,8 +138,8 @@ internal static class Release1ProtectionGatePatch
         }
     }
 
-    // OC-118 owner run: a civilian's phone call on the protected local player reads as an invalid
-    // target, so FinalizeCall never sets Investigating or adds the crime, and the caller gives up.
+    // A civilian's phone call on the protected local player reads as an invalid target, so
+    // FinalizeCall never sets Investigating or adds the crime, and the caller gives up.
     private static bool CallPoliceTargetPrefix(NativeCallPoliceBehaviour __instance, ref bool __result)
     {
         try

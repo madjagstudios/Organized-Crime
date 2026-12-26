@@ -1,8 +1,5 @@
-// OC-151: the production engine adapters. News up the real S1API/Il2Cpp adapters,
-// reads the real MelonLoader preferences, applies the real Harmony patches through
-// the mod's Harmony instance, and subscribes the real S1API lifecycle events. Every
-// call mirrors the Mod.cs line it replaces, with the same instance, arguments and
-// order. This file is engine-bound and is NOT linked into the test project.
+// The real engine adapters: S1API and Il2Cpp objects, MelonLoader preferences, Harmony patches and
+// S1API lifecycle events. Needs the game's assemblies, so it isn't linked into the test project.
 using Il2CppScheduleOne.GameTime;
 using OrganizedCrime.Model;
 using Il2CppScheduleOne.Persistence;
@@ -15,6 +12,8 @@ namespace OrganizedCrime.Runtime.Composition;
 
 internal sealed class MelonEngineAdapters : IOcEngineAdapters
 {
+    public static IReadOnlyList<Native.NativeContract> Contracts => Native.NativeCompositionContracts.MelonEngineAdapters();
+
     private readonly HarmonyLib.Harmony _harmony;
     private readonly Action<string> _warn;
     private readonly Action<bool>? _configureDiagnostics;
@@ -27,6 +26,8 @@ internal sealed class MelonEngineAdapters : IOcEngineAdapters
     }
 
     public IList<string>? CompositionTrace => null;
+
+    public IEnumerable<Native.NativeLiveProbe> ReadNativeProbes() => Native.NativeLiveProbeReaders.Create();
 
     public bool ReadOwnerQaKeys()
     {
@@ -41,7 +42,44 @@ internal sealed class MelonEngineAdapters : IOcEngineAdapters
     public Release1PresentationMode ReadPresentationMode() => Release1PresentationModePreference.Read();
     public Release1QuestPersistencePolicy ReadQuestPolicy() => Release1QuestPersistencePolicyPreference.Read();
 
+    public Multiplayer.IOcPeerSession CreatePeerSession(Multiplayer.OcPrefabRegistry prefabs) =>
+        new Multiplayer.OcPeerNetworkSession(prefabs, typeof(OrganizedCrimeMod).Assembly.GetCustomAttributes(typeof(MelonLoader.MelonInfoAttribute), false).Cast<MelonLoader.MelonInfoAttribute>().Single().Version);
+
+    public string ReadPeerRole() => Multiplayer.WarehouseNetworkPrefab.ReadPeerRole();
     public bool IsHost() => FishNetHostGate.IsHostNow();
+
+    public IChapter4Waterfront CreateWaterfront(Action<string> log) => new Chapter4Waterfront(log, IsHost);
+    public FederalRaidScene CreateFederalRaids(OcOfficerRosterService roster, Action<string> log) =>
+        new(roster, Chapter4DockWorld.Hires, log);
+
+    private string? SoloSave()
+    {
+        var folder = ActiveSaveFolder();
+        return folder != null && Chapter4Site.CanUseSlot(folder, FederalRaidScene.SoloHost) ? folder : null;
+    }
+
+    public Func<Chapter4Site?> CreateDockReader(Action<string> log)
+    {
+        // Composition runs at the main menu. Bind a fresh inventory adapter
+        // on a slot change, so a retained reference still rejects other saves.
+        Chapter4DockWorld? world = null;
+        string? bound = null;
+        return () =>
+        {
+            var current = SoloSave();
+            if (current == null)
+            {
+                world = null;
+                return null;
+            }
+            if (world == null || !Chapter4Site.SameSlot(bound, current))
+            {
+                bound = current;
+                world = new Chapter4DockWorld(current, SoloSave, log);
+            }
+            return world.Read();
+        };
+    }
     public float DeltaTime() => Time.deltaTime;
 
     public string? ActiveSaveFolder()
@@ -95,9 +133,9 @@ internal sealed class MelonEngineAdapters : IOcEngineAdapters
         new S1ApiChapter3BeatProbeWorld(warn, isHost);
     public IChapter3BeatingWorld CreateBeatingWorld(Action<string> warn, Func<bool> isHost) =>
         new S1ApiChapter3BeatingWorld(warn, isHost);
-    public IOcOfficerWorld CreateOfficerWorld(Action<string>? warn)
+    public IOcOfficerWorld CreateOfficerWorld(Action<string>? warn, Multiplayer.OcPrefabRegistry prefabs)
     {
-        return new Il2CppOcOfficerWorld(warn);
+        return new Il2CppOcOfficerWorld(warn, prefabs);
     }
     public IDisposable CreateOvernightLine(Chapter3RuntimeService service, Action<string>? log) =>
         new Chapter3OvernightLineAdapter(service, log);
@@ -138,7 +176,8 @@ internal sealed class MelonEngineAdapters : IOcEngineAdapters
     public IChapter3PursuitHold CreatePursuitHold(Action<string> warn) =>
         new S1ApiChapter3PursuitHold(warn);
 
-    public IFishWarehousePropertyHost CreatePropertyHost() => new RuntimePropertyHost();
+    public IFishWarehousePropertyHost CreatePropertyHost(Multiplayer.OcPrefabRegistry prefabs) =>
+        new RuntimePropertyHost(prefabs, () => SoloSave() != null);
     public ILocalPressureRuntimeHostAdapter CreateLawHostAdapter(Action<string>? log) =>
         new LocalPressureHostLifecycleAdapter(log);
 
@@ -176,6 +215,7 @@ internal sealed class MelonEngineAdapters : IOcEngineAdapters
         Release1ProtectionGateState.Today = today;
     }
 
+    public void ClearLockdownForLoad() => Release1LockdownGatePatch.ClearForLoad();
     public void ResetLockdownGate() => Release1LockdownGatePatch.Reset();
     public void ResetProtectionGate() => Release1ProtectionGateState.Reset();
     public void ResetHqStorageLoad() => SyndicateHqStorageLoadPatch.Reset();

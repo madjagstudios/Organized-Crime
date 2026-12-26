@@ -6,6 +6,8 @@ namespace OrganizedCrime.Runtime;
 
 public static class PoliceCustodyPatch
 {
+    public static global::System.Collections.Generic.IReadOnlyList<global::OrganizedCrime.Runtime.Native.NativeContract> Contracts => global::OrganizedCrime.Runtime.Native.NativePoliceHqContracts.PoliceCustodyPatch();
+
     public const string TargetMethodName = "RpcLogic___Arrest_Server_2166136261";
     public static IReadOnlyList<string> DeclaredTargetNames { get; } = new[] { TargetMethodName };
 

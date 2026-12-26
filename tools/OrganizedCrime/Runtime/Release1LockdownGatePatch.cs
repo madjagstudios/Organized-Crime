@@ -9,8 +9,7 @@ namespace OrganizedCrime.Runtime;
 /// <summary>
 /// OC-73 lockdown gate. Owner QA harness, gate key End, OwnerQaKeys only. Forces the native curfew
 /// manager to hold curfew active at any hour, so police treat the player as a curfew violator around
-/// the clock, the same genuine arrest on sight path a real curfew violation uses (see
-/// docs/research/2026-09-05-curfew-seam-notes.md). Built against
+/// the clock, the same genuine arrest on sight path a real curfew violation uses. Built against
 /// <see cref="Il2CppScheduleOne.Law.CurfewManager"/>, whose IsCurrentlyActive and IsHardCurfewActive
 /// setters are in fact public C# wrappers (the Protected text in the IL2CPP metadata pointer field
 /// names describes the original native accessor, not the generated wrapper), reached here through
@@ -19,8 +18,7 @@ namespace OrganizedCrime.Runtime;
 /// Assembly-CSharp.dll and which AccessTools.Method resolves either way, is the smallest verified
 /// seam, so the only mod side hook is a Harmony postfix on that method plus one AccessTools reach
 /// into the two setters. Every member this file touches on CurfewManager, TimeManager, and Player was
-/// verified by reflection against the referenced Il2Cpp assemblies, not assumed from the research
-/// note.
+/// verified by reflection against the referenced Il2Cpp assemblies.
 ///
 /// The Harmony patch is applied lazily: <see cref="TryEngage"/> is the only path that ever calls
 /// <see cref="EnsurePatched"/>, and Mod.cs reaches <see cref="TryEngage"/> from its End key handler
@@ -35,6 +33,8 @@ namespace OrganizedCrime.Runtime;
 /// </summary>
 public static class Release1LockdownGatePatch
 {
+    public static IReadOnlyList<Native.NativeContract> Contracts => Native.NativeStoryContracts.Release1LockdownGatePatch();
+
     private static readonly Release1LockdownGateState State = new();
     private static readonly Release1LockdownGateThrottle Throttle = new();
     private static Action<string> _log = _ => { };
@@ -115,9 +115,10 @@ public static class Release1LockdownGatePatch
     }
 
     /// <summary>
-    /// Second press. Clears the lockdown flag so the very next native per-minute recompute restores
-    /// the vanilla schedule with no extra call needed for the hour based flags, then disables curfew
-    /// on the save through the game's own Disable path if this gate itself had enabled it on engage.
+    /// Second press. Disables curfew on the save through the game's own Disable path if this gate
+    /// itself had enabled it on engage, then clears the lockdown flag so the very next native
+    /// per-minute recompute restores the vanilla schedule with no extra call needed for the hour based
+    /// flags. If curfew can't be disabled, the lockdown stays engaged and the next call tries again.
     /// </summary>
     public static Release1StagingHarnessResult TryRelease(Func<bool> isAuthoritativeHost)
     {
@@ -133,21 +134,13 @@ public static class Release1LockdownGatePatch
                 return new(Release1StagingHarnessStatus.Succeeded, lines);
             }
 
-            var shouldDisableCurfew = State.Release();
-            Throttle.Reset();
-
-            if (shouldDisableCurfew)
+            var shouldDisableCurfew = State.CurfewEnabledByGate;
+            if (!State.TryRelease(() => TryDisableCurfew(manager, isAuthoritativeHost)))
             {
-                if (manager is not null && isAuthoritativeHost())
-                {
-                    manager.Disable();
-                }
-                else
-                {
-                    lines.Add("NEEDS OPTION B: curfew was enabled by this gate but could not be disabled again because this session is not the authoritative host or the manager was unavailable.");
-                    return new(Release1StagingHarnessStatus.NeedsOptionB, lines);
-                }
+                lines.Add("NEEDS OPTION B: curfew was enabled by this gate but could not be disabled again because this session is not the authoritative host or the manager was unavailable. The lockdown is still engaged.");
+                return new(Release1StagingHarnessStatus.NeedsOptionB, lines);
             }
+            Throttle.Reset();
 
             lines.Add(manager is null
                 ? "released."
@@ -167,7 +160,7 @@ public static class Release1LockdownGatePatch
     /// <summary>
     /// Mod teardown safety net. Best effort: if the lockdown was left engaged (a mod reload without a
     /// game restart), releases it the same way a second End press would, swallowing any exception so
-    /// deinitialization never throws. Clears the throttle either way.
+    /// deinitialization never throws. Clears the lockdown and the throttle either way.
     /// </summary>
     public static void Reset()
     {
@@ -181,9 +174,27 @@ public static class Release1LockdownGatePatch
         }
         finally
         {
-            Throttle.Reset();
+            ClearForLoad();
             _log = _ => { };
         }
+    }
+
+    /// <summary>
+    /// Forgets the previous save's lockdown before another save loads. The game doesn't save its
+    /// curfew switch and each load gets a new curfew manager, so there is nothing to disable. A save
+    /// with a live lockdown engages it again from its own chief record.
+    /// </summary>
+    public static void ClearForLoad()
+    {
+        State.Clear();
+        Throttle.Reset();
+    }
+
+    private static bool TryDisableCurfew(CurfewManager? manager, Func<bool> isAuthoritativeHost)
+    {
+        if (manager is null || !isAuthoritativeHost()) return false;
+        manager.Disable();
+        return true;
     }
 
     private static bool EnsurePatched(HarmonyLib.Harmony harmony)

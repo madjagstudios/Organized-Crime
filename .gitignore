@@ -56,3 +56,7 @@ QA Backups/
 
 # Packaged releases
 dist/
+
+# Python bytecode
+__pycache__/
+*.pyc

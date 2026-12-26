@@ -48,9 +48,16 @@ public static class FishWarehouseSavePath
         if (!TryResolveSaveFolder(activeSaveFolder, out var saveFolder, out failureReason))
             return false;
 
-        // Schedule I derives the current file name from the player-facing PropertyName.
-        // NativeName remains the pre-OC-16 file name for saves created before the label
-        // changed, so an existing current file wins and legacy saves still replay.
+        // 0.4.8 saves by property code. Prefer that file even if the upgrade
+        // left an older label-based copy. The caller still validates its bytes.
+        var codePath = Path.Combine(saveFolder, "Properties", $"{definition.PropertyCode}.json");
+        if (File.Exists(codePath))
+        {
+            propertyPath = codePath;
+            return true;
+        }
+
+        // Older builds saved by display name, or by NativeName before OC-16.
         var displayNamePath = Path.Combine(saveFolder, "Properties", $"{definition.DisplayName}.json");
         var legacyNativeNamePath = Path.Combine(saveFolder, "Properties", $"{definition.NativeName}.json");
         propertyPath = File.Exists(displayNamePath)

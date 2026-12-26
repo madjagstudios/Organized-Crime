@@ -16,6 +16,8 @@ namespace OrganizedCrime.Runtime;
 /// </summary>
 public sealed class Chapter3OvernightLineAdapter : IDisposable
 {
+    public static IReadOnlyList<Native.NativeContract> Contracts => Native.NativeStoryContracts.Chapter3OvernightLineAdapter();
+
     private readonly Chapter3RuntimeService _service;
     private readonly Action<string> _log;
     private Action? _sleepHandler;

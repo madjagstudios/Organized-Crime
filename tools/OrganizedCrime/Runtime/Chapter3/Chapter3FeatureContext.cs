@@ -15,6 +15,7 @@ namespace OrganizedCrime.Runtime.Chapter3;
 internal sealed class Chapter3FeatureContext
 {
     public IRelease1StoryHostContext Context { get; set; } = null!;
+    internal Func<long?>? FinaleThrough { get; set; }
     public IChapter3Repository Repository { get; set; } = null!;
     public Func<string, IChapter3Repository>? RepositoryFactory { get; set; }
     public IChapter3StoryGate StoryGate { get; set; } = null!;

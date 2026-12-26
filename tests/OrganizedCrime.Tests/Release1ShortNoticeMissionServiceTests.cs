@@ -1,3 +1,8 @@
+using WorldSnapshot = OrganizedCrime.Tests.TestKit.WorldInventorySnapshot;
+using FakeSubscription = OrganizedCrime.Tests.TestKit.FakeCallbackDropSubscription;
+using FakeContext = OrganizedCrime.Tests.TestKit.FakeEpoch77HostContext;
+using FakeCue = OrganizedCrime.Tests.TestKit.FakePayphoneCue;
+using FakeRepository = OrganizedCrime.Tests.TestKit.FakeStoryRepository;
 using OrganizedCrime.Runtime.Release1.World;
 using OrganizedCrime.Model;
 using OrganizedCrime.Persistence;
@@ -127,7 +132,7 @@ public sealed class Release1ShortNoticeMissionServiceTests
     [Fact]
     public void Defer_records_MissionDeferred_and_a_later_load_re_offers_once_and_advances_the_attempt()
     {
-        var repository = new Release1ShortNoticeHarness.FakeRepository();
+        var repository = new global::OrganizedCrime.Tests.TestKit.FakeStoryRepository();
         var world = new Release1ShortNoticeHarness.FakeWorld();
         using (var first = Release1ShortNoticeHarness.Offered(repository, world))
         {
@@ -439,9 +444,8 @@ internal static class Release1ShortNoticeHarness
         return harness;
     }
 
-    // Seeds a story whose Small Courtesy and Wrong Address missions (and, when requested, Room With
-    // No Name too) are Satisfied through the same pure Release1StoryTransitions path Task 3's Satisfy
-    // helper uses, then loads it into a fresh runtime service backed by the given repository.
+    // Seeds a story with Small Courtesy and Wrong Address (and, when requested, Room With No Name)
+    // Satisfied, then loads it into a fresh runtime service backed by the given repository.
     private static Release1StoryRuntimeService SeededStory(FakeContext context, FakeRepository repository, bool satisfyRoomWithNoName)
     {
         var state = Release1StoryState.CreateAccepted(context.Snapshot.PlayerId, Release1LogicalCorrelation.Create(
@@ -569,14 +573,6 @@ internal static class Release1ShortNoticeHarness
             Invocations.Add(request);
             if (ThrowOnInvoke) throw new InvalidOperationException("synthetic Short Notice phone queue failure");
         }
-    }
-
-    internal sealed class FakeCue : IRelease1PayphoneCue
-    {
-        public bool TryShow(string correlationId) => true;
-        public void End(string correlationId) { }
-        public void Reconcile(string correlationId) { }
-        public void Dispose() { }
     }
 
     internal sealed class FakeWorld : IDeliveryMissionWorld
@@ -898,56 +894,6 @@ internal static class Release1ShortNoticeHarness
             CashBalance = snapshot.CashBalance;
         }
 
-        public readonly record struct WorldSnapshot(
-            Dictionary<string, Dictionary<int, Release1SmallCourtesySlotSnapshot>> DropSlots,
-            float CashBalance);
-
-        private sealed class FakeSubscription : IRelease1SmallCourtesyDropSubscription
-        {
-            private readonly Action _dispose;
-            private bool _disposed;
-            public FakeSubscription(string deadDropGuid, Action dispose) { DeadDropGuid = deadDropGuid; _dispose = dispose; }
-            public string DeadDropGuid { get; }
-            public void Dispose() { if (_disposed) return; _disposed = true; _dispose(); }
-        }
     }
 
-    internal sealed class FakeContext : IRelease1StoryHostContext
-    {
-        public Release1StoryHostContextSnapshot Snapshot { get; } = new(SessionEpoch, 1, PlayerId, Path.GetTempPath());
-        public Release1StoryHostContextReadStatus TryRead(out Release1StoryHostContextSnapshot snapshot)
-        {
-            snapshot = Snapshot;
-            return Release1StoryHostContextReadStatus.Ready;
-        }
-    }
-
-    internal sealed class FakeRepository : IRelease1StoryRepository, IRelease1StorySaveFolderBoundRepository
-    {
-        public string BoundSaveFolder { get; } = Path.GetFullPath(Path.GetTempPath());
-        public Release1StoryState? StoredState { get; private set; }
-        public List<Release1StoryState> Updates { get; } = new();
-        public bool FailNextUpdate { get; set; }
-
-        public Release1StoryStoreLoadResult Load() => new(
-            true,
-            StoredState is null ? Release1StoryStoreLoadStatus.Empty : Release1StoryStoreLoadStatus.Loaded,
-            new Release1StorySaveEnvelope(Release1StorySaveCodec.CurrentSchemaVersion, StoredState),
-            Release1StoryStoreFailureReason.None,
-            string.Empty);
-
-        public Release1StoryStoreUpdateResult Update(Release1StoryState? state)
-        {
-            if (FailNextUpdate)
-            {
-                FailNextUpdate = false;
-                return new(false, Release1StoryStoreUpdateStatus.Rejected, null, Release1StoryStoreFailureReason.AtomicReplacementFailed, "synthetic save failure");
-            }
-            StoredState = state;
-            if (state is not null) Updates.Add(state);
-            return new(true, Release1StoryStoreUpdateStatus.Updated, new Release1StorySaveEnvelope(Release1StorySaveCodec.CurrentSchemaVersion, state), Release1StoryStoreFailureReason.None, string.Empty);
-        }
-
-        public void ResetEvidence() => Updates.Clear();
-    }
 }

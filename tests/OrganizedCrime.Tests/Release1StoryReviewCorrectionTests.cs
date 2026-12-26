@@ -1,3 +1,4 @@
+using BoundRepository = OrganizedCrime.Tests.TestKit.FakeBoundStoryRepository;
 using OrganizedCrime.Model;
 using OrganizedCrime.Persistence;
 using OrganizedCrime.Runtime;
@@ -263,14 +264,7 @@ public sealed class Release1StoryReviewCorrectionTests
         public Release1StoryHostContextSnapshot Snapshot { get; }
         public Release1StoryHostContextReadStatus TryRead(out Release1StoryHostContextSnapshot snapshot) { snapshot = Snapshot; return Release1StoryHostContextReadStatus.Ready; }
     }
-    private sealed class BoundRepository : IRelease1StoryRepository, IRelease1StorySaveFolderBoundRepository
-    {
-        public BoundRepository(string folder) => BoundSaveFolder = folder;
-        public string BoundSaveFolder { get; }
-        public Release1StoryState? StoredState { get; set; }
-        public Release1StoryStoreLoadResult Load() => new(true, StoredState is null ? Release1StoryStoreLoadStatus.Empty : Release1StoryStoreLoadStatus.Loaded, new Release1StorySaveEnvelope(1, StoredState), Release1StoryStoreFailureReason.None, string.Empty);
-        public Release1StoryStoreUpdateResult Update(Release1StoryState? state) { StoredState = state; return new(true, Release1StoryStoreUpdateStatus.Updated, new Release1StorySaveEnvelope(1, state), Release1StoryStoreFailureReason.None, string.Empty); }
-    }
+
     private sealed class ThrowingFileSystem : IRelease1StoryFileSystem
     {
         public bool FileExists(string path) => throw new IOException("exists failed");

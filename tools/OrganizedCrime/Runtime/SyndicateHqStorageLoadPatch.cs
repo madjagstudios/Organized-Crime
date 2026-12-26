@@ -13,6 +13,8 @@ namespace OrganizedCrime.Runtime;
 
 public sealed class SyndicateHqStorageLoadContextAdapter
 {
+    public static global::System.Collections.Generic.IReadOnlyList<global::OrganizedCrime.Runtime.Native.NativeContract> Contracts => global::OrganizedCrime.Runtime.Native.NativePoliceHqContracts.SyndicateHqStorageLoadContextAdapter();
+
     public bool TryRead(string? nativeMainPath, out SyndicateHqStorageContext context, out string reason)
     {
         context = default!;
@@ -97,6 +99,8 @@ public sealed class SyndicateHqStorageLoadContextAdapter
 
 internal static class SyndicateHqStorageLoadPatch
 {
+    public static global::System.Collections.Generic.IReadOnlyList<global::OrganizedCrime.Runtime.Native.NativeContract> Contracts => global::OrganizedCrime.Runtime.Native.NativePoliceHqContracts.SyndicateHqStorageLoadPatch();
+
     private static ISyndicateHqStorageRuntime? _runtime;
     private static SyndicateHqStorageLoadContextAdapter? _context;
     private static Action<string> _log = _ => { };

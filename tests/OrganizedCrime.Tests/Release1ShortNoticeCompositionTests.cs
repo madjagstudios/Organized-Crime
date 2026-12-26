@@ -10,15 +10,15 @@ public sealed class Release1ShortNoticeCompositionTests
     [Fact]
     public void Real_composition_drives_the_whole_mission_end_to_end_and_a_full_reconstruction_pays_nothing_further()
     {
-        var repository = new Release1ShortNoticeHarness.FakeRepository();
-        var context = new Release1ShortNoticeHarness.FakeContext();
+        var repository = new global::OrganizedCrime.Tests.TestKit.FakeStoryRepository();
+        var context = new global::OrganizedCrime.Tests.TestKit.FakeEpoch77HostContext();
         var world = new Release1ShortNoticeHarness.FakeWorld();
         SeedRoomWithNoNameSatisfied(context, repository);
         var story = NewStory(context, repository);
 
         Release1ShortNoticeAssignment assignment;
         using (var phone = new Release1PhoneCallService(
-                   story, new Release1ShortNoticeHarness.FakeQueue(), new Release1ShortNoticeHarness.FakeCue()))
+                   story, new Release1ShortNoticeHarness.FakeQueue(), new global::OrganizedCrime.Tests.TestKit.FakePayphoneCue()))
         using (var composition = new Release1ShortNoticeComposition(story, world, phone))
         {
             composition.OnLoadComplete();
@@ -88,14 +88,14 @@ public sealed class Release1ShortNoticeCompositionTests
     [Fact]
     public void A_spread_across_two_slots_holds_and_consumes_nothing_through_the_real_composition()
     {
-        var repository = new Release1ShortNoticeHarness.FakeRepository();
-        var context = new Release1ShortNoticeHarness.FakeContext();
+        var repository = new global::OrganizedCrime.Tests.TestKit.FakeStoryRepository();
+        var context = new global::OrganizedCrime.Tests.TestKit.FakeEpoch77HostContext();
         var world = new Release1ShortNoticeHarness.FakeWorld();
         SeedRoomWithNoNameSatisfied(context, repository);
         var story = NewStory(context, repository);
 
         using var phone = new Release1PhoneCallService(
-            story, new Release1ShortNoticeHarness.FakeQueue(), new Release1ShortNoticeHarness.FakeCue());
+            story, new Release1ShortNoticeHarness.FakeQueue(), new global::OrganizedCrime.Tests.TestKit.FakePayphoneCue());
         using var composition = new Release1ShortNoticeComposition(story, world, phone);
         composition.OnLoadComplete();
         world.TotalMinutes = 6_000d;
@@ -122,14 +122,14 @@ public sealed class Release1ShortNoticeCompositionTests
     [Fact]
     public void A_lapsed_window_with_a_partial_deposit_fails_the_stage_and_leaves_the_units_in_the_drop()
     {
-        var repository = new Release1ShortNoticeHarness.FakeRepository();
-        var context = new Release1ShortNoticeHarness.FakeContext();
+        var repository = new global::OrganizedCrime.Tests.TestKit.FakeStoryRepository();
+        var context = new global::OrganizedCrime.Tests.TestKit.FakeEpoch77HostContext();
         var world = new Release1ShortNoticeHarness.FakeWorld();
         SeedRoomWithNoNameSatisfied(context, repository);
         var story = NewStory(context, repository);
 
         using var phone = new Release1PhoneCallService(
-            story, new Release1ShortNoticeHarness.FakeQueue(), new Release1ShortNoticeHarness.FakeCue());
+            story, new Release1ShortNoticeHarness.FakeQueue(), new global::OrganizedCrime.Tests.TestKit.FakePayphoneCue());
         using var composition = new Release1ShortNoticeComposition(story, world, phone);
         composition.OnLoadComplete();
         world.TotalMinutes = 6_000d;
@@ -155,14 +155,14 @@ public sealed class Release1ShortNoticeCompositionTests
     }
 
     private static void RestoreAndAssertNothingFurther(
-        Release1ShortNoticeHarness.FakeRepository repository,
+        global::OrganizedCrime.Tests.TestKit.FakeStoryRepository repository,
         Release1ShortNoticeHarness.FakeWorld world,
         Release1ShortNoticeAssignment assignment)
     {
-        var context = new Release1ShortNoticeHarness.FakeContext();
+        var context = new global::OrganizedCrime.Tests.TestKit.FakeEpoch77HostContext();
         var story = NewStory(context, repository);
         using var phone = new Release1PhoneCallService(
-            story, new Release1ShortNoticeHarness.FakeQueue(), new Release1ShortNoticeHarness.FakeCue());
+            story, new Release1ShortNoticeHarness.FakeQueue(), new global::OrganizedCrime.Tests.TestKit.FakePayphoneCue());
         using var composition = new Release1ShortNoticeComposition(story, world, phone);
         world.ResetMutationEvidence();
 
@@ -187,7 +187,7 @@ public sealed class Release1ShortNoticeCompositionTests
     // Release1RoomWithNoNameCompositionTests carries its own copy rather than reaching into another
     // file's private helpers).
     private static void SeedRoomWithNoNameSatisfied(
-        Release1ShortNoticeHarness.FakeContext context, Release1ShortNoticeHarness.FakeRepository repository)
+        global::OrganizedCrime.Tests.TestKit.FakeEpoch77HostContext context, global::OrganizedCrime.Tests.TestKit.FakeStoryRepository repository)
     {
         var state = Release1StoryState.CreateAccepted(context.Snapshot.PlayerId, Release1LogicalCorrelation.Create(
             context.Snapshot.PlayerId, Release1MissionCatalog.IntroScopeKey, 0, Release1TransitionKind.IntroAccepted, "intro-short-notice-composition").Value);
@@ -198,7 +198,7 @@ public sealed class Release1ShortNoticeCompositionTests
     }
 
     private static Release1StoryState Satisfy(
-        Release1ShortNoticeHarness.FakeContext context, Release1StoryState state, string missionKey)
+        global::OrganizedCrime.Tests.TestKit.FakeEpoch77HostContext context, Release1StoryState state, string missionKey)
     {
         var sessionEpoch = context.Snapshot.SessionEpoch;
         var loadEpoch = context.Snapshot.LoadEpoch;
@@ -233,7 +233,7 @@ public sealed class Release1ShortNoticeCompositionTests
     }
 
     private static Release1StoryRuntimeService NewStory(
-        Release1ShortNoticeHarness.FakeContext context, Release1ShortNoticeHarness.FakeRepository repository)
+        global::OrganizedCrime.Tests.TestKit.FakeEpoch77HostContext context, global::OrganizedCrime.Tests.TestKit.FakeStoryRepository repository)
     {
         var story = new Release1StoryRuntimeService(context, repository);
         story.OnPreLoad();

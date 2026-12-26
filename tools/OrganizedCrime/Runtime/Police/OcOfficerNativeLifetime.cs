@@ -13,7 +13,27 @@ namespace OrganizedCrime.Runtime.Police;
 
 internal static class OcOfficerNativeLifetime
 {
+    public static global::System.Collections.Generic.IReadOnlyList<global::OrganizedCrime.Runtime.Native.NativeContract> Contracts => global::OrganizedCrime.Runtime.Native.NativePoliceHqContracts.OcOfficerNativeLifetime();
+
     private static readonly OcOfficerCleanupWarnings CleanupWarnings = new();
+
+    // On cloned officers the cached belt can still refer to discarded
+    // template attachments. Reuse only live holsters from this officer's
+    // current uniform. Never initialize the avatar a second time.
+    internal static void BindHolsters(PoliceOfficer actor)
+    {
+        var belt = actor.PoliceBelt;
+        if (belt == null || !belt.transform.IsChildOf(actor.transform) ||
+            belt.GunObject != null && belt.BatonObject != null && belt.TaserObject != null) return;
+        foreach (var source in actor.GetComponentsInChildren<Il2CppScheduleOne.Law.PoliceBelt>(true))
+        {
+            if (source == null || source == belt) continue;
+            bool Owned(GameObject part) => part != null && part.transform.IsChildOf(actor.transform);
+            if (belt.GunObject == null && Owned(source.GunObject)) belt.GunObject = source.GunObject;
+            if (belt.BatonObject == null && Owned(source.BatonObject)) belt.BatonObject = source.BatonObject;
+            if (belt.TaserObject == null && Owned(source.TaserObject)) belt.TaserObject = source.TaserObject;
+        }
+    }
     internal static void ResetCleanupWarnings() => CleanupWarnings.Reset();
 
     // Fresh inactive Instantiate result only. Keep equipment bound to the owned

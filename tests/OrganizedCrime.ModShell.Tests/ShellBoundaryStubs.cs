@@ -27,7 +27,12 @@ namespace MelonLoader
         public List<string> Errors { get; } = new();
         public void Error(string message) => Errors.Add(message);
         public bool ThrowOnWarning { get; set; }
-        public void Msg(string message) => Information.Add(message);
+        public Func<string, bool>? ThrowOnInformation { get; set; }
+        public void Msg(string message)
+        {
+            if (ThrowOnInformation?.Invoke(message) == true) throw new InvalidOperationException("information sink failed");
+            Information.Add(message);
+        }
         public void Warning(string message)
         {
             if (ThrowOnWarning) throw new InvalidOperationException("sink failed");
@@ -38,7 +43,6 @@ namespace MelonLoader
 
 namespace OrganizedCrime.Runtime.Composition
 {
-    internal sealed class OcCompositionLifetime { }
     internal sealed class MelonEngineAdapters
     {
         internal static bool OwnerQaKeys { get; set; }
@@ -74,5 +78,14 @@ namespace OrganizedCrime.Runtime.Composition
     {
         public void Update() { }
         public void OnGUI() { }
+    }
+}
+
+namespace OrganizedCrime.Runtime.Native
+{
+    public static class NativeContractCatalog
+    {
+        public static readonly System.Threading.AsyncLocal<Func<IEnumerable<NativeContractSet>>?> Override = new();
+        public static IEnumerable<NativeContractSet> Create() => Override.Value?.Invoke() ?? Array.Empty<NativeContractSet>();
     }
 }

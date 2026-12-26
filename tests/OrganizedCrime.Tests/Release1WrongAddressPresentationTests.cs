@@ -103,7 +103,7 @@ public sealed class Release1WrongAddressPresentationTests
         Assert.DoesNotContain(assignment.SourceDropDescription, view.Body, StringComparison.Ordinal);
         Assert.DoesNotContain(assignment.HandoffDropDescription, view.Body, StringComparison.Ordinal);
         Assert.Contains($"Deadline: {deadlineText}", view.Body, StringComparison.Ordinal);
-        Assert.Contains("We pay 125 percent of the package value the moment you hand it over.", view.Body, StringComparison.Ordinal);
+        Assert.Contains("We pay 125 percent of the package value. Save after delivery and check your quest for payment.", view.Body, StringComparison.Ordinal);
         Assert.DoesNotContain("waiting at the wrong address", view.Body, StringComparison.Ordinal);
         Assert.EndsWith("Do you have the balls?", view.Body, StringComparison.Ordinal);
         AssertPlayerCopy(view);
@@ -124,7 +124,7 @@ public sealed class Release1WrongAddressPresentationTests
         Assert.Contains($"1 {assignment.PackagingName} of {assignment.ProductName}", view.Body, StringComparison.Ordinal);
         Assert.Contains($"Pick up: {assignment.SourceDropName}", view.Body, StringComparison.Ordinal);
         Assert.Contains($"Drop off: {assignment.HandoffDropName}", view.Body, StringComparison.Ordinal);
-        Assert.Contains("We pay 125 percent of the package value the moment you hand it over.", view.Body, StringComparison.Ordinal);
+        Assert.Contains("We pay 125 percent of the package value. Save after delivery and check your quest for payment.", view.Body, StringComparison.Ordinal);
         Release1CopyAssertions.AssertAtMostSixLines(view.Body);
         AssertPlayerCopy(view);
     }

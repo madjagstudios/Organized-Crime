@@ -245,7 +245,7 @@ public sealed class Release1RoomWithNoNameHoldTests
     [Fact]
     public void An_unsaved_quit_after_the_stow_restarts_the_window_on_the_next_stow()
     {
-        var repository = new Release1RoomWithNoNameHarness.FakeRepository();
+        var repository = new global::OrganizedCrime.Tests.TestKit.FakeStoryRepository();
         var world = new Release1RoomWithNoNameHarness.FakeWorld();
         double firstStowedAt;
         using (var first = Release1RoomWithNoNameHarness.Stowed(repository, world))
@@ -275,7 +275,7 @@ public sealed class Release1RoomWithNoNameHoldTests
     [Fact]
     public void A_saved_stow_continues_the_hold_from_the_persisted_stow_time()
     {
-        var repository = new Release1RoomWithNoNameHarness.FakeRepository();
+        var repository = new global::OrganizedCrime.Tests.TestKit.FakeStoryRepository();
         var world = new Release1RoomWithNoNameHarness.FakeWorld();
         double stowedAt;
         using (var first = Release1RoomWithNoNameHarness.Stowed(repository, world))
@@ -291,12 +291,10 @@ public sealed class Release1RoomWithNoNameHoldTests
         Assert.Equal(Release1RoomWithNoNameHoldStatus.Released, restored.Service.ReconcileHold());
     }
 
-    // Task 4 review gap: custody persisted by a save must survive OnPreLoad plus a reload, not just
-    // the same-session Story-only reload most other tests exercise.
     [Fact]
     public void Custody_persisted_by_a_save_survives_a_full_preload_and_reload()
     {
-        var repository = new Release1RoomWithNoNameHarness.FakeRepository();
+        var repository = new global::OrganizedCrime.Tests.TestKit.FakeStoryRepository();
         var world = new Release1RoomWithNoNameHarness.FakeWorld();
         using (var first = Release1RoomWithNoNameHarness.InCustody(repository, world))
         {
@@ -308,12 +306,10 @@ public sealed class Release1RoomWithNoNameHoldTests
         Assert.True(restored.Progress()!.Custody);
     }
 
-    // Task 4 review gap: a staged-only revert (staged, no save, quit) followed by reload must
-    // re-stage exactly once, not leave the drop double-inserted or skip the re-stage entirely.
     [Fact]
     public void A_staged_only_revert_followed_by_reload_re_stages_exactly_once()
     {
-        var repository = new Release1RoomWithNoNameHarness.FakeRepository();
+        var repository = new global::OrganizedCrime.Tests.TestKit.FakeStoryRepository();
         var world = new Release1RoomWithNoNameHarness.FakeWorld();
         using (var first = Release1RoomWithNoNameHarness.Active(repository, world))
         {
@@ -334,11 +330,11 @@ public sealed class Release1RoomWithNoNameHoldTests
         Assert.Equal(1, restored.World.InsertCount);
     }
 
-    // Task 5 review gap: ReconcileHold() never checks the mission's own stage deadline, only the hold
-    // room. If custody drags on and the consignment is not stowed until close to the 72 hour deadline,
-    // the 1440 minute hold window can finish after that deadline has already passed. The host drives
-    // Update() every tick, and Update() checks the deadline before it ever converges the hold, so the
-    // mission must fail as RequiredFailure there rather than quietly reading Released.
+    // ReconcileHold() never checks the mission's own stage deadline, only the hold room. If custody
+    // drags on and the consignment is not stowed until close to the 72 hour deadline, the 1440 minute
+    // hold window can finish after that deadline has already passed. The host drives Update() every
+    // tick, and Update() checks the deadline before it ever converges the hold, so the mission must
+    // fail as RequiredFailure there rather than quietly reading Released.
     [Fact]
     public void A_hold_that_would_satisfy_after_the_stage_deadline_fails_the_mission_instead_of_releasing_it()
     {

@@ -236,6 +236,7 @@ internal static class CompositionAssertions
             "save-complete/story",
             "save-complete/chapter3",
             "save-complete/chapter3-projector",
+            "save-complete/chapter4",
             "save-complete/officers",
             "save-complete/checkpoints",
             "save-complete/production",
@@ -250,6 +251,7 @@ internal static class CompositionAssertions
             "save-start/story",
             "save-start/chapter3",
             "save-start/chapter3-projector",
+            "save-start/chapter4",
             "save-start/officers",
             "save-start/checkpoints",
             "save-start/production",
@@ -265,9 +267,11 @@ internal static class CompositionAssertions
             "pre-load/hq",
             "pre-load/production",
             "pre-load/chief",
+            "pre-load/lockdown",
             "pre-load/story",
             "pre-load/chapter3",
             "pre-load/chapter3-projector",
+            "pre-load/chapter4",
             "pre-load/officers",
             "pre-load/checkpoints",
             "pre-load/fish-warehouse",
@@ -284,6 +288,7 @@ internal static class CompositionAssertions
             "load-complete/story",
             "load-complete/chapter3",
             "load-complete/chapter3-projector",
+            "load-complete/chapter4",
             "load-complete/officers",
             "load-complete/checkpoints",
             "load-complete/production",
@@ -377,8 +382,8 @@ internal static class CompositionAssertions
 
     public static void AssertForRootSlotNeedles()
     {
-        // OC-151 Blocker 5: each needle binds its callback to its slot assignment, so
-        // swapping two callbacks between slots fails even though both calls still appear.
+        // Each needle binds its callback to its slot assignment, so swapping two
+        // callbacks between slots fails even though both calls still appear.
         var fanout = ReadProductionSource("tools", "OrganizedCrime", "Runtime", "Composition", "LifecycleFanout.cs");
         var tables = Slice(fanout, "public static LifecycleTables ForRoot", "public LifecycleFanout(");
 

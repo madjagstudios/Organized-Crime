@@ -6,11 +6,13 @@ using UnityEngine;
 namespace OrganizedCrime.Runtime;
 
 /// <summary>
-/// Converts the approved anchor-local plan to property-world coordinates and
-/// owns the native lifecycle. Task 4 wires this host into the property flow.
+/// Converts the anchor-local plan to property-world coordinates and owns the
+/// native lifecycle.
 /// </summary>
 public sealed class FishWarehouseNativeNavigationHost
 {
+    public static IReadOnlyList<Native.NativeContract> Contracts => Native.NativeWarehouseContracts.FishWarehouseNativeNavigationHost();
+
     private readonly Func<Transform, Action<string>?, IFishWarehouseNativeNavigationAdapter> _adapterFactory;
     private readonly FishWarehouseNativeNavigationBuildLifecycle _lifecycle = new();
 

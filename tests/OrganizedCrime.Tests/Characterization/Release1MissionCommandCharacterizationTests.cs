@@ -1,3 +1,4 @@
+using FakeContext = OrganizedCrime.Tests.TestKit.FakeEpoch53HostContext;
 using OrganizedCrime.Model;
 using OrganizedCrime.Persistence;
 using OrganizedCrime.Runtime;
@@ -1841,17 +1842,6 @@ public sealed class Release1MissionCommandCharacterizationTests
         public FakeRepository Repository { get; }
 
         public void Dispose() => Service.Dispose();
-    }
-
-    private sealed class FakeContext : IRelease1StoryHostContext
-    {
-        public Release1StoryHostContextSnapshot Snapshot { get; } = new(SessionEpoch, 1, PlayerId, Path.GetTempPath());
-
-        public Release1StoryHostContextReadStatus TryRead(out Release1StoryHostContextSnapshot snapshot)
-        {
-            snapshot = Snapshot;
-            return Release1StoryHostContextReadStatus.Ready;
-        }
     }
 
     private sealed class FakeRepository : IRelease1StoryRepository, IRelease1StorySaveFolderBoundRepository

@@ -1,3 +1,4 @@
+using CaptureWallet = OrganizedCrime.Tests.TestKit.CaptureCreditWallet;
 using OrganizedCrime.Core.Diagnostics;
 using OrganizedCrime.Model;
 using OrganizedCrime.Persistence;
@@ -345,11 +346,5 @@ public sealed class Chapter3CashRuntimeTests
             return BadSlot == slot ? Release1SmallCourtesyWorldMutationStatus.Ambiguous : Release1SmallCourtesyWorldMutationStatus.Succeeded;
         }
     }
-    private sealed class CaptureWallet : IChapter3Wallet
-    {
-        private readonly IChapter3Wallet _inner; private readonly Action _capture;
-        internal CaptureWallet(IChapter3Wallet inner, Action capture) { _inner = inner; _capture = capture; }
-        public Chapter3WalletDebit TryDebit(int amount) => _inner.TryDebit(amount);
-        public Chapter3WalletCredit TryCredit(int amount) { _capture(); return _inner.TryCredit(amount); }
-    }
+
 }

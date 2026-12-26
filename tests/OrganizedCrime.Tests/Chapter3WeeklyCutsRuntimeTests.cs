@@ -1,3 +1,7 @@
+using FakeContext = OrganizedCrime.Tests.TestKit.FakeEpoch22HostContext;
+using FakeOwnership = OrganizedCrime.Tests.TestKit.FakeWarehouseOwnership;
+using FakeGate = OrganizedCrime.Tests.TestKit.FakeStoryGate;
+using FakeRepository = OrganizedCrime.Tests.TestKit.FakeChapter3Repository;
 using OrganizedCrime.Model;
 using OrganizedCrime.Persistence;
 using OrganizedCrime.Runtime;
@@ -13,7 +17,7 @@ public sealed class Chapter3WeeklyCutsRuntimeTests
     public void Week_pass_opens_a_cut_when_owned()
     {
         var logs = new List<string>();
-        var clock = new FakeClock { ElapsedDays = 11 };
+        var clock = new WeeklyCutsRaisingClock { ElapsedDays = 11 };
         var service = new Chapter3RuntimeService(
             new FakeContext(), new FakeRepository(), new FakeGate { Satisfied = true }, clock,
             logs.Add, new FakeOwnership { Owned = true });
@@ -36,7 +40,7 @@ public sealed class Chapter3WeeklyCutsRuntimeTests
     [Fact]
     public void Week_index_comes_from_elapsed_days_over_seven()
     {
-        var clock = new FakeClock { ElapsedDays = 11 };
+        var clock = new WeeklyCutsRaisingClock { ElapsedDays = 11 };
         var service = new Chapter3RuntimeService(
             new FakeContext(), new FakeRepository(), new FakeGate { Satisfied = true }, clock,
             null, new FakeOwnership { Owned = true });
@@ -55,7 +59,7 @@ public sealed class Chapter3WeeklyCutsRuntimeTests
     public void Week_pass_opens_nothing_while_not_owned()
     {
         var logs = new List<string>();
-        var clock = new FakeClock { ElapsedDays = 11 };
+        var clock = new WeeklyCutsRaisingClock { ElapsedDays = 11 };
         var service = new Chapter3RuntimeService(
             new FakeContext(), new FakeRepository(), new FakeGate { Satisfied = true }, clock,
             logs.Add, new FakeOwnership { Owned = false });
@@ -74,7 +78,7 @@ public sealed class Chapter3WeeklyCutsRuntimeTests
     public void Repeated_week_pass_is_a_noop()
     {
         var logs = new List<string>();
-        var clock = new FakeClock { ElapsedDays = 11 };
+        var clock = new WeeklyCutsRaisingClock { ElapsedDays = 11 };
         var service = new Chapter3RuntimeService(
             new FakeContext(), new FakeRepository(), new FakeGate { Satisfied = true }, clock,
             logs.Add, new FakeOwnership { Owned = true });
@@ -93,7 +97,7 @@ public sealed class Chapter3WeeklyCutsRuntimeTests
     public void Week_pass_before_the_start_is_ignored()
     {
         var logs = new List<string>();
-        var clock = new FakeClock { ElapsedDays = 11 };
+        var clock = new WeeklyCutsRaisingClock { ElapsedDays = 11 };
         var service = new Chapter3RuntimeService(
             new FakeContext(), new FakeRepository(), new FakeGate { Satisfied = false }, clock,
             logs.Add, new FakeOwnership { Owned = true });
@@ -111,7 +115,7 @@ public sealed class Chapter3WeeklyCutsRuntimeTests
     public void Missed_cut_opens_exactly_one_make_good_on_the_day_tick()
     {
         var logs = new List<string>();
-        var clock = new FakeClock { ElapsedDays = 11 };
+        var clock = new WeeklyCutsRaisingClock { ElapsedDays = 11 };
         var service = new Chapter3RuntimeService(
             new FakeContext(), new FakeRepository(), new FakeGate { Satisfied = true }, clock,
             logs.Add, new FakeOwnership { Owned = true });
@@ -145,7 +149,7 @@ public sealed class Chapter3WeeklyCutsRuntimeTests
     public void Paid_cut_never_goes_missed_or_opens_a_make_good()
     {
         var logs = new List<string>();
-        var clock = new FakeClock { ElapsedDays = 11 };
+        var clock = new WeeklyCutsRaisingClock { ElapsedDays = 11 };
         var service = new Chapter3RuntimeService(
             new FakeContext(), new FakeRepository(), new FakeGate { Satisfied = true }, clock,
             logs.Add, new FakeOwnership { Owned = true });
@@ -170,7 +174,7 @@ public sealed class Chapter3WeeklyCutsRuntimeTests
     [Fact]
     public void Qa_weekpass_simulates_the_next_unrecorded_week()
     {
-        var clock = new FakeClock { ElapsedDays = 11 };
+        var clock = new WeeklyCutsRaisingClock { ElapsedDays = 11 };
         var service = new Chapter3RuntimeService(
             new FakeContext(), new FakeRepository(), new FakeGate { Satisfied = true }, clock,
             null, new FakeOwnership { Owned = true });
@@ -192,7 +196,7 @@ public sealed class Chapter3WeeklyCutsRuntimeTests
     public void Qa_weekpass_refuses_while_not_owned()
     {
         var service = new Chapter3RuntimeService(
-            new FakeContext(), new FakeRepository(), new FakeGate { Satisfied = true }, new FakeClock { ElapsedDays = 11 },
+            new FakeContext(), new FakeRepository(), new FakeGate { Satisfied = true }, new WeeklyCutsRaisingClock { ElapsedDays = 11 },
             null, new FakeOwnership { Owned = false });
         service.OnPreLoad();
         service.OnLoadComplete();
@@ -208,7 +212,7 @@ public sealed class Chapter3WeeklyCutsRuntimeTests
     [Fact]
     public void Qa_paycut_refuses_without_a_due_cut()
     {
-        var clock = new FakeClock { ElapsedDays = 11 };
+        var clock = new WeeklyCutsRaisingClock { ElapsedDays = 11 };
         var service = new Chapter3RuntimeService(
             new FakeContext(), new FakeRepository(), new FakeGate { Satisfied = true }, clock,
             null, new FakeOwnership { Owned = true });
@@ -226,7 +230,7 @@ public sealed class Chapter3WeeklyCutsRuntimeTests
     [Fact]
     public void Qa_cut_mutations_bump_the_revision()
     {
-        var clock = new FakeClock { ElapsedDays = 11 };
+        var clock = new WeeklyCutsRaisingClock { ElapsedDays = 11 };
         var service = new Chapter3RuntimeService(
             new FakeContext(), new FakeRepository(), new FakeGate { Satisfied = true }, clock,
             null, new FakeOwnership { Owned = true });
@@ -246,7 +250,7 @@ public sealed class Chapter3WeeklyCutsRuntimeTests
     public void Factory_constructed_service_runs_weekpass_and_paycut()
     {
         var logs = new List<string>();
-        var clock = new FakeClock { ElapsedDays = 11 };
+        var clock = new WeeklyCutsRaisingClock { ElapsedDays = 11 };
         var service = new Chapter3RuntimeService(
             new FakeContext(),
             _ => new FakeRepository(),
@@ -266,49 +270,7 @@ public sealed class Chapter3WeeklyCutsRuntimeTests
         Assert.Contains(logs, line => line.StartsWith("Chapter 3 weekly cut paid:"));
     }
 
-    private sealed class FakeContext : IRelease1StoryHostContext
-    {
-        public Release1StoryHostContextSnapshot Snapshot { get; } = new(Guid.Parse("22222222-2222-2222-2222-222222222222"), 1, PlayerId, System.IO.Path.GetTempPath());
-
-        public Release1StoryHostContextReadStatus TryRead(out Release1StoryHostContextSnapshot snapshot)
-        {
-            snapshot = Snapshot;
-            return Release1StoryHostContextReadStatus.Ready;
-        }
-    }
-
-    private sealed class FakeRepository : IChapter3Repository, IChapter3SaveFolderBoundRepository, IChapter3RawContentPreservingRepository
-    {
-        public string BoundSaveFolder { get; } = System.IO.Path.GetFullPath(System.IO.Path.GetTempPath());
-        public Chapter3State? Stored { get; set; }
-
-        public Chapter3StoreLoadResult Load() => Stored is null
-            ? new(true, Chapter3StoreLoadStatus.Empty, Chapter3SaveEnvelope.CreateEmpty(), Chapter3StoreFailureReason.None, "Fake empty sidecar.")
-            : new(true, Chapter3StoreLoadStatus.Loaded, new Chapter3SaveEnvelope(Chapter3SaveCodec.CurrentSchemaVersion, Stored), Chapter3StoreFailureReason.None, "Fake loaded sidecar.");
-
-        public Chapter3StoreUpdateResult Update(Chapter3State? state)
-        {
-            Stored = state;
-            return new(true, Chapter3StoreUpdateStatus.Updated, null, Chapter3StoreFailureReason.None, "Fake stored.");
-        }
-
-        public Chapter3StoreUpdateResult PreserveRawContents(string rawContents) =>
-            new(true, Chapter3StoreUpdateStatus.Updated, null, Chapter3StoreFailureReason.None, "Fake preserved.");
-    }
-
-    private sealed class FakeGate : IChapter3StoryGate
-    {
-        public bool Satisfied { get; set; }
-        public bool IsEnvelopeSatisfied() => Satisfied;
-    }
-
-    private sealed class FakeOwnership : IChapter3WarehouseOwnership
-    {
-        public bool Owned { get; set; }
-        public bool IsOwned() => Owned;
-    }
-
-    private sealed class FakeClock : IChapter3DayClock
+    private sealed class WeeklyCutsRaisingClock : IChapter3DayClock
     {
         public int ElapsedDays { get; set; }
         public bool Readable { get; set; } = true;

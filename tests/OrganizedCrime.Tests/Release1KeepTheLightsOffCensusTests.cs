@@ -5,11 +5,8 @@ using Xunit;
 namespace OrganizedCrime.Tests;
 
 /// <summary>
-/// Task 4: the shutdown census reconciliation, window start, breach handling, and the migration
-/// recovery. Covers every row of the spec's production census table through
-/// <see cref="Release1KeepTheLightsOffMissionService.ReconcileCensus"/>, reusing the offer/accept
-/// harness from <see cref="Release1KeepTheLightsOffMissionServiceTests"/> so every stage transition
-/// and every mission-key/attempt wiring stays identical to the rest of the suite.
+/// The shutdown census: quiet periods, breaches, baseline reads and migration recovery, through
+/// <see cref="Release1KeepTheLightsOffMissionService.ReconcileCensus"/>.
 /// </summary>
 public sealed class Release1KeepTheLightsOffCensusTests
 {
@@ -222,7 +219,7 @@ public sealed class Release1KeepTheLightsOffCensusTests
     [Fact]
     public void A_migrated_active_attempt_restores_its_assignment_on_the_first_pass()
     {
-        var repository = new Release1KeepTheLightsOffHarness.FakeRepository();
+        var repository = new global::OrganizedCrime.Tests.TestKit.FakeStoryRepository();
         var world = new Release1KeepTheLightsOffHarness.FakeWorld();
         Release1KeepTheLightsOffAssignment originalAssignment;
         int standingBefore;

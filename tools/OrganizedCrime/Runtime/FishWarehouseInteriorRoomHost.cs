@@ -11,6 +11,8 @@ namespace OrganizedCrime.Runtime;
 /// </summary>
 public sealed class FishWarehouseInteriorRoomHost
 {
+    public static IReadOnlyList<Native.NativeContract> Contracts => Native.NativeWarehouseContracts.FishWarehouseInteriorRoomHost();
+
     private GameObject? _root;
     private Mesh? _mesh;
     private IReadOnlyList<FishWarehouseWallOpening> _openings = Array.Empty<FishWarehouseWallOpening>();

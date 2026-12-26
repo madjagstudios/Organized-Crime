@@ -84,7 +84,7 @@ public sealed class Oc176IntegrationTests
         Assert.Contains("OcOfficerNativeLifetime.Quiesce(root!, officer!)", remove);
         Assert.True(spawn.IndexOf("OcOfficerNativeLifetime.BindDependencies(instance, officer)", StringComparison.Ordinal) < spawn.IndexOf("BindSpeedController(instance, officer", StringComparison.Ordinal));
         var template = Read("Runtime/Police/OcOfficerTemplateBuilder.cs");
-        Assert.True(template.IndexOf("StripCopies(templateRoot", StringComparison.Ordinal) < template.IndexOf("spawnables.AddObject", StringComparison.Ordinal));
+        Assert.True(template.IndexOf("StripCopies(templateRoot", StringComparison.Ordinal) < template.IndexOf("_context._prefabs.RegisterOfficer", StringComparison.Ordinal));
         var native = Read("Runtime/Police/OcOfficerNativeLifetime.cs");
         var strip = native[..native.IndexOf("internal static void BindDependencies", StringComparison.Ordinal)];
         Assert.DoesNotContain(".Unequip()", strip);
@@ -102,7 +102,8 @@ public sealed class Oc176IntegrationTests
     public void Referenced_official_api_and_native_projection_have_the_exact_dependency_surface()
     {
         const BindingFlags flags = BindingFlags.Instance | BindingFlags.Public;
-        Assert.Equal(new Version(3, 2, 1, 0), typeof(S1API.Storages.StorageInstance).Assembly.GetName().Version);
+        Assert.Contains(typeof(S1API.Storages.StorageInstance).Assembly.GetName().Version,
+            new[] { new Version(3, 2, 1, 0), new Version(3, 3, 0, 0) });
         Assert.NotNull(typeof(Il2CppScheduleOne.NPCs.NPC).GetProperty("BakedGUID", flags)?.SetMethod);
         Assert.NotNull(typeof(Il2CppScheduleOne.NPCs.NPCMovement).GetProperty("_agent", flags)?.SetMethod);
         Assert.NotNull(typeof(Il2CppScheduleOne.NPCs.NPCMovement).GetProperty("_npc", flags)?.SetMethod);

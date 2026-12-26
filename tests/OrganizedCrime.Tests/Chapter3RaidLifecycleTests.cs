@@ -1,3 +1,6 @@
+using Context = OrganizedCrime.Tests.TestKit.FakeEmptyEpochHostContext;
+using Clock = OrganizedCrime.Tests.TestKit.FakeZeroClock;
+using Gate = OrganizedCrime.Tests.TestKit.FakeOpenStoryGate;
 using System.Reflection;
 using System.Text.Json.Nodes;
 using OrganizedCrime.Model;
@@ -14,12 +17,16 @@ namespace OrganizedCrime.Tests;
 public sealed class Chapter3RaidLifecycleTests
 {
     [Fact]
-    public void Installed_321_API_exposes_the_quantity_write_and_storage_reads_used_by_raids()
+    public void Supported_API_exposes_the_quantity_write_and_storage_reads_used_by_raids()
     {
         Assert.Equal(typeof(void), typeof(ItemSlotInstance).GetMethod("AddQuantity", new[] { typeof(int) })!.ReturnType);
         Assert.Equal(typeof(ItemSlotInstance[]), typeof(StorageInstance).GetProperty("Slots")!.PropertyType);
         Assert.NotNull(typeof(StorageInstance).GetMethod("FromGameObject", new[] { typeof(UnityEngine.GameObject) }));
-        Assert.StartsWith("3.2.1+a4cbdd9e", typeof(ItemSlotInstance).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()!.InformationalVersion);
+        var assembly = typeof(ItemSlotInstance).Assembly;
+        var pins = assembly.GetName().Version == new Version(3, 3, 0, 0)
+            ? new[] { "3.3.0+9575a18c", "3.3.0-beta.3+74f61531" } : new[] { "3.2.1+a4cbdd9e" };
+        var actual = assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()!.InformationalVersion;
+        Assert.Contains(pins, pin => actual.StartsWith(pin, StringComparison.Ordinal));
         Assert.NotNull(typeof(Il2CppScheduleOne.ItemFramework.ItemSlot).GetMethod("SetIsRemovalLocked"));
         Assert.Equal(typeof(int), typeof(ItemSlotInstance).GetProperty("Quantity")!.PropertyType);
         foreach (var name in new[] { "Local", "IsInVehicle", "CurrentProperty", "CrimeData", "IsArrested" })
@@ -109,7 +116,7 @@ public sealed class Chapter3RaidLifecycleTests
     public void Cooling_keeps_unpaid_Chief_lockdown_and_debt_when_Chief_reconciles()
     {
         var context = new Release1SmallCourtesyDepositTests.FakeContext();
-        using var story = new Release1StoryRuntimeService(context, new Release1SmallCourtesyDepositTests.FakeRepository());
+        using var story = new Release1StoryRuntimeService(context, new global::OrganizedCrime.Tests.TestKit.FakeStoryRepository());
         story.OnPreLoad(); story.OnLoadComplete();
         const string receipt = "oc173-intro";
         var correlation = Release1LogicalCorrelation.Create(context.Snapshot.PlayerId, Release1MissionCatalog.IntroScopeKey, 0, Release1TransitionKind.IntroAccepted, receipt).Value;
@@ -148,11 +155,7 @@ public sealed class Chapter3RaidLifecycleTests
     }
     private static Chapter3RuntimeService Create(ChapterRepository repo)
     { var service = new Chapter3RuntimeService(new Context(), repo, new Gate(), new Clock()); service.OnPreLoad(); service.OnLoadComplete(); return service; }
-    private sealed class Context : IRelease1StoryHostContext
-    { public Release1StoryHostContextReadStatus TryRead(out Release1StoryHostContextSnapshot snapshot) { snapshot = new(Guid.Empty, 1, "player", Path.GetTempPath()); return Release1StoryHostContextReadStatus.Ready; } }
-    private sealed class Gate : IChapter3StoryGate { public bool IsEnvelopeSatisfied() => true; }
-    private sealed class Clock : IChapter3DayClock
-    { public event Action? DayPassed { add { } remove { } } public event Action? WeekPassed { add { } remove { } } public bool TryReadElapsedDays(out int days) { days = 0; return true; } }
+
     private sealed class ChapterRepository : IChapter3Repository, IChapter3SaveFolderBoundRepository
     {
         public string BoundSaveFolder => Path.GetFullPath(Path.GetTempPath());

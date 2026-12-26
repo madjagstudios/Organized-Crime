@@ -1,3 +1,4 @@
+using Gate = OrganizedCrime.Tests.TestKit.FakeOpenStoryGate;
 using OrganizedCrime.Model;
 using OrganizedCrime.Persistence;
 using OrganizedCrime.Runtime;
@@ -216,11 +217,6 @@ public sealed class Chapter3DemandReceiptTests
             snapshot = new(Guid.Parse("66666666-6666-6666-6666-666666666666"), 1, PlayerId, System.IO.Path.GetTempPath());
             return Release1StoryHostContextReadStatus.Ready;
         }
-    }
-
-    private sealed class Gate : IChapter3StoryGate
-    {
-        public bool IsEnvelopeSatisfied() => true;
     }
 
     private sealed class Clock : IChapter3DayClock

@@ -62,6 +62,26 @@ public sealed class OcOfficerRosterService : IDisposable
     }
     internal IOcOfficerPoolRecoveryWorld? OfficerPools => _world as IOcOfficerPoolRecoveryWorld;
     internal int OccupiedCount => Count + PendingRemovalCount;
+    internal int FederalCapacity { get; private set; } = 2;
+
+    // The local profile has first call on the existing pool. Only transient
+    // federal slots yield when demand rises. Never raise the roster cap.
+    internal void ReserveLocal(int desired)
+    {
+        FederalCapacity = Math.Clamp(_roster.Capacity - desired, 0, 2);
+        if (FederalCapacity == 2) return;
+        foreach (var slot in Snapshot().Where(s => s.OwnerKey.StartsWith("federal:", StringComparison.Ordinal))
+            .Skip(FederalCapacity))
+            Release(slot.Handle);
+    }
+
+    internal bool TryFederalOfficer(int handle, string owner, out OcOfficerCloneRef actor)
+    {
+        actor = default;
+        return !_disposed && !_saveSuspended && IsHostSafe() &&
+            FindSnapshot(handle) is { State: OcOfficerSlotState.Active } slot && slot.OwnerKey == owner &&
+            _roster.TryGetLiveClone(handle, out actor);
+    }
     internal void SetPatrolCapacity(int capacity) => _roster.SetPatrolCapacity(capacity);
     internal IReadOnlyDictionary<int, OcPatrolDuty> PatrolDuties()
     {
@@ -775,6 +795,8 @@ public sealed class OcOfficerRosterService : IDisposable
 
     private void ClearAll()
     {
+        try { if (_world is IOcOfficerSourceReset sources) sources.ResetOfficerSources(); }
+        catch { }
         ResetSaveRespawnReceipt();
         _templateFailures.Clear();
         _spawnReadySince.Clear();

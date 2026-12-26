@@ -1,3 +1,6 @@
+using FakeContext = OrganizedCrime.Tests.TestKit.FakeEpoch11HostContext;
+using FakeClock = OrganizedCrime.Tests.TestKit.FakeFixedDay11Clock;
+using FakeGate = OrganizedCrime.Tests.TestKit.FakeOpenStoryGate;
 using OrganizedCrime.Model;
 using OrganizedCrime.Persistence;
 using OrganizedCrime.Runtime;
@@ -39,17 +42,6 @@ public sealed class BoundSaveFolderFaultTests
         Assert.Equal(Chapter3RuntimePhase.Quarantined, service.Phase);
     }
 
-    private sealed class FakeContext : IRelease1StoryHostContext
-    {
-        public Release1StoryHostContextSnapshot Snapshot { get; } = new(SessionEpoch, 1, PlayerId, Path.GetTempPath());
-
-        public Release1StoryHostContextReadStatus TryRead(out Release1StoryHostContextSnapshot snapshot)
-        {
-            snapshot = Snapshot;
-            return Release1StoryHostContextReadStatus.Ready;
-        }
-    }
-
     private sealed class StoryThrowingBoundRepository
         : IRelease1StoryRepository, IRelease1StorySaveFolderBoundRepository
     {
@@ -78,22 +70,4 @@ public sealed class BoundSaveFolderFaultTests
             new(true, Chapter3StoreUpdateStatus.Updated, null, Chapter3StoreFailureReason.None, string.Empty);
     }
 
-    private sealed class FakeGate : IChapter3StoryGate
-    {
-        public bool IsEnvelopeSatisfied() => true;
-    }
-
-#pragma warning disable CS0067
-    private sealed class FakeClock : IChapter3DayClock
-    {
-        public event Action? DayPassed;
-        public event Action? WeekPassed;
-
-        public bool TryReadElapsedDays(out int elapsedDays)
-        {
-            elapsedDays = 11;
-            return true;
-        }
-    }
-#pragma warning restore CS0067
 }

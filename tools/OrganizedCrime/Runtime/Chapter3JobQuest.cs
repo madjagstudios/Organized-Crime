@@ -18,6 +18,8 @@ namespace OrganizedCrime.Runtime;
 /// </summary>
 public sealed class Chapter3JobQuest : Quest
 {
+    public static IReadOnlyList<Native.NativeContract> Contracts => Native.NativeStoryContracts.Chapter3JobQuest();
+
     private readonly List<QuestEntry> _entries;
 
     public Chapter3JobQuest()

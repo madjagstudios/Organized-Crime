@@ -13,6 +13,8 @@ namespace OrganizedCrime.Runtime;
 /// </summary>
 public sealed class S1ApiRelease1ProtectionCheckpointWorld : IRelease1ProtectionCheckpointWorld
 {
+    public static IReadOnlyList<Native.NativeContract> Contracts => Native.NativeProtectionContracts.CheckpointWorld();
+
     private readonly Action<string> _log;
 
     public S1ApiRelease1ProtectionCheckpointWorld(Action<string>? log = null)

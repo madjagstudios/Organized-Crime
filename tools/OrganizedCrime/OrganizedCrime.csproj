@@ -1,4 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <EmbeddedResource Include="Runtime/DockKit.gz" LogicalName="DockKit.gz" />
+  </ItemGroup>
   <PropertyGroup>
     <TargetFramework>net6.0</TargetFramework>
     <LangVersion>latest</LangVersion>
@@ -7,6 +10,9 @@
     <AssemblyName>OrganizedCrime</AssemblyName>
     <RootNamespace>OrganizedCrime</RootNamespace>
     <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <!-- Keep local PDB paths out of the DLL distributed to players. -->
+    <DebugType Condition="'$(Configuration)' == 'Release'">none</DebugType>
+    <DebugSymbols Condition="'$(Configuration)' == 'Release'">false</DebugSymbols>
 
     <ScheduleOnePath Condition="'$(ScheduleOnePath)' == ''">C:\Program Files (x86)\Steam\steamapps\common\Schedule I</ScheduleOnePath>
     <Il2CppAssemblyPath Condition="Exists('$(ScheduleOnePath)\MelonLoader\Il2CppAssemblies\Assembly-CSharp.dll')">$(ScheduleOnePath)\MelonLoader\Il2CppAssemblies</Il2CppAssemblyPath>
@@ -14,12 +20,7 @@
     <GameAssemblyPath Condition="'$(GameAssemblyPath)' == ''">$(ScheduleOnePath)\Schedule I_Data\Managed</GameAssemblyPath>
     <MelonLoaderNet6Path>$(ScheduleOnePath)\MelonLoader\net6</MelonLoaderNet6Path>
 
-    <!-- OC-70: the OC-69 Arthur spike (Release1ArthurNpc, its native runtime, its harness, its ready
-         pump, its load reconcile, and Mod.cs's F3/F4/F5 keys) compiles only when this symbol is
-         defined. Debug defines it so the spike stays reachable for local owner QA; Release does not,
-         so the shipped Release DLL contains no Arthur NPC subclass. (Final review correction: this
-         comment previously said "no NPC subclass" without qualification; Release1NellNpc, Nell's own
-         S1API NPC subclass, ships in every configuration and is unrelated to this spike.) -->
+    <!-- Debug builds only. For experimental code that must not ship; nothing uses it at the moment. -->
     <DefineConstants Condition="'$(Configuration)'=='Debug'">$(DefineConstants);OC_OWNER_SPIKES</DefineConstants>
   </PropertyGroup>
 
@@ -52,6 +53,10 @@
       <HintPath>$(GameAssemblyPath)\Il2Cppmscorlib.dll</HintPath>
       <Private>false</Private>
     </Reference>
+    <Reference Include="Il2CppSystem.Core">
+      <HintPath>$(Il2CppAssemblyPath)\Il2CppSystem.Core.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
     <Reference Include="Il2CppFishNet.Runtime">
       <HintPath>$(GameAssemblyPath)\Il2CppFishNet.Runtime.dll</HintPath>
       <Private>false</Private>
@@ -62,6 +67,10 @@
     </Reference>
     <Reference Include="UnityEngine.CoreModule">
       <HintPath>$(GameAssemblyPath)\UnityEngine.CoreModule.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="UnityEngine.AnimationModule">
+      <HintPath>$(GameAssemblyPath)\UnityEngine.AnimationModule.dll</HintPath>
       <Private>false</Private>
     </Reference>
     <Reference Include="UnityEngine.AIModule">
@@ -86,6 +95,10 @@
     </Reference>
     <Reference Include="UnityEngine.InputLegacyModule">
       <HintPath>$(GameAssemblyPath)\UnityEngine.InputLegacyModule.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="UnityEngine.TextRenderingModule">
+      <HintPath>$(GameAssemblyPath)\UnityEngine.TextRenderingModule.dll</HintPath>
       <Private>false</Private>
     </Reference>
     <Reference Include="UnityEngine.IMGUIModule">

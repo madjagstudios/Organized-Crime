@@ -71,6 +71,8 @@ public interface ISyndicateHqNativeStorageBoundary
 
 public sealed class SyndicateHqNativeStorageBoundary : ISyndicateHqNativeStorageBoundary, Chapter3.IChapter3RaidHqSlotReader
 {
+    public static global::System.Collections.Generic.IReadOnlyList<global::OrganizedCrime.Runtime.Native.NativeContract> Contracts => global::OrganizedCrime.Runtime.Native.NativePoliceHqContracts.SyndicateHqNativeStorageBoundary();
+
     bool Chapter3.IChapter3RaidHqSlotReader.TryReadRaidSlot(string guid, int index, out Chapter3.Chapter3RaidSlotRead read)
     {
         read = null!;
@@ -226,18 +228,10 @@ public sealed class SyndicateHqNativeStorageBoundary : ISyndicateHqNativeStorage
     }
 
     /// <summary>
-    /// OC-70 final review fix (finding 1). Evicts every retained closet identity, and the
-    /// <see cref="_closetsScannedForLoad"/> flag that gates the one scene scan
-    /// <see cref="ScanAndRetainClosets"/> takes per load, so the next <see cref="FindRestoredCloset"/>
-    /// call is forced through a fresh scan of the whole scene (the per-GUID duplicate-match check
-    /// included), instead of trusting a possibly-stale retained reference. Called exactly once per
-    /// vanilla load boundary, by <see cref="SyndicateHqNativeStorageRuntime.CompleteVanillaLoadBoundary"/>
-    /// (a method that, unlike this boundary's other members, is only ever reached from the mod's real
-    /// vanilla load path, never from a save), so a vanilla restore that produces a second in-scene
-    /// object for a GUID the mod already retained from a prior boundary is still caught. Retention
-    /// resumes immediately after: the forced fresh scan that follows repopulates <see cref="_closets"/>
-    /// for every one of the nine definitions in one pass, so every other resolve within the same load
-    /// (including every save boundary until the next load) keeps the OC-70 performance win untouched.
+    /// Forgets the cached closets, so the next <see cref="FindRestoredCloset"/> scans the scene and
+    /// checks each GUID for duplicates. Called once per real load by
+    /// <see cref="SyndicateHqNativeStorageRuntime.CompleteVanillaLoadBoundary"/>, because a load
+    /// can restore a second object for a GUID already in the cache. Saves keep the cache.
     /// </summary>
     public void EvictRetainedClosetsForLoad()
     {
@@ -259,12 +253,9 @@ public sealed class SyndicateHqNativeStorageBoundary : ISyndicateHqNativeStorage
         {
             try
             {
-                // OC-70: the underlying native closet is not destroyed by a save or a load; only the
-                // mod's own boundary state was being reset every time. OC-70 final review fix (finding
-                // 1): the first call after EvictRetainedClosetsForLoad performs one scene scan for all
-                // nine definitions at once (ScanAndRetainClosets, OC-63's own recommended fix); every
-                // later definition that load, and every resolve on a save boundary until the next load,
-                // reads the map that scan filled with no further scan.
+                // The native closets survive saves and loads. The first call after
+                // EvictRetainedClosetsForLoad scans once for all nine, and every later resolve reads
+                // that map until the next load.
                 if (!_closetsScannedForLoad) ScanAndRetainClosets();
 
                 if (_conflictedClosetGuids.Contains(definition.Guid))
@@ -281,11 +272,8 @@ public sealed class SyndicateHqNativeStorageBoundary : ISyndicateHqNativeStorage
                     return;
                 }
 
-                // Finding 2 of the same review: a closet reused from the retained cache still gets
-                // renamed, culling-guard registered and deactivated for the load window, exactly like a
-                // freshly scanned one does below. The culling guard itself is reset every load cycle
-                // (SyndicateHqStorageLoadPatch.BeginLoadCycle), so skipping this on a cache hit would
-                // leave a reused closet out of the guard's registry for the new load.
+                // Prepare a cached closet like a freshly scanned one: out of the visible set and
+                // inactive until the HQ is ready.
                 PrepareCompleteCloset(retained, definition, enabled: false);
                 if (!TryValidate(retained, definition, out localReason))
                 {
@@ -309,18 +297,12 @@ public sealed class SyndicateHqNativeStorageBoundary : ISyndicateHqNativeStorage
     }
 
     /// <summary>
-    /// OC-70 final review fix (finding 1). One
-    /// <c>Resources.FindObjectsOfTypeAll&lt;PlaceableStorageEntity&gt;()</c> pass over the whole scene,
-    /// grouped by parsed GUID and restricted to the nine <see cref="SyndicateHqStorageContract.Definitions"/>
-    /// GUIDs, replacing the nine separate per-definition scans <see cref="FindRestoredCloset"/> used to
-    /// run every load boundary (OC-63's own recommended fix, OC-63.md line 113). A GUID with more than
-    /// one live match is recorded in <see cref="_conflictedClosetGuids"/> so <see cref="FindRestoredCloset"/>
-    /// still reports IdentityConflict for it, the same outcome the old per-definition
-    /// <c>matches.Length != 1</c> check produced. A definition whose GUID this pass never sees is simply
-    /// absent from <see cref="_closets"/>, which <see cref="FindRestoredCloset"/> reads as Missing so
-    /// <see cref="TryCreate"/> can spawn it. Sets <see cref="_closetsScannedForLoad"/> first so a
-    /// throw partway through this method still leaves the flag set and does not retry the scan for the
-    /// remaining definitions this load.
+    /// Finds all nine <see cref="SyndicateHqStorageContract.Definitions"/> closets in one
+    /// <c>Resources.FindObjectsOfTypeAll&lt;PlaceableStorageEntity&gt;()</c> pass. A GUID with more than one
+    /// live match goes into <see cref="_conflictedClosetGuids"/>, and <see cref="FindRestoredCloset"/>
+    /// reports IdentityConflict for it. A GUID with no match stays out of <see cref="_closets"/>, which reads
+    /// as Missing, so <see cref="TryCreate"/> can spawn it. The flag is set first so that a throw partway
+    /// through doesn't scan again this load.
     /// </summary>
     private void ScanAndRetainClosets()
     {
@@ -675,8 +657,8 @@ public sealed class SyndicateHqNativeStorageBoundary : ISyndicateHqNativeStorage
             // entirely, or it may leave a CashInstance behind at a zero balance. Both are accepted as
             // Succeeded with a read-back balance of 0; only a CashInstance surviving at a non-zero
             // balance is a genuine mismatch. Mirrors S1ApiRelease1SmallCourtesyWorldAccess
-            // .TryChangeDeadDropSlotCashBalance as it stands after its OC-60 review fix, with
-            // ClosetCashBalanceTolerance in place of CashBalanceTolerance.
+            // .TryChangeDeadDropSlotCashBalance, with ClosetCashBalanceTolerance in place of
+            // CashBalanceTolerance.
             if (postItem == null || slot.Quantity == 0)
             {
                 reason = $"Closet '{definition.Name}' slot {slotIndex} changed by {amount} from {preBalance}.";

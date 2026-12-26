@@ -9,14 +9,53 @@
     <Il2CppAssemblyPath>$(ScheduleOnePath)\MelonLoader\Il2CppAssemblies</Il2CppAssemblyPath>
     <MelonLoaderNet6Path>$(ScheduleOnePath)\MelonLoader\net6</MelonLoaderNet6Path>
 
-    <!-- OC-70: this test project always defines OC_OWNER_SPIKES, regardless of its own configuration,
-         so any remaining owner-spike code stays compiled and tested under "dotnet test ... -c Release"
-         even though the shipping mod's own -c Release build excludes it. OC-150 deleted the Release 1
-         Arthur field-contact spike and its tests (archived at tag archive/oc-owner-spikes-release1-arthur). -->
+    <!-- Defined in every test configuration, Release included. The mod's own project defines it only in Debug. -->
     <DefineConstants>$(DefineConstants);OC_OWNER_SPIKES</DefineConstants>
   </PropertyGroup>
 
   <ItemGroup>
+    <Compile Include="..\..\tools\OrganizedCrime\Runtime\Multiplayer\OcPeerSessionActivity.cs" Link="Runtime\Multiplayer\OcPeerSessionActivity.cs" />
+    <Compile Include="..\..\tools\OrganizedCrime\Runtime\Multiplayer\OcHelloBroadcast.cs" Link="Runtime\Multiplayer\OcHelloBroadcast.cs" />
+    <Compile Include="..\..\tools\OrganizedCrime\Runtime\Multiplayer\OcBroadcastCodec.cs" Link="Runtime\Multiplayer\OcBroadcastCodec.cs" />
+    <Compile Include="..\..\tools\OrganizedCrime\Runtime\Multiplayer\OcPeerNetworkSession.cs" Link="Runtime\Multiplayer\OcPeerNetworkSession.cs" />
+    <Compile Include="..\..\tools\OrganizedCrime\Runtime\Native\NativePeerHandshakeContracts.cs" Link="Runtime\Native\NativePeerHandshakeContracts.cs" />
+    <Compile Include="..\..\tools\OrganizedCrime\Runtime\Multiplayer\OcPeerBroadcastStartup.cs" Link="Runtime\Multiplayer\OcPeerBroadcastStartup.cs" />
+
+    <Compile Include="..\..\tools\OrganizedCrime\Runtime\Multiplayer\OcPeerHostHandshake.cs" Link="Runtime\Multiplayer\OcPeerHostHandshake.cs" />
+    <Compile Include="..\..\tools\OrganizedCrime\Runtime\Multiplayer\OcPeerAdmissionClient.cs" Link="Runtime\Multiplayer\OcPeerAdmissionClient.cs" />
+    <Compile Include="..\..\tools\OrganizedCrime\Runtime\Multiplayer\OcPeerReadyCondition.cs" Link="Runtime\Multiplayer\OcPeerReadyCondition.cs" />
+    <Compile Include="..\..\tools\OrganizedCrime\Runtime\Multiplayer\OcPeerObserverHold.cs" Link="Runtime\Multiplayer\OcPeerObserverHold.cs" />
+    <Compile Include="..\..\tools\OrganizedCrime\Runtime\Multiplayer\OcPeerAdmissionHost.cs" Link="Runtime\Multiplayer\OcPeerAdmissionHost.cs" />
+    <Compile Include="..\..\tools\OrganizedCrime\Runtime\Multiplayer\OcPeerHoldStartup.cs" Link="Runtime\Multiplayer\OcPeerHoldStartup.cs" />
+    <Compile Include="..\..\tools\OrganizedCrime\Runtime\Multiplayer\OcPrefabRegistry.cs" Link="Runtime\Multiplayer\OcPrefabRegistry.cs" />
+    <Compile Include="..\..\tools\OrganizedCrime\Runtime\Multiplayer\OcWarehousePrefabClient.cs" Link="Runtime\Multiplayer\OcWarehousePrefabClient.cs" />
+    <Compile Include="..\..\tools\OrganizedCrime\Runtime\Multiplayer\OcOfficerPrefabClient.cs" Link="Runtime\Multiplayer\OcOfficerPrefabClient.cs" />
+    <Compile Include="..\..\tools\OrganizedCrime\Runtime\Multiplayer\OcCheckpointPrefabClient.cs" Link="Runtime\Multiplayer\OcCheckpointPrefabClient.cs" />
+    <Compile Include="..\..\tools\OrganizedCrime\Runtime\Multiplayer\WarehouseNetworkPrefab.cs" Link="Runtime\Multiplayer\WarehouseNetworkPrefab.cs" />
+    <Compile Include="..\..\tools\OrganizedCrime\Runtime\Native\NativeMultiplayerContracts.cs" Link="Runtime\Native\NativeMultiplayerContracts.cs" />
+    <Compile Include="..\..\tools\OrganizedCrime\Runtime\Native\NativeLiveProbeReaders.cs" Link="Runtime\Native\NativeLiveProbeReaders.cs" />
+    <Compile Include="..\..\tools\OrganizedCrime\Runtime\Native\NativeLiveProbes.cs" Link="Runtime\Native\NativeLiveProbes.cs" />
+    <Compile Include="..\..\tools\OrganizedCrime\Runtime\Native\NativeContractCatalog.cs" Link="Runtime\Native\NativeContractCatalog.cs" />
+    <Compile Include="..\..\tools\OrganizedCrime\Runtime\Native\NativeCompositionContracts.cs" Link="Runtime\Native\NativeCompositionContracts.cs" />
+    <Compile Include="..\..\tools\OrganizedCrime\Runtime\Native\NativeMetadataEvidenceCheck.cs" Link="Runtime\Native\NativeMetadataEvidenceCheck.cs" />
+    <Compile Include="..\..\tools\OrganizedCrime\Runtime\Native\NativeStoryContracts.cs" Link="Runtime\Native\NativeStoryContracts.cs" />
+    <Compile Include="..\..\tools\OrganizedCrime\Runtime\Native\NativePoliceHqContracts.cs" Link="Runtime\Native\NativePoliceHqContracts.cs" />
+    <Reference Include="Unity.RenderPipelines.Universal.Runtime">
+      <HintPath>$(Il2CppAssemblyPath)\Unity.RenderPipelines.Universal.Runtime.dll</HintPath>
+      <Private>true</Private>
+    </Reference>
+    <Reference Include="UnityEngine.UIModule">
+      <HintPath>$(Il2CppAssemblyPath)\UnityEngine.UIModule.dll</HintPath>
+      <Private>true</Private>
+    </Reference>
+    <Compile Include="..\..\tools\OrganizedCrime\Runtime\Native\NativeWarehouseContracts.cs" Link="Runtime\Native\NativeWarehouseContracts.cs" />
+    <Compile Include="..\..\tools\OrganizedCrime\Runtime\Native\NativeModelNameContracts.cs" Link="Runtime\Native\NativeModelNameContracts.cs" />
+    <Compile Include="..\..\tools\OrganizedCrime\Runtime\Native\NativeProtectionContracts.cs" Link="Runtime\Native\NativeProtectionContracts.cs" />
+    <Compile Include="..\..\tools\OrganizedCrime\Runtime\Native\NativeForcedWantedContracts.cs" Link="Runtime\Native\NativeForcedWantedContracts.cs" />
+    <Compile Include="..\..\tools\OrganizedCrime\Runtime\Native\NativeContractDiagnostics.cs" Link="Runtime\Native\NativeContractDiagnostics.cs" />
+    <Compile Include="..\..\tools\OrganizedCrime\Runtime\Native\NativeContractCheck.cs" Link="Runtime\Native\NativeContractCheck.cs" />
+    <Compile Include="..\..\tools\OrganizedCrime\Runtime\Native\NativeContract.cs" Link="Runtime\Native\NativeContract.cs" />
+    <Compile Include="..\..\tools\OrganizedCrime\Runtime\MultiplayerQaStatus.cs" Link="Runtime\MultiplayerQaStatus.cs" />
     <Compile Include="..\..\tools\OrganizedCrime\Runtime\OcLoggingPolicy.cs" Link="Runtime\OcLoggingPolicy.cs" />
     <Compile Include="..\..\tools\OrganizedCrime\Runtime\Police\OcOfficerCloneLifetime.cs" Link="Runtime\Police\OcOfficerCloneLifetime.cs" />
     <Compile Include="..\..\tools\OrganizedCrime\Runtime\Police\OcOfficerNativeLifetime.cs" Link="Runtime\Police\OcOfficerNativeLifetime.cs" />
@@ -24,56 +63,16 @@
     <Compile Include="..\..\tools\OrganizedCrime\Runtime\S1ApiChapter3PlayerExposureReader.cs" Link="Runtime\S1ApiChapter3PlayerExposureReader.cs" />
     <Compile Include="..\..\tools\OrganizedCrime\Runtime\Chapter3\IChapter3RaidSeizureWorld.cs" Link="Runtime\Chapter3\IChapter3RaidSeizureWorld.cs" />
     <Compile Include="..\..\tools\OrganizedCrime\Runtime\Chapter3\Chapter3RaidFeature.cs" Link="Runtime\Chapter3\Chapter3RaidFeature.cs" />
-    <Compile Include="..\..\tools\OrganizedCrime\Model\Chapter3RaidJournal.cs" Link="Model\Chapter3RaidJournal.cs" />
     <Compile Include="..\..\tools\OrganizedCrime\Runtime\Chapter3\Il2CppChapter3RaidWorld.cs" Link="Runtime\Chapter3\Il2CppChapter3RaidWorld.cs" />
     <Compile Include="..\..\tools\OrganizedCrime\Runtime\Chapter3\Chapter3RaidPreview.cs" Link="Runtime\Chapter3\Chapter3RaidPreview.cs" />
     <Compile Include="..\..\tools\OrganizedCrime\Runtime\Chapter3\IChapter3RaidWorld.cs" Link="Runtime\Chapter3\IChapter3RaidWorld.cs" />
-    <Compile Include="..\..\tools\OrganizedCrime\Model\Chapter3RaidPlanner.cs" Link="Model\Chapter3RaidPlanner.cs" />
-    <Compile Include="..\..\tools\OrganizedCrime\Model\Chapter3RaidEntranceGeometry.cs" Link="Model\Chapter3RaidEntranceGeometry.cs" />
-    <Compile Include="..\..\tools\OrganizedCrime\Model\Chapter3RaidOccupancy.cs" Link="Model\Chapter3RaidOccupancy.cs" />
 
-    <Compile Include="..\..\tools\OrganizedCrime\Model\Chapter3StorageRun.cs" Link="Model\Chapter3StorageRun.cs" />
-    <Compile Include="..\..\tools\OrganizedCrime\Model\Chapter3CashMovement.cs" Link="Model\Chapter3CashMovement.cs" />
-    <Compile Include="..\..\tools\OrganizedCrime\Model\Chapter3Shutdown.cs" Link="Model\Chapter3Shutdown.cs" />
     <Compile Include="..\..\tools\OrganizedCrime\Runtime\Chapter3\Chapter3ShutdownClassifier.cs" Link="Runtime\Chapter3\Chapter3ShutdownClassifier.cs" />
     <Compile Include="..\..\tools\OrganizedCrime\Runtime\Chapter3\Chapter3ShutdownFeature.cs" Link="Runtime\Chapter3\Chapter3ShutdownFeature.cs" />
     <Compile Include="..\..\tools\OrganizedCrime\Runtime\Chapter3\Chapter3StorageFeature.cs" Link="Runtime\Chapter3\Chapter3StorageFeature.cs" />
     <Compile Include="..\..\tools\OrganizedCrime\Runtime\Chapter3\Chapter3CashFeature.cs" Link="Runtime\Chapter3\Chapter3CashFeature.cs" />
     <Compile Include="..\..\tools\OrganizedCrime\Runtime\Chapter3\Chapter3CashStorageWorld.cs" Link="Runtime\Chapter3\Chapter3CashStorageWorld.cs" />
     <Compile Include="..\..\tools\OrganizedCrime\Runtime\Police\OcOfficerStaleAttachments.cs" Link="Runtime\Police\OcOfficerStaleAttachments.cs" />
-    <Compile Include="..\..\tools\OrganizedCrime\Model\Release1MissionCatalog.cs" Link="Model\Release1MissionCatalog.cs" />
-    <Compile Include="..\..\tools\OrganizedCrime\Model\Release1StoryContracts.cs" Link="Model\Release1StoryContracts.cs" />
-    <Compile Include="..\..\tools\OrganizedCrime\Model\Release1SmallCourtesyAssignment.cs" Link="Model\Release1SmallCourtesyAssignment.cs" />
-    <Compile Include="..\..\tools\OrganizedCrime\Model\Release1WrongAddressAssignment.cs" Link="Model\Release1WrongAddressAssignment.cs" />
-    <Compile Include="..\..\tools\OrganizedCrime\Model\Release1RoomWithNoNameAssignment.cs" Link="Model\Release1RoomWithNoNameAssignment.cs" />
-    <Compile Include="..\..\tools\OrganizedCrime\Model\Release1ShortNoticeAssignment.cs" Link="Model\Release1ShortNoticeAssignment.cs" />
-    <Compile Include="..\..\tools\OrganizedCrime\Model\Release1KeepTheLightsOffAssignment.cs" Link="Model\Release1KeepTheLightsOffAssignment.cs" />
-    <Compile Include="..\..\tools\OrganizedCrime\Model\Release1SmallCourtesyNativeEffectIdentity.cs" Link="Model\Release1SmallCourtesyNativeEffectIdentity.cs" />
-    <Compile Include="..\..\tools\OrganizedCrime\Model\Release1DeadDropSelection.cs" Link="Model\Release1DeadDropSelection.cs" />
-    <Compile Include="..\..\tools\OrganizedCrime\Model\Release1ConsignmentObservation.cs" Link="Model\Release1ConsignmentObservation.cs" />
-    <Compile Include="..\..\tools\OrganizedCrime\Model\Release1LogicalCorrelation.cs" Link="Model\Release1LogicalCorrelation.cs" />
-    <Compile Include="..\..\tools\OrganizedCrime\Model\Release1PhonePresentationAttempt.cs" Link="Model\Release1PhonePresentationAttempt.cs" />
-    <Compile Include="..\..\tools\OrganizedCrime\Model\Release1PresentationReceipt.cs" Link="Model\Release1PresentationReceipt.cs" />
-    <Compile Include="..\..\tools\OrganizedCrime\Model\Release1StoryTransitions.cs" Link="Model\Release1StoryTransitions.cs" />
-    <Compile Include="..\..\tools\OrganizedCrime\Model\Release1NativeEffectJournal.cs" Link="Model\Release1NativeEffectJournal.cs" />
-    <Compile Include="..\..\tools\OrganizedCrime\Model\Release1TheEnvelopeAssignment.cs" Link="Model\Release1TheEnvelopeAssignment.cs" />
-    <Compile Include="..\..\tools\OrganizedCrime\Model\Release1TheEnvelopeClosetPlan.cs" Link="Model\Release1TheEnvelopeClosetPlan.cs" />
-    <Compile Include="..\..\tools\OrganizedCrime\Model\Release1TheEnvelopeObservation.cs" Link="Model\Release1TheEnvelopeObservation.cs" />
-    <Compile Include="..\..\tools\OrganizedCrime\Persistence\Release1StorySaveEnvelope.cs" Link="Persistence\Release1StorySaveEnvelope.cs" />
-    <Compile Include="..\..\tools\OrganizedCrime\Persistence\Release1StorySaveCodec.cs" Link="Persistence\Release1StorySaveCodec.cs" />
-    <Compile Include="..\..\tools\OrganizedCrime\Persistence\Release1StorySavePath.cs" Link="Persistence\Release1StorySavePath.cs" />
-    <Compile Include="..\..\tools\OrganizedCrime\Persistence\Release1StoryStateStore.cs" Link="Persistence\Release1StoryStateStore.cs" />
-    <Compile Include="..\..\tools\OrganizedCrime\Core\Diagnostics\OnceLog.cs" Link="Core\Diagnostics\OnceLog.cs" />
-    <Compile Include="..\..\tools\OrganizedCrime\Core\Time\GameClock.cs" Link="Core\Time\GameClock.cs" />
-    <Compile Include="..\..\tools\OrganizedCrime\Core\Hosting\IHostGate.cs" Link="Core\Hosting\IHostGate.cs" />
-    <Compile Include="..\..\tools\OrganizedCrime\Core\Lifecycle\SaveLifecycle.cs" Link="Core\Lifecycle\SaveLifecycle.cs" />
-    <Compile Include="..\..\tools\OrganizedCrime\Core\Lifecycle\SaveLifecycleHooks.cs" Link="Core\Lifecycle\SaveLifecycleHooks.cs" />
-    <Compile Include="..\..\tools\OrganizedCrime\Core\Persistence\ISidecarFileSystem.cs" Link="Core\Persistence\ISidecarFileSystem.cs" />
-    <Compile Include="..\..\tools\OrganizedCrime\Core\Persistence\SidecarPath.cs" Link="Core\Persistence\SidecarPath.cs" />
-    <Compile Include="..\..\tools\OrganizedCrime\Core\Persistence\SidecarEnvelope.cs" Link="Core\Persistence\SidecarEnvelope.cs" />
-    <Compile Include="..\..\tools\OrganizedCrime\Core\Persistence\SidecarStore.cs" Link="Core\Persistence\SidecarStore.cs" />
-    <Compile Include="..\..\tools\OrganizedCrime\Core\Scheduling\IntervalGate.cs" Link="Core\Scheduling\IntervalGate.cs" />
-    <Compile Include="..\..\tools\OrganizedCrime\Core\Scheduling\GameHourGate.cs" Link="Core\Scheduling\GameHourGate.cs" />
     <Compile Include="..\..\tools\OrganizedCrime\Runtime\Platform\UnityLife.cs" Link="Runtime\Platform\UnityLife.cs" />
     <Compile Include="..\..\tools\OrganizedCrime\Runtime\Platform\FishNetHostGate.cs" Link="Runtime\Platform\FishNetHostGate.cs" />
     <Compile Include="..\..\tools\OrganizedCrime\Runtime\Chapter3RuntimeContracts.cs" Link="Runtime\Chapter3RuntimeContracts.cs" />
@@ -99,10 +98,8 @@
     <Compile Include="..\..\tools\OrganizedCrime\Runtime\Chapter3ForcedWantedContracts.cs" Link="Runtime\Chapter3ForcedWantedContracts.cs" />
     <Compile Include="..\..\tools\OrganizedCrime\Runtime\Release1ChiefForcedWantedQa.cs" Link="Runtime\Release1ChiefForcedWantedQa.cs" />
     <Compile Include="..\..\tools\OrganizedCrime\Runtime\Chapter3PaymentContracts.cs" Link="Runtime\Chapter3PaymentContracts.cs" />
-    <Compile Include="..\..\tools\OrganizedCrime\Model\Chapter3PaymentContracts.cs" Link="Model\Chapter3PaymentContracts.cs" />
     <Compile Include="..\..\tools\OrganizedCrime\Runtime\Chapter3PresentationProjector.cs" Link="Runtime\Chapter3PresentationProjector.cs" />
     <Compile Include="..\..\tools\OrganizedCrime\Runtime\Release1StoryRuntimeContracts.cs" Link="Runtime\Release1StoryRuntimeContracts.cs" />
-    <Compile Include="..\..\tools\OrganizedCrime\Model\Release1StoryRuntimeContracts.cs" Link="Model\Release1StoryRuntimeContracts.cs" />
     <Compile Include="..\..\tools\OrganizedCrime\Runtime\Release1StoryRuntimeService.cs" Link="Runtime\Release1StoryRuntimeService.cs" />
     <Compile Include="..\..\tools\OrganizedCrime\Runtime\Release1\Missions\Release1MissionDescriptor.cs" Link="Runtime\Release1\Missions\Release1MissionDescriptor.cs" />
     <Compile Include="..\..\tools\OrganizedCrime\Runtime\Release1\Missions\Release1MissionCommandHandler.cs" Link="Runtime\Release1\Missions\Release1MissionCommandHandler.cs" />
@@ -118,7 +115,6 @@
     <Compile Include="..\..\tools\OrganizedCrime\Runtime\Release1\World\IFieldContactWorld.cs" Link="Runtime\Release1\World\IFieldContactWorld.cs" />
     <Compile Include="..\..\tools\OrganizedCrime\Runtime\Release1\World\Release1ConsumerWorlds.cs" Link="Runtime\Release1\World\Release1ConsumerWorlds.cs" />
     <Compile Include="..\..\tools\OrganizedCrime\Runtime\Release1SmallCourtesyContracts.cs" Link="Runtime\Release1SmallCourtesyContracts.cs" />
-    <Compile Include="..\..\tools\OrganizedCrime\Model\Release1SmallCourtesyContracts.cs" Link="Model\Release1SmallCourtesyContracts.cs" />
     <Compile Include="..\..\tools\OrganizedCrime\Runtime\Release1FieldContactContracts.cs" Link="Runtime\Release1FieldContactContracts.cs" />
     <Compile Include="..\..\tools\OrganizedCrime\Runtime\Release1SmallCourtesyMissionService.cs" Link="Runtime\Release1SmallCourtesyMissionService.cs" />
     <Compile Include="..\..\tools\OrganizedCrime\Runtime\Release1WrongAddressContracts.cs" Link="Runtime\Release1WrongAddressContracts.cs" />
@@ -140,10 +136,8 @@
     <Compile Include="..\..\tools\OrganizedCrime\Runtime\Release1TheEnvelopePresentation.cs" Link="Runtime\Release1TheEnvelopePresentation.cs" />
     <Compile Include="..\..\tools\OrganizedCrime\Runtime\Release1TheEnvelopeComposition.cs" Link="Runtime\Release1TheEnvelopeComposition.cs" />
     <Compile Include="..\..\tools\OrganizedCrime\Runtime\Release1RewardMath.cs" Link="Runtime\Release1RewardMath.cs" />
-    <Compile Include="..\..\tools\OrganizedCrime\Model\Release1ShortNoticeValueRule.cs" Link="Model\Release1ShortNoticeValueRule.cs" />
     <Compile Include="..\..\tools\OrganizedCrime\Runtime\Release1SmallCourtesyPresentation.cs" Link="Runtime\Release1SmallCourtesyPresentation.cs" />
     <Compile Include="..\..\tools\OrganizedCrime\Runtime\Release1PresentationPlan.cs" Link="Runtime\Release1PresentationPlan.cs" />
-    <Compile Include="..\..\tools\OrganizedCrime\Model\Release1PresentationPlan.cs" Link="Model\Release1PresentationPlan.cs" />
     <Compile Include="..\..\tools\OrganizedCrime\Runtime\Release1NativePresentationContracts.cs" Link="Runtime\Release1NativePresentationContracts.cs" />
     <Compile Include="..\..\tools\OrganizedCrime\Runtime\Release1PresentationProjector.cs" Link="Runtime\Release1PresentationProjector.cs" />
     <Compile Include="..\..\tools\OrganizedCrime\Runtime\Release1PresentationMode.cs" Link="Runtime\Release1PresentationMode.cs" />
@@ -158,11 +152,9 @@
     <Compile Include="..\..\tools\OrganizedCrime\Runtime\Release1TheEnvelopeContracts.cs" Link="Runtime\Release1TheEnvelopeContracts.cs" />
     <Compile Include="..\..\tools\OrganizedCrime\Runtime\Release1TheEnvelopeMissionService.cs" Link="Runtime\Release1TheEnvelopeMissionService.cs" />
     <Compile Include="..\..\tools\OrganizedCrime\Runtime\Release1ConditionWindow.cs" Link="Runtime\Release1ConditionWindow.cs" />
-    <Compile Include="..\..\tools\OrganizedCrime\Model\Release1ProductionActivityContracts.cs" Link="Model\Release1ProductionActivityContracts.cs" />
     <Compile Include="..\..\tools\OrganizedCrime\Runtime\Qa\Release1KeepTheLightsOffProductionGateHarness.cs" Link="Runtime\Qa\Release1KeepTheLightsOffProductionGateHarness.cs" />
     <Compile Include="..\..\tools\OrganizedCrime\Runtime\Release1ProductionActivityClassifier.cs" Link="Runtime\Release1ProductionActivityClassifier.cs" />
     <Compile Include="..\..\tools\OrganizedCrime\Runtime\Release1ConditionWindowCopy.cs" Link="Runtime\Release1ConditionWindowCopy.cs" />
-    <Compile Include="..\..\tools\OrganizedCrime\Model\Release1HoldRoomContracts.cs" Link="Model\Release1HoldRoomContracts.cs" />
     <Compile Include="..\..\tools\OrganizedCrime\Runtime\Release1HoldWindow.cs" Link="Runtime\Release1HoldWindow.cs" />
     <Compile Include="..\..\tools\OrganizedCrime\Runtime\Qa\Release1RoomWithNoNameHoldRoomHarness.cs" Link="Runtime\Qa\Release1RoomWithNoNameHoldRoomHarness.cs" />
     <Compile Include="..\..\tools\OrganizedCrime\Runtime\Release1QuietCensusClassifier.cs" Link="Runtime\Release1QuietCensusClassifier.cs" />
@@ -184,13 +176,6 @@
     <Compile Include="..\..\tools\OrganizedCrime.StoryPrep\StoryPrepBuilder.cs" Link="StoryPrep\StoryPrepBuilder.cs" />
     <Compile Include="..\..\tools\OrganizedCrime.StoryPrep\StoryPrepFakes.cs" Link="StoryPrep\StoryPrepFakes.cs" />
     <Compile Include="..\..\tools\OrganizedCrime.PostBenziesProof\PostBenziesProofRuntime.cs" Link="PostBenziesProof\PostBenziesProofRuntime.cs" />
-    <Compile Include="..\..\tools\OrganizedCrime\Model\SyndicateHqContracts.cs" Link="Model\SyndicateHqContracts.cs" />
-    <Compile Include="..\..\tools\OrganizedCrime\Model\SyndicateHqIdentity.cs" Link="Model\SyndicateHqIdentity.cs" />
-    <Compile Include="..\..\tools\OrganizedCrime\Model\SyndicateHqUnlockAdmission.cs" Link="Model\SyndicateHqUnlockAdmission.cs" />
-    <Compile Include="..\..\tools\OrganizedCrime\Model\SyndicateHqEntryStateMachine.cs" Link="Model\SyndicateHqEntryStateMachine.cs" />
-    <Compile Include="..\..\tools\OrganizedCrime\Model\SyndicateHqInteriorDefinition.cs" Link="Model\SyndicateHqInteriorDefinition.cs" />
-    <Compile Include="..\..\tools\OrganizedCrime\Model\SyndicateHqInteriorOwnership.cs" Link="Model\SyndicateHqInteriorOwnership.cs" />
-    <Compile Include="..\..\tools\OrganizedCrime\Model\SyndicateHqStorageContracts.cs" Link="Model\SyndicateHqStorageContracts.cs" />
     <Compile Include="..\..\tools\OrganizedCrime\Runtime\SyndicateHqDoorObserver.cs" Link="Runtime\SyndicateHqDoorObserver.cs" />
     <Compile Include="..\..\tools\OrganizedCrime\Runtime\SyndicateHqHostContextAdapter.cs" Link="Runtime\SyndicateHqHostContextAdapter.cs" />
     <Compile Include="..\..\tools\OrganizedCrime\Runtime\SyndicateHqInteriorRuntime.cs" Link="Runtime\SyndicateHqInteriorRuntime.cs" />
@@ -240,6 +225,10 @@
       <HintPath>$(MelonLoaderNet6Path)\0Harmony.dll</HintPath>
       <Private>true</Private>
     </Reference>
+    <Reference Include="Il2CppSystem.Core">
+      <HintPath>$(Il2CppAssemblyPath)\Il2CppSystem.Core.dll</HintPath>
+      <Private>true</Private>
+    </Reference>
     <Reference Include="Il2CppFishNet.Runtime">
       <HintPath>$(Il2CppAssemblyPath)\Il2CppFishNet.Runtime.dll</HintPath>
       <Private>true</Private>
@@ -250,14 +239,18 @@
     </Reference>
     <Reference Include="UnityEngine.UI">
       <HintPath>$(Il2CppAssemblyPath)\UnityEngine.UI.dll</HintPath>
-      <Private>false</Private>
+      <Private>true</Private>
     </Reference>
     <Reference Include="Unity.TextMeshPro">
       <HintPath>$(Il2CppAssemblyPath)\Unity.TextMeshPro.dll</HintPath>
-      <Private>false</Private>
+      <Private>true</Private>
     </Reference>
     <Reference Include="UnityEngine.CoreModule">
       <HintPath>$(Il2CppAssemblyPath)\UnityEngine.CoreModule.dll</HintPath>
+      <Private>true</Private>
+    </Reference>
+    <Reference Include="UnityEngine.TextRenderingModule">
+      <HintPath>$(Il2CppAssemblyPath)\UnityEngine.TextRenderingModule.dll</HintPath>
       <Private>true</Private>
     </Reference>
     <Reference Include="UnityEngine.IMGUIModule">
@@ -272,6 +265,10 @@
       <HintPath>$(Il2CppAssemblyPath)\UnityEngine.InputLegacyModule.dll</HintPath>
       <Private>true</Private>
     </Reference>
+    <Reference Include="UnityEngine.AnimationModule">
+      <HintPath>$(Il2CppAssemblyPath)\UnityEngine.AnimationModule.dll</HintPath>
+      <Private>true</Private>
+    </Reference>
     <Reference Include="UnityEngine.AIModule">
       <HintPath>$(Il2CppAssemblyPath)\UnityEngine.AIModule.dll</HintPath>
       <Private>true</Private>
@@ -283,94 +280,19 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Compile Include="..\..\tools\OrganizedCrime\Model\LocalPressureTier.cs" Link="Model\LocalPressureTier.cs" />
-    <Compile Include="..\..\tools\OrganizedCrime\Model\Chapter3CheckpointSpot.cs" Link="Model\Chapter3CheckpointSpot.cs" />
-    <Compile Include="..\..\tools\OrganizedCrime\Model\Chapter3CheckpointSpots.cs" Link="Model\Chapter3CheckpointSpots.cs" />
-    <Compile Include="..\..\tools\OrganizedCrime\Model\Chapter3CheckpointTarget.cs" Link="Model\Chapter3CheckpointTarget.cs" />
-    <Compile Include="..\..\tools\OrganizedCrime\Model\Chapter3CheckpointPlanner.cs" Link="Model\Chapter3CheckpointPlanner.cs" />
-    <Compile Include="..\..\tools\OrganizedCrime\Model\Chapter3CheckpointPlacement.cs" Link="Model\Chapter3CheckpointPlacement.cs" />
-    <Compile Include="..\..\tools\OrganizedCrime\Model\LocalPressureReasonCode.cs" Link="Model\LocalPressureReasonCode.cs" />
-    <Compile Include="..\..\tools\OrganizedCrime\Model\LocalPressureProfile.cs" Link="Model\LocalPressureProfile.cs" />
-    <Compile Include="..\..\tools\OrganizedCrime\Model\LocalPressureState.cs" Link="Model\LocalPressureState.cs" />
-    <Compile Include="..\..\tools\OrganizedCrime\Model\LocalPressureEvidenceEvent.cs" Link="Model\LocalPressureEvidenceEvent.cs" />
-    <Compile Include="..\..\tools\OrganizedCrime\Model\LocalPressureTransitions.cs" Link="Model\LocalPressureTransitions.cs" />
-    <Compile Include="..\..\tools\OrganizedCrime\Model\LocalPressurePursuitAccumulator.cs" Link="Model\LocalPressurePursuitAccumulator.cs" />
-    <Compile Include="..\..\tools\OrganizedCrime\Model\LocalPressureDecay.cs" Link="Model\LocalPressureDecay.cs" />
-    <Compile Include="..\..\tools\OrganizedCrime\Model\CustodyEntryGate.cs" Link="Model\CustodyEntryGate.cs" />
-    <Compile Include="..\..\tools\OrganizedCrime\Persistence\LocalPressureSaveEnvelope.cs" Link="Persistence\LocalPressureSaveEnvelope.cs" />
-    <Compile Include="..\..\tools\OrganizedCrime\Persistence\Chapter3SaveCodec.cs" Link="Persistence\Chapter3SaveCodec.cs" />
-    <Compile Include="..\..\tools\OrganizedCrime\Persistence\Chapter3SaveEnvelope.cs" Link="Persistence\Chapter3SaveEnvelope.cs" />
-    <Compile Include="..\..\tools\OrganizedCrime\Persistence\Chapter3SavePath.cs" Link="Persistence\Chapter3SavePath.cs" />
-    <Compile Include="..\..\tools\OrganizedCrime\Persistence\Chapter3StateStore.cs" Link="Persistence\Chapter3StateStore.cs" />
-    <Compile Include="..\..\tools\OrganizedCrime\Persistence\LocalPressureSaveCodec.cs" Link="Persistence\LocalPressureSaveCodec.cs" />
-    <Compile Include="..\..\tools\OrganizedCrime\Persistence\LocalPressureSavePath.cs" Link="Persistence\LocalPressureSavePath.cs" />
-    <Compile Include="..\..\tools\OrganizedCrime\Persistence\LocalPressureStateStore.cs" Link="Persistence\LocalPressureStateStore.cs" />
-    <Compile Include="..\..\tools\OrganizedCrime\Model\RuntimePropertyDefinition.cs" Link="Model\RuntimePropertyDefinition.cs" />
-    <Compile Include="..\..\tools\OrganizedCrime\Model\Chapter3State.cs" Link="Model\Chapter3State.cs" />
-    <Compile Include="..\..\tools\OrganizedCrime\Model\Chapter3ProductionDemands.cs" Link="Model\Chapter3ProductionDemands.cs" />
-    <Compile Include="..\..\tools\OrganizedCrime\Model\Chapter3JobBoard.cs" Link="Model\Chapter3JobBoard.cs" />
-    <Compile Include="..\..\tools\OrganizedCrime\Model\Chapter3JobEffects.cs" Link="Model\Chapter3JobEffects.cs" />
-    <Compile Include="..\..\tools\OrganizedCrime\Model\Chapter3JobScheduler.cs" Link="Model\Chapter3JobScheduler.cs" />
-    <Compile Include="..\..\tools\OrganizedCrime\Model\Chapter3DeadDropDelivery.cs" Link="Model\Chapter3DeadDropDelivery.cs" />
-    <Compile Include="..\..\tools\OrganizedCrime\Model\Chapter3MakeGoodLedger.cs" Link="Model\Chapter3MakeGoodLedger.cs" />
-    <Compile Include="..\..\tools\OrganizedCrime\Model\Chapter3MakeGoodEffects.cs" Link="Model\Chapter3MakeGoodEffects.cs" />
-    <Compile Include="..\..\tools\OrganizedCrime\Model\Chapter3MakeGoods.cs" Link="Model\Chapter3MakeGoods.cs" />
-    <Compile Include="..\..\tools\OrganizedCrime\Model\Chapter3OvernightLine.cs" Link="Model\Chapter3OvernightLine.cs" />
-    <Compile Include="..\..\tools\OrganizedCrime\Model\Chapter3WeeklyCuts.cs" Link="Model\Chapter3WeeklyCuts.cs" />
-    <Compile Include="..\..\tools\OrganizedCrime\Model\Chapter3WeeklyCutEffects.cs" Link="Model\Chapter3WeeklyCutEffects.cs" />
-    <Compile Include="..\..\tools\OrganizedCrime\Model\Chapter3WeeklyCutTransitions.cs" Link="Model\Chapter3WeeklyCutTransitions.cs" />
-    <Compile Include="..\..\tools\OrganizedCrime\Model\Chapter3NellCopy.cs" Link="Model\Chapter3NellCopy.cs" />
-    <Compile Include="..\..\tools\OrganizedCrime\Model\Chapter3QuestCopy.cs" Link="Model\Chapter3QuestCopy.cs" />
-    <Compile Include="..\..\tools\OrganizedCrime\Model\Chapter3PackageRecovery.cs" Link="Model\Chapter3PackageRecovery.cs" />
-    <Compile Include="..\..\tools\OrganizedCrime\Model\Chapter3PresentationCommands.cs" Link="Model\Chapter3PresentationCommands.cs" />
-    <Compile Include="..\..\tools\OrganizedCrime\Model\Chapter3PresentationPlan.cs" Link="Model\Chapter3PresentationPlan.cs" />
-    <Compile Include="..\..\tools\OrganizedCrime\Model\Chapter3PresentationPlanner.cs" Link="Model\Chapter3PresentationPlanner.cs" />
-    <Compile Include="..\..\tools\OrganizedCrime\Model\Chapter3PresentationReceipt.cs" Link="Model\Chapter3PresentationReceipt.cs" />
-    <Compile Include="..\..\tools\OrganizedCrime\Model\Chapter3WarehouseOffer.cs" Link="Model\Chapter3WarehouseOffer.cs" />
-    <Compile Include="..\..\tools\OrganizedCrime\Model\Chapter3WarehouseCapacityTiers.cs" Link="Model\Chapter3WarehouseCapacityTiers.cs" />
-    <Compile Include="..\..\tools\OrganizedCrime\Model\Chapter3ArthurTuning.cs" Link="Model\Chapter3ArthurTuning.cs" />
-    <Compile Include="..\..\tools\OrganizedCrime\Model\Chapter3ArthurCopy.cs" Link="Model\Chapter3ArthurCopy.cs" />
-    <Compile Include="..\..\tools\OrganizedCrime\Model\Chapter3ArthurVisitKind.cs" Link="Model\Chapter3ArthurVisitKind.cs" />
-    <Compile Include="..\..\tools\OrganizedCrime\Model\Chapter3ArthurVisitScheduler.cs" Link="Model\Chapter3ArthurVisitScheduler.cs" />
-    <Compile Include="..\..\tools\OrganizedCrime\Model\FishWarehousePoint.cs" Link="Model\FishWarehousePoint.cs" />
-    <Compile Include="..\..\tools\OrganizedCrime\Model\FishWarehouseBuildableFootprintDefinition.cs" Link="Model\FishWarehouseBuildableFootprintDefinition.cs" />
     <Compile Include="..\..\tools\OrganizedCrime\Runtime\IFishWarehouseNativePropertyReplayAdapter.cs" Link="Runtime\IFishWarehouseNativePropertyReplayAdapter.cs" />
     <Compile Include="..\..\tools\OrganizedCrime\Runtime\FishWarehousePropertyReplayHost.cs" Link="Runtime\FishWarehousePropertyReplayHost.cs" />
     <Compile Include="..\..\tools\OrganizedCrime\Runtime\FishWarehouseNativePropertyReplayAdapter.cs" Link="Runtime\FishWarehouseNativePropertyReplayAdapter.cs" />
     <Compile Include="..\..\tools\OrganizedCrime\Runtime\IFishWarehouseNativeEmployeeReplayAdapter.cs" Link="Runtime\IFishWarehouseNativeEmployeeReplayAdapter.cs" />
     <Compile Include="..\..\tools\OrganizedCrime\Runtime\FishWarehouseEmployeeReplayHost.cs" Link="Runtime\FishWarehouseEmployeeReplayHost.cs" />
-    <Compile Include="..\..\tools\OrganizedCrime\Model\FishWarehouseEmployeeReplayHost.cs" Link="Model\FishWarehouseEmployeeReplayHost.cs" />
     <Compile Include="..\..\tools\OrganizedCrime\Runtime\FishWarehouseStaffReturnAnnouncer.cs" Link="Runtime\FishWarehouseStaffReturnAnnouncer.cs" />
     <Compile Include="..\..\tools\OrganizedCrime\Runtime\FishWarehouseStaffReturnBannerSender.cs" Link="Runtime\FishWarehouseStaffReturnBannerSender.cs" />
     <Compile Include="..\..\tools\OrganizedCrime\Runtime\FishWarehouseHudBannerTarget.cs" Link="Runtime\FishWarehouseHudBannerTarget.cs" />
     <Compile Include="..\..\tools\OrganizedCrime\Runtime\FishWarehouseNativeEmployeeReplayAdapter.cs" Link="Runtime\FishWarehouseNativeEmployeeReplayAdapter.cs" />
-    <Compile Include="..\..\tools\OrganizedCrime\Model\FishWarehouseInteriorShellDefinition.cs" Link="Model\FishWarehouseInteriorShellDefinition.cs" />
-    <Compile Include="..\..\tools\OrganizedCrime\Model\FishWarehouseInteriorRoomDefinition.cs" Link="Model\FishWarehouseInteriorRoomDefinition.cs" />
-    <Compile Include="..\..\tools\OrganizedCrime\Model\FishWarehouseInteriorClosureDefinition.cs" Link="Model\FishWarehouseInteriorClosureDefinition.cs" />
-    <Compile Include="..\..\tools\OrganizedCrime\Model\FishWarehousePropertyBoundsDefinition.cs" Link="Model\FishWarehousePropertyBoundsDefinition.cs" />
-    <Compile Include="..\..\tools\OrganizedCrime\Model\FishWarehouseLoadingDockDefinition.cs" Link="Model\FishWarehouseLoadingDockDefinition.cs" />
-    <Compile Include="..\..\tools\OrganizedCrime\Model\FishWarehouseFrontageClearanceDefinition.cs" Link="Model\FishWarehouseFrontageClearanceDefinition.cs" />
-    <Compile Include="..\..\tools\OrganizedCrime\Model\FishWarehouseEmployeeHomeDefinition.cs" Link="Model\FishWarehouseEmployeeHomeDefinition.cs" />
-    <Compile Include="..\..\tools\OrganizedCrime\Model\FishWarehouseEmployeeHomeAdoptionPlanner.cs" Link="Model\FishWarehouseEmployeeHomeAdoptionPlanner.cs" />
-    <Compile Include="..\..\tools\OrganizedCrime\Model\FishWarehouseOwnershipReconciler.cs" Link="Model\FishWarehouseOwnershipReconciler.cs" />
-    <Compile Include="..\..\tools\OrganizedCrime\Model\FishWarehouseEmployeeInfrastructureDefinition.cs" Link="Model\FishWarehouseEmployeeInfrastructureDefinition.cs" />
-    <Compile Include="..\..\tools\OrganizedCrime\Model\FishWarehousePlayerSpawnDefinition.cs" Link="Model\FishWarehousePlayerSpawnDefinition.cs" />
-    <Compile Include="..\..\tools\OrganizedCrime\Model\FishWarehouseStaffReturnBanner.cs" Link="Model\FishWarehouseStaffReturnBanner.cs" />
     <Compile Include="..\..\tools\OrganizedCrime\Runtime\FishWarehouseEmployeeInfrastructureHost.cs" Link="Runtime\FishWarehouseEmployeeInfrastructureHost.cs" />
     <Compile Include="..\..\tools\OrganizedCrime\Runtime\FishWarehousePlayerSpawnHost.cs" Link="Runtime\FishWarehousePlayerSpawnHost.cs" />
     <Compile Include="..\..\tools\OrganizedCrime\Runtime\FishWarehousePlayerSpawnTarget.cs" Link="Runtime\FishWarehousePlayerSpawnTarget.cs" />
     <Compile Include="..\..\tools\OrganizedCrime\Runtime\FishWarehouseEmployeeInfrastructureTarget.cs" Link="Runtime\FishWarehouseEmployeeInfrastructureTarget.cs" />
-    <Compile Include="..\..\tools\OrganizedCrime\Model\FishWarehouseEmployeePointLayoutValidation.cs" Link="Model\FishWarehouseEmployeePointLayoutValidation.cs" />
-    <Compile Include="..\..\tools\OrganizedCrime\Model\FishWarehouseGarageOpeningDefinition.cs" Link="Model\FishWarehouseGarageOpeningDefinition.cs" />
-    <Compile Include="..\..\tools\OrganizedCrime\Model\FishWarehouseGarageOpeningSafetyDefinition.cs" Link="Model\FishWarehouseGarageOpeningSafetyDefinition.cs" />
-    <Compile Include="..\..\tools\OrganizedCrime\Model\FishWarehouseWallOpeningPlanner.cs" Link="Model\FishWarehouseWallOpeningPlanner.cs" />
-    <Compile Include="..\..\tools\OrganizedCrime\Model\FishWarehouseTransformSignatureDefinition.cs" Link="Model\FishWarehouseTransformSignatureDefinition.cs" />
-    <Compile Include="..\..\tools\OrganizedCrime\Model\FishWarehouseNativeNavigationDefinition.cs" Link="Model\FishWarehouseNativeNavigationDefinition.cs" />
-    <Compile Include="..\..\tools\OrganizedCrime\Model\FishWarehouseGarageCrossingDefinition.cs" Link="Model\FishWarehouseGarageCrossingDefinition.cs" />
-    <Compile Include="..\..\tools\OrganizedCrime\Model\FishWarehouseNativeNavigationAcceptanceDefinition.cs" Link="Model\FishWarehouseNativeNavigationAcceptanceDefinition.cs" />
-    <Compile Include="..\..\tools\OrganizedCrime\Model\FishWarehouseNativeNavigationResourceLedger.cs" Link="Model\FishWarehouseNativeNavigationResourceLedger.cs" />
-    <Compile Include="..\..\tools\OrganizedCrime\Model\FishWarehouseEmployeeAgentTypeResolver.cs" Link="Model\FishWarehouseEmployeeAgentTypeResolver.cs" />
-    <Compile Include="..\..\tools\OrganizedCrime\Model\FishWarehouseLightingDefinition.cs" Link="Model\FishWarehouseLightingDefinition.cs" />
     <Compile Include="..\..\tools\OrganizedCrime\Runtime\FishWarehouseManagementEligibilityDiagnostic.cs" Link="Runtime\FishWarehouseManagementEligibilityDiagnostic.cs" />
     <Compile Include="..\..\tools\OrganizedCrime\Runtime\RuntimePropertyLifecycleState.cs" Link="Runtime\RuntimePropertyLifecycleState.cs" />
     <Compile Include="..\..\tools\OrganizedCrime\Runtime\RuntimePropertyLifecycle.cs" Link="Runtime\RuntimePropertyLifecycle.cs" />
@@ -388,18 +310,6 @@
     <Compile Include="..\..\tools\OrganizedCrime\Runtime\FishWarehouseNativeNavigationBuildLifecycle.cs" Link="Runtime\FishWarehouseNativeNavigationBuildLifecycle.cs" />
     <Compile Include="..\..\tools\OrganizedCrime\Runtime\FishWarehouseNativeNavigationHost.cs" Link="Runtime\FishWarehouseNativeNavigationHost.cs" />
     <Compile Include="..\..\tools\OrganizedCrime\Runtime\UnityNativeNavigationAdapter.cs" Link="Runtime\UnityNativeNavigationAdapter.cs" />
-    <Compile Include="..\..\tools\OrganizedCrime\Persistence\FishWarehouseSaveState.cs" Link="Persistence\FishWarehouseSaveState.cs" />
-    <Compile Include="..\..\tools\OrganizedCrime\Persistence\FishWarehouseReplayCheckpoint.cs" Link="Persistence\FishWarehouseReplayCheckpoint.cs" />
-    <Compile Include="..\..\tools\OrganizedCrime\Persistence\FishWarehouseSaveFolderKey.cs" Link="Persistence\FishWarehouseSaveFolderKey.cs" />
-    <Compile Include="..\..\tools\OrganizedCrime\Persistence\FishWarehouseSaveCodec.cs" Link="Persistence\FishWarehouseSaveCodec.cs" />
-    <Compile Include="..\..\tools\OrganizedCrime\Persistence\FishWarehouseSavePath.cs" Link="Persistence\FishWarehouseSavePath.cs" />
-    <Compile Include="..\..\tools\OrganizedCrime\Persistence\FishWarehouseSaveStore.cs" Link="Persistence\FishWarehouseSaveStore.cs" />
-    <Compile Include="..\..\tools\OrganizedCrime\Persistence\IFishWarehousePropertySnapshotStore.cs" Link="Persistence\IFishWarehousePropertySnapshotStore.cs" />
-    <Compile Include="..\..\tools\OrganizedCrime\Persistence\FishWarehousePropertySnapshotStore.cs" Link="Persistence\FishWarehousePropertySnapshotStore.cs" />
-    <Compile Include="..\..\tools\OrganizedCrime\Persistence\FishWarehouseReplayLifecycle.cs" Link="Persistence\FishWarehouseReplayLifecycle.cs" />
-    <Compile Include="..\..\tools\OrganizedCrime\Persistence\FishWarehousePersistenceService.cs" Link="Persistence\FishWarehousePersistenceService.cs" />
-    <Compile Include="..\..\tools\OrganizedCrime\Persistence\FishWarehouseNativePropertySnapshotInspector.cs" Link="Persistence\FishWarehouseNativePropertySnapshotInspector.cs" />
-    <Compile Include="..\..\tools\OrganizedCrime\Persistence\FishWarehouseEmployeeIdentity.cs" Link="Persistence\FishWarehouseEmployeeIdentity.cs" />
     <Compile Include="..\..\tools\OrganizedCrime\Runtime\FishWarehousePropertyCaptureService.cs" Link="Runtime\FishWarehousePropertyCaptureService.cs" />
     <Compile Include="..\..\tools\OrganizedCrime\Runtime\FishWarehousePropertyLoadCapturePatch.cs" Link="Runtime\FishWarehousePropertyLoadCapturePatch.cs" />
     <Compile Include="..\..\tools\OrganizedCrime\Runtime\FishWarehouseNativePropertyWriteGuardPatch.cs" Link="Runtime\FishWarehouseNativePropertyWriteGuardPatch.cs" />
@@ -409,7 +319,6 @@
     <Compile Include="..\..\tools\OrganizedCrime\Runtime\LocalPressureRuntimeCensusObserver.cs" Link="Runtime\LocalPressureRuntimeCensusObserver.cs" />
     <Compile Include="..\..\tools\OrganizedCrime\Runtime\LocalPressureHostLifecycleAdapter.cs" Link="Runtime\LocalPressureHostLifecycleAdapter.cs" />
     <Compile Include="..\..\tools\OrganizedCrime\Runtime\LocalPressureHostLifecyclePolicies.cs" Link="Runtime\LocalPressureHostLifecyclePolicies.cs" />
-    <Compile Include="..\..\tools\OrganizedCrime\Model\LocalPressureHostIdentity.cs" Link="Model\LocalPressureHostIdentity.cs" />
     <Compile Include="..\..\tools\OrganizedCrime\Runtime\LocalPressureRuntimeComposition.cs" Link="Runtime\LocalPressureRuntimeComposition.cs" />
     <Compile Include="..\..\tools\OrganizedCrime\Runtime\NativeLawResponseModComposition.cs" Link="Runtime\NativeLawResponseModComposition.cs" />
     <Compile Include="..\..\tools\OrganizedCrime\Runtime\NativeLawResponseContracts.cs" Link="Runtime\NativeLawResponseContracts.cs" />
@@ -421,14 +330,12 @@
     <Compile Include="..\..\tools\OrganizedCrime\Runtime\LocalPressureTierTransitionFanOut.cs" Link="Runtime\LocalPressureTierTransitionFanOut.cs" />
     <Compile Include="..\..\tools\OrganizedCrime\Runtime\Release1ChiefTierObserver.cs" Link="Runtime\Release1ChiefTierObserver.cs" />
     <Compile Include="..\..\tools\OrganizedCrime\Runtime\PoliceCustodyPatch.cs" Link="Runtime\PoliceCustodyPatch.cs" />
-    <Compile Include="..\..\tools\OrganizedCrime\Model\Release1ChiefRecord.cs" Link="Model\Release1ChiefRecord.cs" />
     <Compile Include="..\..\tools\OrganizedCrime\Runtime\Release1ChiefLedger.cs" Link="Runtime\Release1ChiefLedger.cs" />
     <Compile Include="..\..\tools\OrganizedCrime\Runtime\Release1ChiefContracts.cs" Link="Runtime\Release1ChiefContracts.cs" />
     <Compile Include="..\..\tools\OrganizedCrime\Runtime\Release1ChiefService.cs" Link="Runtime\Release1ChiefService.cs" />
     <Compile Include="..\..\tools\OrganizedCrime\Runtime\Release1ChiefPresentation.cs" Link="Runtime\Release1ChiefPresentation.cs" />
     <Compile Include="..\..\tools\OrganizedCrime\Runtime\Release1ChiefComposition.cs" Link="Runtime\Release1ChiefComposition.cs" />
     <Compile Include="..\..\tools\OrganizedCrime\Runtime\Release1ProtectionContracts.cs" Link="Runtime\Release1ProtectionContracts.cs" />
-    <Compile Include="..\..\tools\OrganizedCrime\Model\Release1ProtectionContracts.cs" Link="Model\Release1ProtectionContracts.cs" />
     <Compile Include="..\..\tools\OrganizedCrime\Runtime\Release1ProtectionGateState.cs" Link="Runtime\Release1ProtectionGateState.cs" />
     <Compile Include="..\..\tools\OrganizedCrime.Census\CensusRuntimePolicies.cs" Link="Runtime\CensusRuntimePolicies.cs" />
     <Compile Include="..\..\tools\OrganizedCrime.PhoneCallProof\OcPhoneCallDefinition.cs" Link="PhoneCallProof\OcPhoneCallDefinition.cs" />
@@ -446,6 +353,7 @@
     <Compile Include="..\..\tools\OrganizedCrime\Runtime\Chapter3CheckpointService.cs" Link="Runtime\Chapter3CheckpointService.cs" />
     <Compile Include="..\..\tools\OrganizedCrime\Runtime\Composition\IOcEngineAdapters.cs" Link="Runtime\Composition\IOcEngineAdapters.cs" />
     <Compile Include="..\..\tools\OrganizedCrime\Runtime\Composition\IFishWarehousePropertyHost.cs" Link="Runtime\Composition\IFishWarehousePropertyHost.cs" />
+    <Compile Include="..\..\tools\OrganizedCrime\Runtime\Chapter4\*.cs" Link="Runtime\Chapter4\%(Filename)%(Extension)" />
     <Compile Include="..\..\tools\OrganizedCrime\Runtime\Composition\OcCompositionRoot.cs" Link="Runtime\Composition\OcCompositionRoot.cs" />
     <Compile Include="..\..\tools\OrganizedCrime\Runtime\Composition\Release1Module.cs" Link="Runtime\Composition\Release1Module.cs" />
     <Compile Include="..\..\tools\OrganizedCrime\Runtime\Composition\Chapter3Module.cs" Link="Runtime\Composition\Chapter3Module.cs" />
@@ -491,7 +399,12 @@
     <Compile Include="..\..\tools\OrganizedCrime\Runtime\Chapter3\Chapter3PatrolService.cs" Link="Runtime\Chapter3\Chapter3PatrolService.cs" />
   </ItemGroup>
   <ItemGroup>
-    <Compile Include="..\..\tools\OrganizedCrime\Model\Chapter3Sweep.cs" Link="Model\Chapter3Sweep.cs" />
     <Compile Include="..\..\tools\OrganizedCrime\Runtime\Chapter3\Chapter3SweepFeature.cs" Link="Runtime\Chapter3\Chapter3SweepFeature.cs" />
+  </ItemGroup>
+  <!-- Pure folders are recursive, as in StoryPrep. Runtime (including Platform) stays explicit. -->
+  <ItemGroup>
+    <Compile Include="..\..\tools\OrganizedCrime\Model\**\*.cs" Link="Model\%(RecursiveDir)%(Filename)%(Extension)" />
+    <Compile Include="..\..\tools\OrganizedCrime\Persistence\**\*.cs" Link="Persistence\%(RecursiveDir)%(Filename)%(Extension)" />
+    <Compile Include="..\..\tools\OrganizedCrime\Core\**\*.cs" Link="Core\%(RecursiveDir)%(Filename)%(Extension)" />
   </ItemGroup>
 </Project>

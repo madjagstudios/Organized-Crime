@@ -1,0 +1,36 @@
+[
+  {
+    "members": [
+      "Chapter3WarehouseCapacityTests.cs:FakePoint",
+      "FishWarehouseLoadingDockDefinitionTests.cs:BoxColliderProjection"
+    ],
+    "reason": "Distinct nominal marker types: employee spawn/idle points versus collider projections in unrelated generic native-adapter seams; sharing a type would erase that separation.",
+    "sha256": "527b736acb3f25d7532afcf35012c9b3f7b4996ac289579f6d5becf0666f5c09"
+  },
+  {
+    "members": [
+      "Characterization/Release1MissionCommandCharacterizationTests.cs:Harness",
+      "Characterization/Release1StoryLifecycleSequenceTests.cs:Harness",
+      "Characterization/Release1StoryLoadReconcileTests.cs:Harness"
+    ],
+    "reason": "Existing group 18: scenario service lifetimes with different nested repositories and contexts (command, ordered lifecycle failures and load reconciliation).",
+    "sha256": "fe85394201abae6102791415a1907f11639379dc4679b85b2970cc297ce56a57"
+  },
+  {
+    "members": [
+      "Release1PresentationReceiptTests.cs:Harness",
+      "Release1StoryRuntimeServiceTests.cs:Harness"
+    ],
+    "reason": "Receipt uses mutable epoch-33 context and private-set always-success repository; runtime uses status epoch-33 context and mutable FailUpdates repository.",
+    "sha256": "a341bad04b5f424b2d88d5a6376b4528edfa283ccecceea14c268c8234a5c362"
+  },
+  {
+    "members": [
+      "Release1StoryReviewCorrectionTests.cs:Harness",
+      "Release1StorySecondReviewCorrectionTests.cs:Harness",
+      "Release1StoryThirdReviewCorrectionTests.cs:Harness"
+    ],
+    "reason": "Review corrections bind different nested contexts: required raw folder/immutable snapshot; mutable normalized snapshot/status with nested failing repository; optional normalized folder/mutable snapshot with shared bound repository.",
+    "sha256": "4fe466c457e9064fda691b100208b5a1b03a1253f89899e759527bc4a1f780db"
+  }
+]

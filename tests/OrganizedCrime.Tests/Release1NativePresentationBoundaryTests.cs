@@ -94,12 +94,10 @@ public sealed class Release1NativePresentationBoundaryTests
     }
 
     [Fact]
-    public void Quest_is_located_by_title_since_the_installed_S1API_has_no_QuestName_attribute()
+    public void Quest_is_located_by_title_not_by_a_QuestName_attribute()
     {
-        // Verified against the referenced S1API assembly (see task-5-report.md): the installed
-        // build does have a [QuestName] attribute, but quests are still located through
-        // QuestManager.GetQuestByName, which matches the quest's Title, because that lookup is the
-        // proven path; the quest's Title doubles as its lookup key.
+        // Quests are found through QuestManager.GetQuestByName, which matches the quest's Title, so
+        // the Title is also the lookup key.
         var quest = ReadNormalized(QuestPath);
         var boundary = ReadNormalized(BoundaryPath);
 
@@ -198,7 +196,7 @@ public sealed class Release1NativePresentationBoundaryTests
         // through Release1PlayerCopy.Normalize so a native em/en dash still matches the already-
         // normalized desired labels. There is no loaded-response fallback for observation: an empty
         // native read means "no decision", full stop.
-        Assert.Contains("labels.Add(Release1PlayerCopy.Normalize(response.label ?? string.Empty));", boundary, StringComparison.Ordinal);
+        Assert.Contains("labels.Add(Release1PlayerCopy.Normalize(response.Label ?? string.Empty));", boundary, StringComparison.Ordinal);
         Assert.DoesNotContain("ReadObservedResponseLabels(", boundary, StringComparison.Ordinal);
     }
 
@@ -233,7 +231,7 @@ public sealed class Release1NativePresentationBoundaryTests
             boundary, StringComparison.Ordinal);
     }
 
-    // ---- Wrong Address quest routing (Task 5) -------------------------------------------------
+    // ---- Wrong Address quest routing ----------------------------------------------------------
 
     [Fact]
     public void Boundary_routes_quest_calls_by_key_to_two_different_quest_instances_and_rejects_unknown_keys()
@@ -318,7 +316,7 @@ public sealed class Release1NativePresentationBoundaryTests
             Release1WrongAddressQuestDisplayTitleLiteral(smallCourtesyQuest));
     }
 
-    // ---- Room With No Name quest routing and shape (Task 7) -----------------------------------
+    // ---- Room With No Name quest routing and shape --------------------------------------------
 
     [Fact]
     public void Room_with_no_name_quest_derives_from_quest_and_reports_its_display_title()
@@ -360,7 +358,7 @@ public sealed class Release1NativePresentationBoundaryTests
         Assert.Contains("TryResolveRoomWithNoNameQuest(out var native)) return Release1NativePresentationStatus.Faulted;", boundary, StringComparison.Ordinal);
     }
 
-    // ---- Short Notice quest routing and shape (Task 7) -----------------------------------------
+    // ---- Short Notice quest routing and shape --------------------------------------------------
 
     [Fact]
     public void Short_notice_quest_derives_from_quest_and_reports_its_display_title()
@@ -425,7 +423,7 @@ public sealed class Release1NativePresentationBoundaryTests
             Release1WrongAddressQuestDisplayTitleLiteral(roomWithNoNameQuest));
     }
 
-    // ---- Keep the Lights Off quest routing and shape (Task 6) ---------------------------------
+    // ---- Keep the Lights Off quest routing and shape ------------------------------------------
 
     [Fact]
     public void Keep_the_lights_off_quest_derives_from_quest_and_reports_its_display_title()
@@ -521,7 +519,7 @@ public sealed class Release1NativePresentationBoundaryTests
         Assert.Contains("_keepTheLightsOffQuest = null;", boundary, StringComparison.Ordinal);
     }
 
-    // ---- The Envelope quest routing and shape (Task 6) -----------------------------------------
+    // ---- The Envelope quest routing and shape --------------------------------------------------
 
     [Fact]
     public void The_envelope_quest_derives_from_quest_and_reports_its_display_title()
@@ -678,6 +676,22 @@ public sealed class Release1NativePresentationBoundaryTests
         var boundary = ReadNormalized(BoundaryPath);
         Assert.Contains("native.EntryCount != quest.Entries.Count", boundary, StringComparison.Ordinal);
         Assert.Contains("native.End();", boundary, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("Release1SmallCourtesyQuest.cs")]
+    [InlineData("Release1WrongAddressQuest.cs")]
+    [InlineData("Release1RoomWithNoNameQuest.cs")]
+    [InlineData("Release1ShortNoticeQuest.cs")]
+    [InlineData("Release1KeepTheLightsOffQuest.cs")]
+    [InlineData("Release1TheEnvelopeQuest.cs")]
+    public void Oc93_release1_quest_clears_poi_on_null_marker(string fileName)
+    {
+        var quest = ReadNormalized(Path.Combine(RepositoryRoot, "tools", "OrganizedCrime", "Runtime", fileName));
+
+        Assert.Contains("if (desired.Marker is null)", quest, StringComparison.Ordinal);
+        Assert.Contains("entry.ClearPOI();", quest, StringComparison.Ordinal);
+        Assert.DoesNotContain("Vector3.zero", quest, StringComparison.Ordinal);
     }
 
     private static int Count(string text, string value)

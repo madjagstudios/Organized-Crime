@@ -12,6 +12,8 @@ namespace OrganizedCrime.Runtime;
 /// </summary>
 public interface IRelease1MessagingNpc
 {
+    public static IReadOnlyList<Native.NativeContract> Contracts => Native.NativeStoryContracts.IRelease1MessagingNpc();
+
     IReadOnlyDictionary<string, Response> LoadedResponses { get; }
     bool TryGetResponse(string label, out Response? response);
 }

@@ -26,6 +26,8 @@ public interface IFishWarehousePlayerSpawnTarget<TPoint> where TPoint : class
 /// </summary>
 public sealed class FishWarehousePropertySpawnTarget : IFishWarehousePlayerSpawnTarget<Transform>
 {
+    public static IReadOnlyList<Native.NativeContract> Contracts => Native.NativeWarehouseContracts.FishWarehousePlayerSpawnTarget();
+
     private const float GroundRayStartAbovePoint = 3f;
     private const float GroundRayDistance = 10f;
     private const float GroundRestAboveHit = 0.1f;

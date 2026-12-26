@@ -10,15 +10,15 @@ public sealed class Release1RoomWithNoNameCompositionTests
     [Fact]
     public void Real_composition_drives_the_whole_mission_end_to_end_and_a_full_reconstruction_pays_nothing_further()
     {
-        var repository = new Release1RoomWithNoNameHarness.FakeRepository();
-        var context = new Release1RoomWithNoNameHarness.FakeContext();
+        var repository = new global::OrganizedCrime.Tests.TestKit.FakeStoryRepository();
+        var context = new global::OrganizedCrime.Tests.TestKit.FakeEpoch77HostContext();
         var world = new Release1RoomWithNoNameHarness.FakeWorld();
         SeedWrongAddressSatisfied(context, repository);
         var story = NewStory(context, repository);
 
         Release1RoomWithNoNameAssignment assignment;
         using (var phone = new Release1PhoneCallService(
-                   story, new Release1RoomWithNoNameHarness.FakeQueue(), new Release1RoomWithNoNameHarness.FakeCue()))
+                   story, new Release1RoomWithNoNameHarness.FakeQueue(), new global::OrganizedCrime.Tests.TestKit.FakePayphoneCue()))
         using (var composition = new Release1RoomWithNoNameComposition(story, world, phone))
         {
             composition.OnLoadComplete();
@@ -85,14 +85,14 @@ public sealed class Release1RoomWithNoNameCompositionTests
     }
 
     private static void RestoreAndAssertNothingFurther(
-        Release1RoomWithNoNameHarness.FakeRepository repository,
+        global::OrganizedCrime.Tests.TestKit.FakeStoryRepository repository,
         Release1RoomWithNoNameHarness.FakeWorld world,
         Release1RoomWithNoNameAssignment assignment)
     {
-        var context = new Release1RoomWithNoNameHarness.FakeContext();
+        var context = new global::OrganizedCrime.Tests.TestKit.FakeEpoch77HostContext();
         var story = NewStory(context, repository);
         using var phone = new Release1PhoneCallService(
-            story, new Release1RoomWithNoNameHarness.FakeQueue(), new Release1RoomWithNoNameHarness.FakeCue());
+            story, new Release1RoomWithNoNameHarness.FakeQueue(), new global::OrganizedCrime.Tests.TestKit.FakePayphoneCue());
         using var composition = new Release1RoomWithNoNameComposition(story, world, phone);
         world.ResetMutationEvidence();
 
@@ -118,7 +118,7 @@ public sealed class Release1RoomWithNoNameCompositionTests
     // this composition test carries its own copy, the same way Release1WrongAddressCompositionTests
     // carries its own Small Courtesy setup rather than reaching into another file's private helpers).
     private static void SeedWrongAddressSatisfied(
-        Release1RoomWithNoNameHarness.FakeContext context, Release1RoomWithNoNameHarness.FakeRepository repository)
+        global::OrganizedCrime.Tests.TestKit.FakeEpoch77HostContext context, global::OrganizedCrime.Tests.TestKit.FakeStoryRepository repository)
     {
         var state = Release1StoryState.CreateAccepted(context.Snapshot.PlayerId, Release1LogicalCorrelation.Create(
             context.Snapshot.PlayerId, Release1MissionCatalog.IntroScopeKey, 0, Release1TransitionKind.IntroAccepted, "intro-room-composition").Value);
@@ -128,7 +128,7 @@ public sealed class Release1RoomWithNoNameCompositionTests
     }
 
     private static Release1StoryState Satisfy(
-        Release1RoomWithNoNameHarness.FakeContext context, Release1StoryState state, string missionKey)
+        global::OrganizedCrime.Tests.TestKit.FakeEpoch77HostContext context, Release1StoryState state, string missionKey)
     {
         var sessionEpoch = context.Snapshot.SessionEpoch;
         var loadEpoch = context.Snapshot.LoadEpoch;
@@ -163,7 +163,7 @@ public sealed class Release1RoomWithNoNameCompositionTests
     }
 
     private static Release1StoryRuntimeService NewStory(
-        Release1RoomWithNoNameHarness.FakeContext context, Release1RoomWithNoNameHarness.FakeRepository repository)
+        global::OrganizedCrime.Tests.TestKit.FakeEpoch77HostContext context, global::OrganizedCrime.Tests.TestKit.FakeStoryRepository repository)
     {
         var story = new Release1StoryRuntimeService(context, repository);
         story.OnPreLoad();

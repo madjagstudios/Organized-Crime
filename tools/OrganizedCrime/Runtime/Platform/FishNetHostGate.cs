@@ -12,6 +12,8 @@ namespace OrganizedCrime.Runtime.Platform;
 /// </summary>
 public sealed class FishNetHostGate : IHostGate
 {
+    public static global::System.Collections.Generic.IReadOnlyList<global::OrganizedCrime.Runtime.Native.NativeContract> Contracts => global::OrganizedCrime.Runtime.Native.NativePoliceHqContracts.FishNetHostGate();
+
     public bool IsHost => IsHostNow();
 
     /// <summary>

@@ -30,6 +30,8 @@ namespace OrganizedCrime.Runtime;
 /// </summary>
 public sealed class S1ApiRelease1NativePresentation : IRelease1NativePresentation
 {
+    public static IReadOnlyList<Native.NativeContract> Contracts => Native.NativeStoryContracts.S1ApiRelease1NativePresentation();
+
     private readonly Release1QuestPersistencePolicy _policy;
     private readonly Action<string> _log;
     private readonly OnceLog _loggedMessages;
@@ -113,8 +115,8 @@ public sealed class S1ApiRelease1NativePresentation : IRelease1NativePresentatio
             foreach (var message in history)
             {
                 if (message == null) continue;
-                if (message.sender != NativeMessage.ESenderType.Other) continue;
-                raw.Add(message.text);
+                if (message.Sender != NativeMessage.ESenderType.Other) continue;
+                raw.Add(message.GetText(conversation.ResolverContext));
             }
 
             texts = Release1NativePresentationSupport.NormalizeSentTexts(raw);
@@ -693,7 +695,7 @@ public sealed class S1ApiRelease1NativePresentation : IRelease1NativePresentatio
         foreach (var response in responses)
         {
             if (response == null) continue;
-            labels.Add(Release1PlayerCopy.Normalize(response.label ?? string.Empty));
+            labels.Add(Release1PlayerCopy.Normalize(response.Label ?? string.Empty));
         }
         return labels;
     }
@@ -716,8 +718,8 @@ public sealed class S1ApiRelease1NativePresentation : IRelease1NativePresentatio
         foreach (var message in history)
         {
             if (message == null) continue;
-            if (message.sender != NativeMessage.ESenderType.Other) continue;
-            mostRecent = message.text;
+            if (message.Sender != NativeMessage.ESenderType.Other) continue;
+            mostRecent = message.GetText(conversation.ResolverContext);
         }
         return mostRecent is null ? null : Release1PlayerCopy.Normalize(mostRecent);
     }

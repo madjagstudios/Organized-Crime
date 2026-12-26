@@ -27,12 +27,10 @@ public sealed class Release1ChiefCampbellCopyTests
         Assert.Equal(35000, Release1ChiefCampbellCopy.ThirdDemand);
     }
 
-    // One Assert.Equal per row of the spec's Messages, Decision options and Status tables, each
-    // written out as a string literal in the test and compared against the member below, so the
-    // owner's exact wording is pinned in two independent places. Step 2 carries the same strings
-    // verbatim; a copy edit that touches one and not the other fails here.
+    // The wording is written out here as literals, so a copy edit has to change both this test
+    // and the text itself.
     [Fact]
-    public void Every_string_reads_exactly_as_the_spec_wrote_it()
+    public void Demand_payment_and_lockdown_text_reads_exactly_as_written_here()
     {
         Assert.Equal("This is Chief Campbell of the Hyland Point police. Your file is on my desk. Prints, statements, an arrest record with your name on it. Twenty five thousand in cash and the file is gone.", Release1ChiefCampbellCopy.DemandText(1));
         Assert.Equal(Release1ChiefCampbellCopy.SecondDemandText, Release1ChiefCampbellCopy.DemandText(2));
@@ -44,10 +42,6 @@ public sealed class Release1ChiefCampbellCopyTests
         Assert.Equal("Pay 25000", Release1ChiefCampbellCopy.PayLabel(25000));
         Assert.Equal("Pay 35000", Release1ChiefCampbellCopy.PayLabel(35000));
         Assert.Equal("Not today", Release1ChiefCampbellCopy.DeclineLabel);
-        // The eight fixed strings with no substitution are pinned the same way, one Assert.Equal each,
-        // against DeclineReplyText, PaidText, WatchListText, LockdownAnnouncementText, LiftPaidText,
-        // LiftCooledText and PaymentBlockedText, quoting Step 2's literals exactly (PaymentBlockedText
-        // is OC-73 review fix, finding 2, added after Step 2 was written).
         Assert.Equal("Your choice. The file stays where it is. It gets thicker every time my officers pick you up, and the number goes up with it.", Release1ChiefCampbellCopy.DeclineReplyText);
         Assert.Equal("Received. The file is shredded, your name is off the board, and my officers have no reason to know you. Do not give them one.", Release1ChiefCampbellCopy.PaidText);
         Assert.Equal("Chief Campbell. You are on the watch list now. My officers are told to look at you twice. That is all it is, for now.", Release1ChiefCampbellCopy.WatchListText);
@@ -58,14 +52,6 @@ public sealed class Release1ChiefCampbellCopyTests
         Assert.Equal("A full day and you still haven't paid. Get caught out after curfew and my officers come for you.", Release1ChiefCampbellCopy.ForcedWantedWarningText);
     }
 
-    // One AssertPlayerCopy call per entry of a sixteen element array literal holding every player
-    // facing string the class exposes: the three demand texts, the decline reply, a short cash line,
-    // the paid, watch list, lockdown announcement, both lift lines and the payment blocked line, a
-    // pay label, the decline label, the fallback log line, and both name parts. OC-73 review fix,
-    // finding 3: the five status strings (AdoptedStatusText, DemandOpenStatusText, DeclinedStatusText,
-    // LockdownStatusText, SettledStatusText) were dropped along with the dead BuildView/ViewModel that
-    // was their only production consumer; see docs/worknotes/OC-73.md for the choice between wiring
-    // them into ImguiFallback or deleting them.
     [Fact]
     public void Every_player_facing_string_passes_the_copy_bar()
     {

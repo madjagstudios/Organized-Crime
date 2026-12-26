@@ -14,6 +14,8 @@ namespace OrganizedCrime.Runtime;
 /// </summary>
 public sealed class FishWarehouseHudBannerTarget : IFishWarehouseHudBannerTarget
 {
+    public static IReadOnlyList<Native.NativeContract> Contracts => Native.NativeWarehouseContracts.FishWarehouseHudBannerTarget();
+
     public bool IsAvailable()
     {
         try
@@ -32,7 +34,7 @@ public sealed class FishWarehouseHudBannerTarget : IFishWarehouseHudBannerTarget
         var hud = HUD.Instance;
         if (hud is null || hud == null)
             return null;
-        var label = hud.topScreenText;
+        var label = hud._topScreenText;
         if (label is null || label == null)
             return null;
         return label.text;
@@ -48,7 +50,7 @@ public sealed class FishWarehouseHudBannerTarget : IFishWarehouseHudBannerTarget
         var hud = HUD.Instance;
         if (hud is null || hud == null)
             return false;
-        var background = hud.topScreenText_Background;
+        var background = hud._topScreenTextBackground;
         if (background is null || background == null)
             return false;
         return background.gameObject.activeSelf;

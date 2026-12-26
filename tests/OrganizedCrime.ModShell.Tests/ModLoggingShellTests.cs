@@ -90,7 +90,8 @@ public sealed class ModLoggingShellTests
         try
         {
             Assert.Single(mod.LoggerInstance.Information, line => line.StartsWith("v1.0.1 ready;", StringComparison.Ordinal));
-            Assert.Equal(diagnostics ? 2 : 1, mod.LoggerInstance.Information.Count);
+            Assert.Single(mod.LoggerInstance.Information, line => line.StartsWith("native contract:", StringComparison.Ordinal));
+            Assert.Equal(diagnostics ? 2 : 1, mod.LoggerInstance.Information.Count(line => !line.StartsWith("native contract:", StringComparison.Ordinal)));
             Assert.DoesNotContain(mod.LoggerInstance.Information, line => line.Contains("Organized Crime", StringComparison.Ordinal));
         }
         finally

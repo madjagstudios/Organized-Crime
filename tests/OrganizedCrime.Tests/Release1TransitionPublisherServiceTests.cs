@@ -1,3 +1,6 @@
+using ReaderResult = OrganizedCrime.Tests.TestKit.UnlockReadResult;
+using FakeContext = OrganizedCrime.Tests.TestKit.FakeMutableHostContext;
+using CueFake = OrganizedCrime.Tests.TestKit.FakePayphoneCue;
 using OrganizedCrime.Model;
 using OrganizedCrime.Persistence;
 using OrganizedCrime.Runtime;
@@ -495,10 +498,6 @@ public sealed class Release1TransitionPublisherServiceTests
             publishIntroCall: publishIntroCall);
     }
 
-    private readonly record struct ReaderResult(
-        Release1PostBenziesUnlockReadStatus Status,
-        Release1PostBenziesUnlockSnapshot Snapshot);
-
     private sealed class SequenceReader : IRelease1PostBenziesUnlockReader
     {
         private readonly Queue<ReaderResult> _results;
@@ -540,25 +539,6 @@ public sealed class Release1TransitionPublisherServiceTests
             BeforeInvoke?.Invoke();
             if (ThrowOnInvoke) throw new InvalidOperationException("synthetic native queue failure");
             Requests.Add(request);
-        }
-    }
-
-    private sealed class CueFake : IRelease1PayphoneCue
-    {
-        public bool TryShow(string correlationId) => true;
-        public void End(string correlationId) { }
-        public void Reconcile(string correlationId) { }
-        public void Dispose() { }
-    }
-
-    private sealed class FakeContext : IRelease1StoryHostContext
-    {
-        public Release1StoryHostContextReadStatus Status { get; set; } = Release1StoryHostContextReadStatus.Ready;
-        public Release1StoryHostContextSnapshot Snapshot { get; set; }
-        public Release1StoryHostContextReadStatus TryRead(out Release1StoryHostContextSnapshot snapshot)
-        {
-            snapshot = Snapshot;
-            return Status;
         }
     }
 

@@ -3,16 +3,15 @@ using S1API.Law;
 namespace OrganizedCrime.Runtime;
 
 /// <summary>
-/// OC-134: the game reads behind <see cref="IChapter3ArthurVisitConditions"/>.
-/// OC-74: delegates the player reads to the shared <see cref="IChapter3PlayerExposureReader"/>
-/// (on foot, outdoors, pursuit level), mapping them onto the visit conditions. Clear of
-/// pursuit is still a None level, which covers wanted, investigating, and lethal in
-/// the one check the field contact's own mapping already proved (see
-/// <c>S1ApiRelease1FieldContactRuntime</c>).
-/// Every entry point is total: any fault reads as blocked, never throws.
+/// The game reads behind <see cref="IChapter3ArthurVisitConditions"/>. The player reads (on foot,
+/// outdoors, pursuit level) come from the shared <see cref="IChapter3PlayerExposureReader"/>. Clear
+/// of pursuit means a None level, which rules out wanted, investigating and lethal in one check.
+/// A failed read blocks the visit.
 /// </summary>
 public sealed class S1ApiChapter3ArthurVisitConditions : IChapter3ArthurVisitConditions
 {
+    public static IReadOnlyList<Native.NativeContract> Contracts => Native.NativeStoryContracts.S1ApiChapter3ArthurVisitConditions();
+
     private readonly Action<string> _warn;
     private readonly IChapter3PlayerExposureReader _exposure;
     private bool _disposed;

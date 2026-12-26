@@ -61,6 +61,7 @@ internal sealed class Chapter3PatrolService : IDisposable
         _cap = input.Lockdown && !input.Protected ? Chapter3PatrolRules.LockdownCap : Chapter3PatrolRules.OrdinaryCap;
         _checkpointDesired = Math.Max(0, input.CheckpointDesired);
         _roster.SetPatrolCapacity(_cap);
+        _roster.ReserveLocal(_checkpointDesired + _profile.Total);
 
         var all = _roster.Snapshot();
         var own = all.Where(IsOurs).ToArray();

@@ -7,6 +7,8 @@ namespace OrganizedCrime.Runtime;
 
 internal static class FishWarehouseDockOccupantRefreshPatch
 {
+    public static IReadOnlyList<Native.NativeContract> Contracts => Native.NativeWarehouseContracts.FishWarehouseDockOccupantRefreshPatch();
+
     public static void Apply(HarmonyLib.Harmony harmony)
     {
         var original = AccessTools.Method(

@@ -9,6 +9,8 @@ namespace OrganizedCrime.Runtime;
 /// </summary>
 public sealed class S1ApiChapter3CurfewReader : IChapter3CurfewReader
 {
+    public static IReadOnlyList<Native.NativeContract> Contracts => Native.NativeForcedWantedContracts.CurfewReader();
+
     private readonly Action<string> _warn;
     private bool _disposed;
 

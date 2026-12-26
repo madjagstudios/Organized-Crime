@@ -27,16 +27,25 @@ public sealed class Release1LockdownGateState
     }
 
     /// <summary>
-    /// Releases the lockdown and returns whether this gate had itself enabled curfew on engage, so
-    /// the caller knows whether to also call the game's Disable path. Idempotent: releasing while
-    /// already inactive returns false and changes nothing.
+    /// Releases the lockdown and returns true once it is over. When this gate enabled curfew on
+    /// engage, <paramref name="tryDisableCurfew"/> runs first, and both flags stay set if it returns
+    /// false or throws, so the caller can try the whole release again. Idempotent: releasing while
+    /// already inactive returns true and calls nothing.
     /// </summary>
-    public bool Release()
+    public bool TryRelease(Func<bool> tryDisableCurfew)
     {
-        if (!LockdownActive) return false;
-        var shouldDisableCurfew = CurfewEnabledByGate;
+        if (!LockdownActive) return true;
+        if (CurfewEnabledByGate && !tryDisableCurfew()) return false;
+        Clear();
+        return true;
+    }
+
+    /// <summary>
+    /// Forgets the lockdown without touching curfew, for when the save it belonged to is gone.
+    /// </summary>
+    public void Clear()
+    {
         LockdownActive = false;
         CurfewEnabledByGate = false;
-        return shouldDisableCurfew;
     }
 }

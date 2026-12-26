@@ -1,13 +1,6 @@
 using OrganizedCrime.Runtime.Release1.World;
-// OC-151: the Chapter 3 setup module. Builds the day clock, the runtime service, the
-// Arthur adapters, the officer roster, the overnight line, the wallet, the
-// presentation projector, the HQ presence/exit links, the demand world, the visit
-// engine and the checkpoints, in construction order: the service is constructed
-// and QA-published before Arthur, and each collaborator is assigned via its setter
-// around the patch call in declaration order. Deferred lambdas read the
-// composition root at fire time, matching the Mod.cs field reads
-// they replace. The log/warn parameters are the raw sinks; service delegates prefix
-// "[Organized Crime] " like Mod.cs.
+// Sets up Chapter 3. Order matters: the service is built and given to the QA console command before
+// Arthur. Deferred lambdas read the composition root when they run, not when they are created.
 using OrganizedCrime.Model;
 using OrganizedCrime.Persistence;
 using OrganizedCrime.Runtime;
@@ -25,6 +18,8 @@ internal sealed record Chapter3CoreOutputs(
 
 internal static class Chapter3Module
 {
+    public static IReadOnlyList<Native.NativeContract> Contracts => Native.NativeCompositionContracts.Chapter3Module();
+
     public static Chapter3CoreOutputs BuildCore(
         OcCompositionRoot root,
         IOcEngineAdapters engine,
@@ -66,7 +61,9 @@ internal static class Chapter3Module
         service.BeatingWorld = beating;
         // OC-140: the shared OC officer roster, host only; the Chapter 3 QA
         // officers subcommands drive it through the runtime service link.
-        var officerWorld = engine.CreateOfficerWorld(serviceWarn);
+        var officerWorld = engine.CreateOfficerWorld(serviceWarn, root.Prefabs);
+        if (officerWorld is Multiplayer.IOcOfficerPrefabClientTarget guestPrefabs)
+            root.OfficerPrefabClient = new Multiplayer.OcOfficerPrefabClient(engine.ReadPeerRole, guestPrefabs, prepareHost: true);
         var roster = new OcOfficerRosterService(officerWorld, log: serviceLog);
         engine.CompositionTrace?.Add("step:Chapter3.Roster");
         root.OfficerRoster = roster;
@@ -96,8 +93,12 @@ internal static class Chapter3Module
             Action<string> serviceLog = message => log($"[Organized Crime] {message}");
             var projector = new Chapter3PresentationProjector(
                 chapter3Service,
-                () => chapter3Service.GetPresentationPlan(
-                    root.Production?.Projector?.LastPlan?.Decision is not null),
+                () =>
+                {
+                    var plan = chapter3Service.GetPresentationPlan(
+                        root.Production?.Projector?.LastPlan?.Decision is not null);
+                    return root.Dock?.Reminder?.Append(plan, chapter3Service.State?.PlayerId) ?? plan;
+                },
                 native,
                 new Chapter3PresentationCommandRouter(chapter3Service),
                 serviceLog,
@@ -193,6 +194,11 @@ internal static class Chapter3Module
         // OC-141: police checkpoints near the busiest property, staffed by the
         // shared officer roster. The checkpoint QA drives it through the runtime link.
         var checkpointWorld = engine.CreateCheckpointWorld(serviceWarn, serviceLog);
+        if (checkpointWorld is Multiplayer.IOcCheckpointPrefabClientTarget checkpointPrefabs)
+        {
+            checkpointPrefabs.UsePrefabRegistry(root.Prefabs);
+            root.CheckpointPrefabClient = new Multiplayer.OcCheckpointPrefabClient(engine.ReadPeerRole, checkpointPrefabs, prepareHost: true);
+        }
         var checkpoints = new Chapter3CheckpointService(
             service,
             chiefService,

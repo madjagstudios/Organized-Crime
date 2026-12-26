@@ -171,6 +171,7 @@ public sealed class Chapter3RuntimeService : IDisposable, IChapter3QaTarget, ICh
 
     public Chapter3RuntimePhase Phase { get { lock (_gate) return _ctx.Phase; } }
     public Chapter3State? State { get { lock (_gate) return _ctx.State; } }
+    internal void WireFinaleReservation(Func<long?> through) => _ctx.FinaleThrough = through;
 
     /// <summary>
     /// The wallet reply-button payments debit. Null until Mod.cs wires the
@@ -1178,7 +1179,7 @@ public sealed class Chapter3RuntimeService : IDisposable, IChapter3QaTarget, ICh
     {
         var activeBefore = _ctx.State!.JobBoard.ActiveJob;
         var boardBeforeTick = _ctx.State.JobBoard;
-        var tick = Chapter3State.ProcessDayTick(_ctx.State!, elapsedDays, envelopeSatisfied);
+        var tick = Chapter3State.ProcessDayTick(_ctx.State!, elapsedDays, envelopeSatisfied, _ctx.FinaleThrough?.Invoke());
         if (tick.State == _ctx.State)
             return;
         var board = _offers.FreezeFreshEmergencyOfferLocked(boardBeforeTick, tick.State.JobBoard);

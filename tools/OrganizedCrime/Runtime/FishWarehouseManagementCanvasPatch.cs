@@ -8,6 +8,8 @@ namespace OrganizedCrime.Runtime;
 
 internal static class FishWarehouseManagementCanvasPatch
 {
+    public static IReadOnlyList<Native.NativeContract> Contracts => Native.NativeWarehouseContracts.FishWarehouseManagementCanvasPatch();
+
     private static Property? _targetProperty;
     private static bool _failureReported;
 

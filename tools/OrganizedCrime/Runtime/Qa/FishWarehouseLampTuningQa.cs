@@ -8,6 +8,8 @@ namespace OrganizedCrime.Runtime.Qa;
 
 internal sealed class FishWarehouseLampTuningQa
 {
+    public static IReadOnlyList<Native.NativeContract> Contracts => Native.NativeStoryContracts.FishWarehouseLampTuningQa();
+
     private readonly RuntimePropertyHost host;
 
     internal FishWarehouseLampTuningQa(RuntimePropertyHost host)

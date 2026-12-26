@@ -1,9 +1,6 @@
-// OC-151: the owner QA hotkey map, moved verbatim from Mod.OnUpdate. Poll runs last in
-// the update fan-out: it returns while a text field has focus, then while the owner QA
-// keys preference is off, then polls every bound key in code order. Each handler reads
-// the composition root at fire time, so post-teardown presses are skipped exactly as
-// the Mod.cs null-conditional handlers were. KeyCode reads go through the engine seam
-// so tests can press keys without Unity input.
+// The owner QA hotkeys. Poll runs last in the update order. It returns while a text field has focus
+// or the owner QA keys preference is off, then polls every key in code order. Key reads go through
+// the engine adapter so tests can press keys without Unity.
 using Il2CppScheduleOne.Delivery;
 using Il2CppScheduleOne.DevUtilities;
 using Il2CppScheduleOne.Economy;
@@ -24,6 +21,8 @@ internal sealed record QaKeyBinding(KeyCode Key, string Name, Action Handler);
 
 internal sealed class OwnerQaKeys
 {
+    public static IReadOnlyList<Native.NativeContract> Contracts => Native.NativeStoryContracts.OwnerQaKeys();
+
     private readonly OcCompositionRoot _root;
     private readonly IOcEngineAdapters _engine;
     private readonly Action<string> _log;
@@ -87,8 +86,8 @@ internal sealed class OwnerQaKeys
     }
 
     // A single unbound key: a bare C can collide with the game's Crouch binding, and a
-    // Ctrl+Shift+C chord never registered in an owner run. The press is logged so a missed
-    // key is distinguishable from a refused start.
+    // Ctrl+Shift+C chord never registered in the game. The press is logged so a missed key
+    // is distinguishable from a refused start.
     private void HandleChapter3Start()
     {
         _log("[Organized Crime] Chapter 3 QA start key pressed.");
@@ -141,7 +140,7 @@ internal sealed class OwnerQaKeys
                                 if (slot != null && slot.Quantity > 0) occupied++;
                             }
                         }
-                        OrganizedCrimeLog.Diagnostic($"[Organized Crime] OC-52 staging proof: entity {entity.GUID} name {entity.gameObject.name} changed {entity.HasChanged} slots {slotCount} occupied {occupied}", _log);
+                        OrganizedCrimeLog.Diagnostic($"[Organized Crime] OC-52 staging proof: entity {entity.GUID} name {entity.gameObject.name} shouldSave {entity.ShouldSave()} slots {slotCount} occupied {occupied}", _log);
                         if (slots != null)
                         {
                             for (var slotIndex = 0; slotIndex < slots.Count; slotIndex++)

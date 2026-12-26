@@ -3,17 +3,15 @@ using S1API.Entities;
 namespace OrganizedCrime.Runtime;
 
 /// <summary>
-/// OC-130: Arthur Selby, the shipping NPC. A new S1API NPC subclass on
-/// the parameterless <c>protected NPC()</c> constructor, the physical
-/// path the OC-69 spike proved: the deprecated four-argument constructor
-/// Nell uses is the non-physical one, and Nell's contact identity is
-/// load bearing for four shipped missions, so it is not reused.
-/// Persistent by design: S1API writes custom NPCs to the save's
-/// <c>NPCs.json</c> with no opt-out, and a Chapter 3 Arthur who
-/// survives reloads is the point of this ticket.
+/// Arthur Selby. Uses S1API's parameterless <c>protected NPC()</c> constructor, the one for
+/// physical NPCs. Nell uses the deprecated four-argument constructor, which is for contacts with no
+/// body. Arthur is persistent: S1API writes custom NPCs to the save's <c>NPCs.json</c> with no
+/// opt-out, and he should survive a reload.
 /// </summary>
 public sealed class Chapter3ArthurNpc : NPC
 {
+    public static IReadOnlyList<Native.NativeContract> Contracts => Native.NativeStoryContracts.Chapter3ArthurNpc();
+
     /// <summary>
     /// The installed build declares <c>IsPhysical</c> as
     /// <c>public virtual bool</c> resolved per type through an internal

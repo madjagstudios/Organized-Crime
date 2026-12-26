@@ -9,6 +9,8 @@ namespace OrganizedCrime.Runtime;
 
 public static class RuntimePropertyReadiness
 {
+    public static IReadOnlyList<Native.NativeContract> Contracts => Native.NativeWarehouseContracts.RuntimePropertyReadiness();
+
     public static bool IsFishWarehouseReady()
     {
         var definition = RuntimePropertyDefinition.FishWarehouse;

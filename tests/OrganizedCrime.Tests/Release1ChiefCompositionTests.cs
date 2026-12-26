@@ -1,3 +1,6 @@
+using FakeNative = OrganizedCrime.Tests.TestKit.FakeChiefNativePresentation;
+using CompositionFakeWorld = OrganizedCrime.Tests.TestKit.FakeChiefCompositionWorld;
+using LedgerHarness = OrganizedCrime.Tests.TestKit.FakeWipingPressureLedger;
 using OrganizedCrime.Model;
 using OrganizedCrime.Runtime;
 using Xunit;
@@ -5,11 +8,8 @@ using Xunit;
 namespace OrganizedCrime.Tests;
 
 /// <summary>
-/// OC-73 Task 5. Drives Chief Campbell's whole beat end to end through
-/// <see cref="Release1ChiefComposition"/> against the real story runtime, the real
-/// <see cref="Release1ChiefService"/>, a fake world and a fake ledger, with a native presentation
-/// fake standing in for S1API so the composition's own projector is exercised too, not just the
-/// service underneath it.
+/// Runs Chief Campbell's whole story through <see cref="Release1ChiefComposition"/> with a fake
+/// world, ledger and native presentation, so the projector is covered along with the service.
 /// </summary>
 public sealed class Release1ChiefCompositionTests
 {
@@ -27,10 +27,9 @@ public sealed class Release1ChiefCompositionTests
         Assert.Null(h.Native.ObservedDecision);
 
         // 2. First arrest: the first contact prompt is sent exactly once, as the decision's own
-        // prompt, never also as a separate passive message (OC-73 review fix: the boundary already
-        // sends a decision prompt as a message on its own behalf, so queuing DemandText a second time
-        // as a passive message would show it in the phone twice). Counted, not merely Contains, so a
-        // regression that reintroduces the duplicate fails this assertion.
+        // prompt, never also as a separate passive message: the boundary already sends a decision
+        // prompt as a message, so queuing DemandText again would show it on the phone twice. Counted,
+        // because Contains would miss a duplicate.
         h.Arrest();
         h.Tick();
         Assert.Equal(Release1ChiefState.DemandOpen, h.Record!.State);
@@ -195,15 +194,9 @@ public sealed class Release1ChiefCompositionTests
     [Fact]
     public void A_decline_after_a_ladder_restart_is_delivered_with_a_distinct_correlation()
     {
-        // OC-73 review fix (finding 1), the core regression, driven end to end through the real
-        // composition and projector rather than just the pure planner. DeclineReceipt used to fold in
-        // record.DemandRound alone: decline, pay, settle, arrest (Release1ChiefLedger.Observe's
-        // Adopted-or-Settled branch restarts the ladder at round 1), decline again minted the identical
-        // chief-decline-r1 correlation the first cycle's decline already earned a receipt for, so the
-        // real projector silently suppressed the second reply and the player who picked "Not today" got
-        // nothing back. DeclineRepliesSent (a non-resetting counter, mirroring WatchLinesSent and
-        // PaidLifts) is the fix: both declines below now get sent, and this test would have failed
-        // before the fix (the second SentMessages count would have stayed at one).
+        // Both declines must get a reply. The receipt counts replies sent, because the demand round
+        // restarts at 1 after a payment: keyed on the round, the second decline would match the first
+        // one's receipt and the projector would drop its reply.
         using var h = Harness.Create();
         h.Composition.Update();
         h.Arrest();
@@ -265,166 +258,6 @@ public sealed class Release1ChiefCompositionTests
         h.Ledger.State = new LocalPressureState(
             heat, true, h.Ledger.State?.LastEvidenceGameTime, h.Ledger.State?.QuietGraceUntil, h.Ledger.State?.LastDecayEvaluation,
             h.PlayerId, h.Ledger.State?.Region, h.Ledger.State?.PropertyCode, (h.Ledger.State?.Revision ?? 0) + 1);
-
-    private sealed class LedgerHarness
-    {
-        public LocalPressureState? State { get; set; }
-        public int WipeCalls { get; private set; }
-        public LocalPressureEvidenceWriteResult WipeResult { get; set; } = new(true, LocalPressureEvidenceWriteRejectReason.None, null, "wiped");
-        public Guid SessionEpoch { get; set; }
-        public long LoadEpoch { get; set; }
-
-        public LocalPressureState? Read(string playerId) => State;
-
-        /// <summary>Mirrors LocalPressureTransitions.ApplyRecordWipe: Local Heat to zero, Known Offender false.</summary>
-        public LocalPressureEvidenceWriteResult Wipe(string playerId)
-        {
-            WipeCalls++;
-            if (WipeResult.Accepted && State is not null)
-                State = new LocalPressureState(
-                    0, false, State.LastEvidenceGameTime, State.QuietGraceUntil, State.LastDecayEvaluation,
-                    State.PlayerId, State.Region, State.PropertyCode, State.Revision + 1);
-            return WipeResult;
-        }
-
-        public bool Epochs(out Guid sessionEpoch, out long loadEpoch)
-        {
-            sessionEpoch = SessionEpoch;
-            loadEpoch = LoadEpoch;
-            return true;
-        }
-    }
-
-    /// <summary>Mirrors Release1ChiefWorldStub's own Chief-relevant subset exactly.</summary>
-    private sealed class CompositionFakeWorld : Release1ChiefWorldStub
-    {
-        public float CashBalance { get; set; } = 100_000f;
-        public double? TotalMinutes { get; set; } = 0d;
-        public int DebitCalls { get; private set; }
-        public float? LastDebitAmount { get; private set; }
-        public Release1SmallCourtesyWorldMutationStatus DebitResult { get; set; } = Release1SmallCourtesyWorldMutationStatus.Succeeded;
-
-        public override Release1SmallCourtesyWorldReadStatus TryReadCanonicalTotalMinutes(out double totalMinutes)
-        {
-            if (TotalMinutes is { } minutes) { totalMinutes = minutes; return Release1SmallCourtesyWorldReadStatus.Ready; }
-            totalMinutes = 0d;
-            return Release1SmallCourtesyWorldReadStatus.Unavailable;
-        }
-
-        public override Release1SmallCourtesyWorldReadStatus TryReadCashBalance(out float balance)
-        {
-            balance = CashBalance;
-            return Release1SmallCourtesyWorldReadStatus.Ready;
-        }
-
-        public override Release1SmallCourtesyWorldMutationStatus TryDebitCashBalance(float amount)
-        {
-            DebitCalls++;
-            LastDebitAmount = amount;
-            if (DebitResult == Release1SmallCourtesyWorldMutationStatus.Succeeded) CashBalance += amount;
-            return DebitResult;
-        }
-
-        public int EngageCalls { get; private set; }
-        public int ReleaseCalls { get; private set; }
-        public Release1SmallCourtesyWorldMutationStatus EngageResult { get; set; } = Release1SmallCourtesyWorldMutationStatus.Succeeded;
-        public Release1SmallCourtesyWorldMutationStatus ReleaseResult { get; set; } = Release1SmallCourtesyWorldMutationStatus.Succeeded;
-        public string EngageReason { get; set; } = string.Empty;
-        public string ReleaseReason { get; set; } = string.Empty;
-
-        public override Release1SmallCourtesyWorldMutationStatus TryEngageLockdown(out string reason)
-        {
-            EngageCalls++;
-            reason = EngageReason;
-            return EngageResult;
-        }
-
-        public override Release1SmallCourtesyWorldMutationStatus TryReleaseLockdown(out string reason)
-        {
-            ReleaseCalls++;
-            reason = ReleaseReason;
-            return ReleaseResult;
-        }
-    }
-
-    /// <summary>
-    /// A leaner native presentation fake than the projector's own (no quest support at all: quest
-    /// methods throw, which doubles as a regression check that the Chief's projector never calls
-    /// them, since it is constructed with reconcileQuests: false). Mirrors the real boundary's own
-    /// TrySetDecision shape (bind existing vs send fresh) closely enough to exercise the "exactly
-    /// once" guarantee the same way the real one does.
-    /// </summary>
-    private sealed class FakeNative : IRelease1NativePresentation
-    {
-        public List<string> SentMessages { get; } = new();
-        public Release1ObservedDecision? ObservedDecision;
-        public int SetDecisionCalls { get; private set; }
-        public Action<Release1PresentationCommand>? LastOnChosen { get; private set; }
-        public Dictionary<string, Action> LastLabeledCallbacks { get; } = new();
-
-        public Release1NativePresentationStatus TryEnsureContact() => Release1NativePresentationStatus.Succeeded;
-
-        public Release1NativePresentationStatus TryReadSentMessages(out IReadOnlyList<string> texts)
-        {
-            texts = SentMessages.ToArray();
-            return Release1NativePresentationStatus.Succeeded;
-        }
-
-        public Release1NativePresentationStatus TryReadDecision(out Release1ObservedDecision? decision)
-        {
-            decision = ObservedDecision;
-            return Release1NativePresentationStatus.Succeeded;
-        }
-
-        public Release1NativePresentationStatus TrySendMessage(string text)
-        {
-            SentMessages.Add(text);
-            return Release1NativePresentationStatus.Succeeded;
-        }
-
-        public Release1NativePresentationStatus TrySetDecision(Release1DesiredDecision decision, Action<Release1PresentationCommand> onChosen)
-        {
-            SetDecisionCalls++;
-            var desiredLabels = decision.Options.Select(o => o.Label).ToArray();
-            var existingLabels = ObservedDecision?.Labels ?? Array.Empty<string>();
-            if (!Release1NativePresentationSupport.ShouldBindExistingResponses(existingLabels, desiredLabels))
-                SentMessages.Add(decision.Prompt);
-            ObservedDecision = new Release1ObservedDecision(decision.Id, desiredLabels, decision.Prompt);
-            LastOnChosen = onChosen;
-            return Release1NativePresentationStatus.Succeeded;
-        }
-
-        public Release1NativePresentationStatus TrySetLabeledDecision(Release1LabeledDecision decision)
-        {
-            SetDecisionCalls++;
-            var desiredLabels = decision.Options.Select(o => o.Label).ToArray();
-            var existingLabels = ObservedDecision?.Labels ?? Array.Empty<string>();
-            if (!Release1NativePresentationSupport.ShouldBindExistingResponses(existingLabels, desiredLabels))
-                SentMessages.Add(decision.Prompt);
-            ObservedDecision = new Release1ObservedDecision(decision.Id, desiredLabels, decision.Prompt);
-            LastLabeledCallbacks.Clear();
-            foreach (var option in decision.Options) LastLabeledCallbacks[option.Label] = option.OnChosen;
-            return Release1NativePresentationStatus.Succeeded;
-        }
-
-        public Release1NativePresentationStatus TryClearDecision()
-        {
-            ObservedDecision = null;
-            return Release1NativePresentationStatus.Succeeded;
-        }
-
-        public Release1NativePresentationStatus TryReadQuest(string key, out Release1ObservedQuest? quest) =>
-            throw new NotSupportedException("The Chief's own projector must never reach the catalog quest surface.");
-
-        public Release1NativePresentationStatus TryApplyQuest(Release1DesiredQuest quest) =>
-            throw new NotSupportedException("The Chief's own projector must never reach the catalog quest surface.");
-
-        public Release1NativePresentationStatus TryEndQuest(string key) =>
-            throw new NotSupportedException("The Chief's own projector must never reach the catalog quest surface.");
-
-        public void OnPreLoad() { }
-        public void OnSaveStart() { }
-    }
 
     [Fact]
     public void The_chief_composition_offers_and_sells_protection_through_the_wired_seams()
@@ -548,7 +381,7 @@ public sealed class Release1ChiefCompositionTests
         private Harness(
             Release1StoryRuntimeService story,
             Release1SmallCourtesyDepositTests.FakeContext context,
-            Release1SmallCourtesyDepositTests.FakeRepository repository,
+            global::OrganizedCrime.Tests.TestKit.FakeStoryRepository repository,
             CompositionFakeWorld world,
             Release1ChiefTierObserver observer,
             LedgerHarness ledger,
@@ -567,7 +400,7 @@ public sealed class Release1ChiefCompositionTests
 
         public Release1StoryRuntimeService Story { get; }
         public Release1SmallCourtesyDepositTests.FakeContext Context { get; }
-        public Release1SmallCourtesyDepositTests.FakeRepository Repository { get; }
+        public global::OrganizedCrime.Tests.TestKit.FakeStoryRepository Repository { get; }
         public CompositionFakeWorld World { get; }
         public Release1ChiefTierObserver Observer { get; }
         public LedgerHarness Ledger { get; }
@@ -616,7 +449,7 @@ public sealed class Release1ChiefCompositionTests
             Func<int, int?>? playerDay = null)
         {
             var context = new Release1SmallCourtesyDepositTests.FakeContext();
-            var repository = new Release1SmallCourtesyDepositTests.FakeRepository();
+            var repository = new global::OrganizedCrime.Tests.TestKit.FakeStoryRepository();
             var story = new Release1StoryRuntimeService(context, repository);
             story.OnPreLoad();
             story.OnLoadComplete();

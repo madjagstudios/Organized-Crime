@@ -1,3 +1,7 @@
+using Ch3Context = OrganizedCrime.Tests.TestKit.FakeFreshEpochHostContext;
+using StoryContext = OrganizedCrime.Tests.TestKit.FakeFreshEpochHostContext;
+using Ch3Gate = OrganizedCrime.Tests.TestKit.FakeOpenStoryGate;
+using StoryRepository = OrganizedCrime.Tests.TestKit.FakeUnsupportedStoryRepository;
 using OrganizedCrime.Model;
 using OrganizedCrime.Persistence;
 using OrganizedCrime.Runtime;
@@ -237,22 +241,6 @@ public sealed class CheckpointWarnOnceTests
         }
     }
 
-    private sealed class StoryContext : IRelease1StoryHostContext
-    {
-        public Release1StoryHostContextReadStatus TryRead(out Release1StoryHostContextSnapshot snapshot)
-        {
-            snapshot = new Release1StoryHostContextSnapshot(Guid.NewGuid(), 1, "76561190000000001", Path.GetTempPath());
-            return Release1StoryHostContextReadStatus.Ready;
-        }
-    }
-
-    private sealed class StoryRepository : IRelease1StoryRepository
-    {
-        public Release1StoryStoreLoadResult Load() => throw new NotSupportedException();
-
-        public Release1StoryStoreUpdateResult Update(Release1StoryState? state) => throw new NotSupportedException();
-    }
-
     private sealed class FakeLedger
     {
         public LocalPressureState? Read(string playerId) => null;
@@ -268,25 +256,11 @@ public sealed class CheckpointWarnOnceTests
         }
     }
 
-    private sealed class Ch3Context : IRelease1StoryHostContext
-    {
-        public Release1StoryHostContextReadStatus TryRead(out Release1StoryHostContextSnapshot snapshot)
-        {
-            snapshot = new Release1StoryHostContextSnapshot(Guid.NewGuid(), 1, "76561190000000001", Path.GetTempPath());
-            return Release1StoryHostContextReadStatus.Ready;
-        }
-    }
-
     private sealed class Ch3Repository : IChapter3Repository
     {
         public Chapter3StoreLoadResult Load() => throw new NotSupportedException();
 
         public Chapter3StoreUpdateResult Update(Chapter3State? state) => throw new NotSupportedException();
-    }
-
-    private sealed class Ch3Gate : IChapter3StoryGate
-    {
-        public bool IsEnvelopeSatisfied() => true;
     }
 
     private sealed class Ch3Clock : IChapter3DayClock

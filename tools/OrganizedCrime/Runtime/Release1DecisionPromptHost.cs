@@ -2,6 +2,7 @@ using System.Globalization;
 using GamePauseMenu = Il2CppScheduleOne.UI.PauseMenu;
 using GamePhone = Il2CppScheduleOne.UI.Phone.Phone;
 using GamePlayerCamera = Il2CppScheduleOne.PlayerScripts.PlayerCamera;
+using GameHud = Il2CppScheduleOne.UI.HUD;
 using UnityEngine;
 
 namespace OrganizedCrime.Runtime;
@@ -54,6 +55,8 @@ public sealed record Release1DecisionPromptCard
     }
 
     public string Id { get; }
+    internal Chapter4Board? Board { get; init; }
+    internal OfficeScreen? Desktop { get; init; }
     public string PassiveText { get; }
     public string Title { get; }
     public string Body { get; }
@@ -82,8 +85,7 @@ public interface IRelease1DecisionPromptPlatform
 public static class Release1PlayerCopy
 {
     /// <summary>
-    /// The recognized organization's name, used by The Envelope's recognition message (OC-56 owner
-    /// edit). Proposed by the owner; the name may still change before ship.
+    /// The organization's name, used by The Envelope's recognition message.
     /// </summary>
     public const string FamilyName = "the Cheeky Blinders";
 
@@ -97,12 +99,11 @@ public static class Release1PlayerCopy
     }
 
     /// <summary>
-    /// The shared attempt header convention (OC-56 spec, section 3): a primary offer gets no header
-    /// line at all; a make-good offer gets "Make good, attempt {n}"; a recovery offer gets
-    /// "Recovery, attempt {n}". Every mission's assignment-mode enum shares the same three member
-    /// names (Primary, MakeGood, Recovery) but is its own distinct type, so this is generic over any
-    /// of them rather than duplicated per mission. Replaces the six near-identical StageLabel helpers
-    /// that used to live one per mission presentation file.
+    /// The shared attempt header convention: a primary offer gets no header line at all; a make-good
+    /// offer gets "Make good, attempt {n}"; a recovery offer gets "Recovery, attempt {n}". Every
+    /// mission's assignment-mode enum shares the same three member names (Primary, MakeGood,
+    /// Recovery) but is its own distinct type, so this is generic over any of them rather than
+    /// duplicated per mission.
     /// </summary>
     public static string? AttemptHeader<TMode>(TMode mode, int attempt) where TMode : struct, Enum =>
         mode.ToString() switch
@@ -114,11 +115,10 @@ public static class Release1PlayerCopy
         };
 
     /// <summary>
-    /// The shared deadline convention (OC-56 spec, section 2.3): the actual window in whole (or, on
-    /// the rare fractional case, trimmed) hours, "one day" when that window is exactly 24 hours, and
-    /// "none" when there is no deadline at all. Every mission's Deadline line goes through this one
-    /// implementation so a make-good or recovery window can never again render the primary mission's
-    /// constant by accident.
+    /// The shared deadline convention: the actual window in whole (or, on the rare fractional case,
+    /// trimmed) hours, "one day" when that window is exactly 24 hours, and "none" when there is no
+    /// deadline at all. Every mission's Deadline line goes through this one implementation so a
+    /// make-good or recovery window shows its own hours.
     /// </summary>
     public static string Deadline(double? hours)
     {
@@ -141,8 +141,17 @@ public static class Release1PlayerCopy
             : hours.ToString("0.##", CultureInfo.InvariantCulture);
 }
 
+internal interface IOfficeCamera
+{
+    bool Approaching { get; }
+    bool Approach(bool family);
+    void Leave();
+}
+
 public sealed class Release1DecisionPromptHost : IDisposable
 {
+    public static IReadOnlyList<Native.NativeContract> Contracts => Native.NativeStoryContracts.Release1DecisionPromptHost();
+
     public const string UiToken = "OrganizedCrime.DecisionPrompt";
 
     private readonly Func<Release1DecisionPromptCard?> _cardProvider;
@@ -152,6 +161,7 @@ public sealed class Release1DecisionPromptHost : IDisposable
     private Release1CursorLockState _previousLockState;
     private bool _previousCursorVisible;
     private bool _cameraCaptured;
+    private IOfficeCamera? _focus;
     private bool _commandIssuedThisFrame;
     private bool _disposed;
 
@@ -173,7 +183,7 @@ public sealed class Release1DecisionPromptHost : IDisposable
         _commandIssuedThisFrame = false;
         var card = SafeGetCard();
 
-        if (ModalOpen && card is null)
+        if (ModalOpen && (card is null || _activeCard?.Desktop?.Family != card.Desktop?.Family))
         {
             CloseModal(restoreGameplay: true);
             return;
@@ -197,6 +207,11 @@ public sealed class Release1DecisionPromptHost : IDisposable
         }
 
         _activeCard = card;
+        if (_focus?.Approaching == true && input != Release1DecisionPromptInput.Close)
+        {
+            KeepMouseFree();
+            return;
+        }
         switch (input)
         {
             case Release1DecisionPromptInput.Close:
@@ -229,14 +244,19 @@ public sealed class Release1DecisionPromptHost : IDisposable
         DrawModal(card);
     }
 
-    public void OnPreLoad() => CloseModal(restoreGameplay: true);
+    public void OnPreLoad()
+    {
+        _desktop?.Dispose();
+        _desktop = null;
+        CloseModal(restoreGameplay: true);
+    }
 
     public void OnPreSceneChange() => CloseModal(restoreGameplay: true);
 
     public void Dispose()
     {
         if (_disposed) return;
-        CloseModal(restoreGameplay: true);
+        OnPreLoad();
         _disposed = true;
     }
 
@@ -265,6 +285,8 @@ public sealed class Release1DecisionPromptHost : IDisposable
         {
             _platform.AddActiveUiElement(UiToken);
             _platform.SetCanLook(false);
+            if (card.Desktop is { } office && _platform is IOfficeCamera camera && camera.Approach(office.Family))
+                _focus = camera;
             _platform.FreeMouse();
         }
         _platform.SetCursor(Release1CursorLockState.None, true);
@@ -282,6 +304,8 @@ public sealed class Release1DecisionPromptHost : IDisposable
         if (!ModalOpen) return;
         ModalOpen = false;
         _activeCard = null;
+        _focus?.Leave();
+        _focus = null;
 
         if (_cameraCaptured)
         {
@@ -307,8 +331,9 @@ public sealed class Release1DecisionPromptHost : IDisposable
         try
         {
             action();
+            if (!ModalOpen) return;
             var next = SafeGetCard();
-            if (next is null)
+            if (next is null || _activeCard?.Desktop?.Family != next.Desktop?.Family)
                 CloseModal(restoreGameplay: true);
             else
                 _activeCard = next;
@@ -331,11 +356,38 @@ public sealed class Release1DecisionPromptHost : IDisposable
             padding = new RectOffset(18, 18, 12, 12)
         };
         style.normal.textColor = Color.white;
-        GUI.Box(box, Release1PlayerCopy.Normalize($"{card.PassiveText}\nPress {_platform.OpenKeyLabel} to review."), style);
+        var prompt = card.Desktop != null ? $"{card.PassiveText}\nPress {_platform.OpenKeyLabel} to log in." :
+            $"{card.PassiveText}\nPress {_platform.OpenKeyLabel} to review.";
+        GUI.Box(box, Release1PlayerCopy.Normalize(prompt), style);
     }
+
+    private OfficeCanvas? _desktop;
+    private bool _boardUnavailable;
 
     private void DrawModal(Release1DecisionPromptCard card)
     {
+        if (card.Desktop is { } view)
+        {
+            if (_focus?.Approaching == true) return;
+            _desktop ??= new OfficeCanvas();
+            var action = _desktop.Draw(view, card, () => CloseModal(restoreGameplay: true), _focus != null);
+            if (action != null && !_commandIssuedThisFrame) Execute(action);
+            return;
+        }
+        if (!_boardUnavailable && card.Board is { } board && Screen.width >= 860 && Screen.height >= 550)
+        {
+            try
+            {
+                var selected = board.Draw(card);
+                if (selected is not null && !_commandIssuedThisFrame) Execute(selected);
+                return;
+            }
+            catch (NotSupportedException ex)
+            {
+                _boardUnavailable = true;
+                _log?.Invoke($"Using compact Dock controls. {ex}");
+            }
+        }
         var width = Mathf.Min(620f, Mathf.Max(360f, Screen.width - 32f));
         var height = 340f;
         var box = new Rect(Screen.width / 2f - width / 2f, Screen.height / 2f - height / 2f, width, height);
@@ -374,9 +426,70 @@ public sealed class Release1DecisionPromptHost : IDisposable
     }
 }
 
-public sealed class Release1DecisionPromptUnityPlatform : IRelease1DecisionPromptPlatform
+public sealed class Release1DecisionPromptUnityPlatform : IRelease1DecisionPromptPlatform, IOfficeCamera
 {
+    public static IReadOnlyList<Native.NativeContract> Contracts => Native.NativeStoryContracts.Release1DecisionPromptUnityPlatform();
+
     private readonly KeyCode _openKey;
+    private GamePlayerCamera? _officeCamera;
+    private Canvas? _hiddenHud;
+    private float _arrives;
+
+    bool IOfficeCamera.Approaching => Time.unscaledTime < _arrives;
+
+    bool IOfficeCamera.Approach(bool family)
+    {
+        try
+        {
+            var player = GamePlayerCamera.Instance;
+            var camera = Camera.main;
+            if (player == null || camera == null || player.FreeCamEnabled || player.transformOverriden) return false;
+            var monitor = OfficeCanvas.Monitor.FindScreen(family);
+            if (monitor == null) return false;
+            // Center of the glass on this game's OldComputer, in mesh space.
+            var panel = monitor.transform;
+            var center = panel.TransformPoint(new Vector3(-.15442f, 0, .24833f));
+            var forward = panel.right;
+            var height = Math.Min(.89f, .60f * Screen.width / Math.Max(1, Screen.height));
+            var distance = .09375f / (height * MathF.Tan(camera.fieldOfView * MathF.PI / 360f));
+            if (!float.IsFinite(distance) || distance <= camera.nearClipPlane + .008f || distance > .5f) return false;
+            const float duration = .23f;
+            _arrives = Time.unscaledTime + duration;
+            player.OverrideTransform(center - forward * distance, Quaternion.LookRotation(forward), duration, false);
+            _officeCamera = player;
+        }
+        catch { return false; }
+
+        // Suppress the HUD drawing only. Keep the game and HUD logic running.
+        try
+        {
+            var hud = GameHud.InstanceExists ? GameHud.Instance.canvas : null;
+            if (hud != null && hud.enabled)
+            {
+                hud.enabled = false;
+                _hiddenHud = hud;
+            }
+        }
+        catch { }
+        return true;
+    }
+
+    void IOfficeCamera.Leave()
+    {
+        var owner = _officeCamera;
+        _officeCamera = null;
+        var hud = _hiddenHud;
+        _hiddenHud = null;
+        try { if (hud != null) hud.enabled = true; }
+        catch { }
+        try
+        {
+            if (owner != null && GamePlayerCamera.InstanceExists && GamePlayerCamera.Instance == owner &&
+                owner.transformOverriden)
+                owner.StopTransformOverride(0, false, true);
+        }
+        catch { }
+    }
 
     public Release1DecisionPromptUnityPlatform(KeyCode openKey = KeyCode.F7) => _openKey = openKey;
 

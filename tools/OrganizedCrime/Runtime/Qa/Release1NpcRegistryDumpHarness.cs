@@ -14,6 +14,8 @@ namespace OrganizedCrime.Runtime;
 /// </summary>
 public static class Release1NpcRegistryDumpHarness
 {
+    public static IReadOnlyList<Native.NativeContract> Contracts => Native.NativeStoryContracts.Release1NpcRegistryDumpHarness();
+
     public static Release1StagingHarnessResult TryDump()
     {
         var lines = new List<string>();

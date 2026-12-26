@@ -27,5 +27,5 @@ public sealed class OcPhoneCallDefinition : PhoneCallDefinition
     public IReadOnlyList<string> StageTexts =>
         Data.Stages is null
             ? Array.Empty<string>()
-            : Data.Stages.Select(stage => stage?.Text ?? string.Empty).ToArray();
+            : Data.Stages.Select(stage => stage?._text ?? string.Empty).ToArray();
 }

@@ -7,14 +7,12 @@ namespace OrganizedCrime.Runtime;
 
 /// <summary>
 /// Orchestrates Keep the Lights Off offer, terms, acceptance, defer, re-offer, the 72 hour deadline,
-/// the shutdown window, and completion, all through the existing OC-10 story runtime and the
-/// existing injected vanilla-world boundary. Unlike Short Notice and Room With No Name, this mission
-/// never selects a location and never touches a product: the only thing frozen at acceptance is how
-/// many properties the player owned at that moment
-/// (<see cref="Release1KeepTheLightsOffAssignment"/>), so there is no dead-drop subscription and no
-/// slot lock. Nell asks the player to go quiet across every owned property for one full in-game day;
-/// completion pays nothing and leaves no native effect. Task 5 still owes the presentation layer's
-/// shutdown copy.
+/// the shutdown window, and completion, all through the story runtime and the existing injected
+/// vanilla-world boundary. Unlike Short Notice and Room With No Name, this mission never selects a
+/// location and never touches a product: the only thing frozen at acceptance is how many properties
+/// the player owned at that moment (<see cref="Release1KeepTheLightsOffAssignment"/>), so there is
+/// no dead-drop subscription and no slot lock. Nell asks the player to go quiet across every owned
+/// property for one full in-game day; completion pays nothing and leaves no native effect.
 /// </summary>
 public sealed class Release1KeepTheLightsOffMissionService : IDisposable
 {
@@ -52,6 +50,7 @@ public sealed class Release1KeepTheLightsOffMissionService : IDisposable
     }
 
     public Release1KeepTheLightsOffOfferStatus OfferStatus { get; private set; } = Release1KeepTheLightsOffOfferStatus.Inactive;
+    internal bool NeedsCrew { get; private set; }
     public Release1KeepTheLightsOffQuote? ReviewedQuote => _reviewedQuote;
 
     /// <summary>
@@ -289,6 +288,7 @@ public sealed class Release1KeepTheLightsOffMissionService : IDisposable
     private Release1KeepTheLightsOffReviewStatus TryBuildQuoteCore(out Release1KeepTheLightsOffQuote? quote)
     {
         quote = null;
+        NeedsCrew = false;
         var contextStatus = ReadMatchingContext(out var context);
         if (contextStatus != Release1KeepTheLightsOffReviewStatus.Ready) return contextStatus;
         var state = _story.State;
@@ -323,8 +323,12 @@ public sealed class Release1KeepTheLightsOffMissionService : IDisposable
         var activityStatus = _world.TryReadProductionActivity(out var activity);
         if (activityStatus != Release1SmallCourtesyWorldReadStatus.Ready) return Map(activityStatus);
         if (!Release1KeepTheLightsOffAssignmentSelector.TrySelect(
-                activity, mode.Value, attempt, correlation, out var assignment, out _))
+                activity, mode.Value, attempt, correlation, out var assignment, out var selection))
+        {
+            NeedsCrew = selection is Release1KeepTheLightsOffSelectionStatus.NoOwnedProperty
+                or Release1KeepTheLightsOffSelectionStatus.NoAssignedEmployee;
             return Release1KeepTheLightsOffReviewStatus.Ineligible;
+        }
 
         quote = new(assignment!, mode == Release1KeepTheLightsOffAssignmentMode.Recovery ? null : TimedStageDurationHours);
         quote.Validate();

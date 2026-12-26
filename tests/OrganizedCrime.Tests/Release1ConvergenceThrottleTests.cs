@@ -5,13 +5,10 @@ using Xunit;
 namespace OrganizedCrime.Tests;
 
 /// <summary>
-/// OC-63 Part 3a: the once per game minute throttle on the two convergence passes that read the
-/// whole world every frame. Keep the Lights Off resolves every owned property's employees and
-/// production stations on every census (OC-65 Task 4 moves this off the dead drop and hold room
-/// read the mission used before), and The Envelope (redesigned onto the closet in OC-61) resolves
-/// the hold room plus every occupied closet slot's cash on every deposit reconciliation, both
-/// through IL2CPP. Those passes are throttled to one per game minute, and every lifecycle boundary
-/// still converges on its own pass.
+/// The throttle on the two passes that make expensive world reads: Keep the Lights Off checks every
+/// owned property's employees and stations, and The Envelope checks the hold room and its closets.
+/// Repeated updates in one game minute skip those reads while the story revision is unchanged. Save
+/// and load boundaries run their own passes.
 /// </summary>
 public sealed class Release1ConvergenceThrottleTests
 {
@@ -137,9 +134,8 @@ public sealed class Release1ConvergenceThrottleTests
         Assert.True(harness.World.TotalWorldReadsExcludingClock > 0);
     }
 
-    // OC-61 Task 2 moved The Envelope's deposit reconciliation off the dead drop it used to resolve
-    // here onto the hold room and its closets' cash slots; these two restore the throttle coverage
-    // Task 2 deleted, now pinned to the closet reads the redesigned deposit actually makes.
+    // The Envelope's deposit pass reads the hold room and its closets' cash slots, so these pin the
+    // throttle on those reads.
     [Fact]
     public void A_second_the_envelope_update_in_the_same_game_minute_makes_no_room_or_cash_reads()
     {

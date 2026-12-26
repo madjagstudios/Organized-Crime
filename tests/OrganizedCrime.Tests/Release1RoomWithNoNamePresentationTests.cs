@@ -101,7 +101,7 @@ public sealed class Release1RoomWithNoNamePresentationTests
         Assert.DoesNotContain(assignment.HandoffDropDescription, view.Body, StringComparison.Ordinal);
         Assert.Contains("Leave it alone in the storage room at HQ for one day.", view.Body, StringComparison.Ordinal);
         Assert.Contains($"Deadline: {deadlineText}", view.Body, StringComparison.Ordinal);
-        Assert.Contains("I pay 150 percent of the value the moment you hand it over.", view.Body, StringComparison.Ordinal);
+        Assert.Contains("I pay 150 percent of the value. Save after delivery and check your quest for payment.", view.Body, StringComparison.Ordinal);
         Assert.DoesNotContain("waiting at the pick up", view.Body, StringComparison.Ordinal);
         Assert.EndsWith("Are you taking it?", view.Body, StringComparison.Ordinal);
         AssertPlayerCopy(view);
@@ -122,7 +122,7 @@ public sealed class Release1RoomWithNoNamePresentationTests
         Assert.Contains($"1 {assignment.PackagingName} of {assignment.ProductName}", view.Body, StringComparison.Ordinal);
         Assert.Contains("Room: the storage room at HQ", view.Body, StringComparison.Ordinal);
         Assert.Contains($"Drop off: {assignment.HandoffDropName}", view.Body, StringComparison.Ordinal);
-        Assert.Contains("I pay 150 percent of the value the moment you hand it over.", view.Body, StringComparison.Ordinal);
+        Assert.Contains("I pay 150 percent of the value. Save after delivery and check your quest for payment.", view.Body, StringComparison.Ordinal);
         AssertPlayerCopy(view);
         AssertAtMostSixBodyLines(view);
     }
@@ -348,7 +348,7 @@ public sealed class Release1RoomWithNoNamePresentationTests
         Assert.False(presenter.View.Visible);
     }
 
-    // ---- Step 1: every card stage carries the shared Active-shape invariants -----------------
+    // ---- The active stages share these card invariants -------------------------
 
     [Theory]
     [MemberData(nameof(ActiveShapedViews))]

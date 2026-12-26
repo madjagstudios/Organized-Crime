@@ -485,11 +485,6 @@ public sealed class SyndicateHqRuntimeServiceTests
     [Fact]
     public void Composition_evicts_the_retained_door_identity_once_per_real_load_complete_never_on_a_save_only_boundary()
     {
-        // Final review fix (finding 5): a vanilla restore can hand back a second in-scene door object
-        // for the same identity; the retained cache must be evicted at each real load so the next
-        // resolve is forced through the identity-checked fresh scan, but never at a save-only boundary
-        // (that would undo Task 3's retained-identity performance fix, since OnSaveStart tears the
-        // runtime down too).
         var context = new FakeContext();
         var source = new FakeDoorSource();
         var interior = new FakeInterior();

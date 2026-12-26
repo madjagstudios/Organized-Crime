@@ -217,7 +217,7 @@ public sealed class Release1WrongAddressStagingTests
     [Fact]
     public void Staged_and_custody_both_revert_with_an_unsaved_reload_and_the_stage_runs_once_again()
     {
-        var repository = new Release1WrongAddressHarness.FakeRepository();
+        var repository = new global::OrganizedCrime.Tests.TestKit.FakeStoryRepository();
         var world = new Release1WrongAddressHarness.FakeWorld();
         using (var first = Release1WrongAddressHarness.Active(repository, world))
         {
@@ -239,7 +239,7 @@ public sealed class Release1WrongAddressStagingTests
     public void Reload_matrix_row_taken_before_a_save_retakes_the_package_without_reinserting()
     {
         // Reload matrix: "Taken before a save" | Both revert; package back in the slot, Custody false | Player retakes it.
-        var repository = new Release1WrongAddressHarness.FakeRepository();
+        var repository = new global::OrganizedCrime.Tests.TestKit.FakeStoryRepository();
         var world = new Release1WrongAddressHarness.FakeWorld();
         using (var first = Release1WrongAddressHarness.Active(repository, world))
         {
@@ -262,7 +262,7 @@ public sealed class Release1WrongAddressStagingTests
     public void Reload_matrix_row_taken_then_saved_continues_to_handoff_without_re_staging()
     {
         // Reload matrix: "Taken, then saved" | Slot empty, Custody true | Continue to handoff.
-        var repository = new Release1WrongAddressHarness.FakeRepository();
+        var repository = new global::OrganizedCrime.Tests.TestKit.FakeStoryRepository();
         var world = new Release1WrongAddressHarness.FakeWorld();
         Release1WrongAddressAssignment assignment;
         using (var first = Release1WrongAddressHarness.Active(repository, world))

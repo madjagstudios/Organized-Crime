@@ -393,9 +393,8 @@ public sealed class S1ApiRelease1SmallCourtesyWorld : IRelease1SmallCourtesyWorl
     }
 
     /// <summary>
-    /// Spec decision 21: NeedsOptionB holds, it does not fail. It maps to Unavailable, the same
-    /// recoverable status every other read member on this boundary uses for "not right now", so the
-    /// pass retries and the record stays announced and not engaged rather than being rolled back.
+    /// NeedsOptionB maps to Unavailable, the status that means "not right now", so the caller tries
+    /// again on a later pass.
     /// </summary>
     private static Release1SmallCourtesyWorldMutationStatus Map(Release1StagingHarnessResult result, out string reason)
     {
@@ -655,6 +654,8 @@ public sealed class S1ApiRelease1SmallCourtesyWorld : IRelease1SmallCourtesyWorl
 
 internal sealed class S1ApiRelease1SmallCourtesyWorldAccess : IRelease1SmallCourtesyWorldAccess
 {
+    public static IReadOnlyList<Native.NativeContract> Contracts => Native.NativeStoryContracts.S1ApiRelease1SmallCourtesyWorldAccess();
+
     private const string UnpackagedId = "unpackaged";
 
     /// <summary>
@@ -1347,6 +1348,8 @@ internal sealed class S1ApiRelease1SmallCourtesyWorldAccess : IRelease1SmallCour
 
     private sealed class S1ApiCloseRegistration : IRelease1SmallCourtesyCloseRegistration
     {
+        public static IReadOnlyList<Native.NativeContract> Contracts => Native.NativeStoryContracts.S1ApiCloseRegistration();
+
         private readonly DeadDropInstance _drop;
         private readonly StorageInstance _storage;
         private readonly Action _callback;

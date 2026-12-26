@@ -1,11 +1,5 @@
-// OC-151: the fish warehouse setup module. Builds the warehouse patches, property
-// host, runtime, acquisition link, snapshot store, replay lifecycle, persistence,
-// capture, banner sender, capacity source and replay services as one ordered method,
-// in today's order, with the Chapter 3 wiring inline exactly where Mod.cs does it.
-// captureService stays a method local captured by deferred lambdas, as in Mod.cs;
-// the defensive field-alias locals are unnecessary for locals and inlined. Deferred
-// lambdas that read Mod.cs fields read the composition root at fire time instead.
-// The log/warn parameters are the raw sinks; service delegates prefix "[Organized Crime] ".
+// Sets up the fish warehouse in one ordered method, with the Chapter 3 wiring inline where it depends
+// on that order. Deferred lambdas read the composition root when they run, not when they are created.
 using OrganizedCrime.Model;
 using OrganizedCrime.Persistence;
 using OrganizedCrime.Runtime;
@@ -32,8 +26,9 @@ internal static class WarehouseModule
         engine.ApplyWarehouseCanvas();
         engine.ApplyWarehouseGrid();
         engine.ApplyWarehouseDock();
-        var propertyHost = engine.CreatePropertyHost();
+        var propertyHost = engine.CreatePropertyHost(root.Prefabs);
         root.PropertyHost = propertyHost;
+        root.WarehousePrefabClient = new Multiplayer.OcWarehousePrefabClient(engine.ReadPeerRole, propertyHost, prepareHost: true);
         engine.ApplyWarehouseDeliveryRestore(() => propertyHost.CanRestoreDeliveries, serviceLog);
         var runtimeService = new FishWarehouseRuntimeService(
             propertyHost,
@@ -49,7 +44,8 @@ internal static class WarehouseModule
         chapter3.WarehouseAcquisition =
             new Chapter3WarehouseAcquisition(
                 runtimeService,
-                isOwnershipSettled: () => IsOwnershipSettledForStory(root.WarehouseCapture, root.WarehousePersistence));
+                isOwnershipSettled: () => IsOwnershipSettledForStory(root.WarehouseCapture, root.WarehousePersistence) ||
+                    chapter3.State?.WarehouseOffer?.Purchased == true && root.WarehouseCapture?.CanStartHandover == true);
         engine.CompositionTrace?.Add("step:Warehouse.Acquisition");
         var snapshotStore = new FishWarehousePropertySnapshotStore();
         engine.CompositionTrace?.Add("step:Warehouse.SnapshotStore");

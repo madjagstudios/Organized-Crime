@@ -15,6 +15,8 @@ public sealed record Release1PhoneCallProjection(string CallerName, IReadOnlyLis
 
 public sealed class S1ApiRelease1PhoneCallQueue : IRelease1PhoneCallQueue
 {
+    public static IReadOnlyList<Native.NativeContract> Contracts => Native.NativeStoryContracts.S1ApiRelease1PhoneCallQueue();
+
     private readonly Func<bool> _isAvailable;
     private readonly Action<Release1PhoneCallProjection> _queueCall;
 

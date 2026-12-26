@@ -33,7 +33,7 @@ public sealed class LockdownGateThrottleCharacterizationTests
     }
 
     [Fact]
-    public void The_throttle_resets_exactly_on_engage_release_and_teardown()
+    public void The_throttle_resets_exactly_on_engage_release_and_clear()
     {
         var root = FindRepositoryRoot();
         var text = File.ReadAllText(Path.Combine(root, "tools", "OrganizedCrime", "Runtime", "Release1LockdownGatePatch.cs"));
@@ -41,7 +41,8 @@ public sealed class LockdownGateThrottleCharacterizationTests
         Assert.Equal(3, Count(text, "Throttle.Reset()"));
         Assert.Equal(1, Count(Slice(text, "public static Release1StagingHarnessResult TryEngage(", "public static Release1StagingHarnessResult TryRelease("), "Throttle.Reset()"));
         Assert.Equal(1, Count(Slice(text, "public static Release1StagingHarnessResult TryRelease(", "public static void Reset()"), "Throttle.Reset()"));
-        Assert.Equal(1, Count(Slice(text, "public static void Reset()", "private static bool EnsurePatched("), "Throttle.Reset()"));
+        Assert.Equal(1, Count(Slice(text, "public static void ClearForLoad()", "private static bool EnsurePatched("), "Throttle.Reset()"));
+        Assert.Equal(1, Count(Slice(text, "public static void Reset()", "public static void ClearForLoad()"), "ClearForLoad();"));
     }
 
     private static string Slice(string text, string from, string to)

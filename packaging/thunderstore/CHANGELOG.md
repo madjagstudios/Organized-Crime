@@ -1,5 +1,16 @@
 # Changelog
 
+## 3.0.0 · Bigger Business beta
+
+Requires [S1API Forked 3.3.0 by ifBars](https://github.com/ifBars/S1API/releases/tag/v3.3.0) and MelonLoader 0.7.5 on Schedule I 0.4.9f5 IL2CPP beta. Back up your save before playing. Single player only.
+
+- Meet Vince at the end of Chapter 3. Take over his desk, follow his files and decide who deserves your trust.
+- Check live objectives, payment steps and hiring requirements at HQ. Use Dispatch at the Dock, carry cargo to the ship and put employees to work.
+- Family deadlines and new warehouse orders from Nell use the same day count as the office clock.
+- Buy and expand the Dock. Each level adds capacity, from 80 up to 480 units. Previous upgrades reduce the price of construction.
+- Face federal investigations, questioning, arrests, bank levies and property seizures alongside Campbell’s local enforcement.
+- Fixed officer facial animation errors at the end of a lethal pursuit.
+
 ## 2.0.0
 
 **Requires Schedule I 0.4.7 (default branch) and S1API 3.2.1.** Older S1API builds won't work.

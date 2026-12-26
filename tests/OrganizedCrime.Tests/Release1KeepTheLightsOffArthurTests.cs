@@ -40,7 +40,7 @@ public sealed class Release1KeepTheLightsOffArthurTests
     [Fact]
     public void A_required_failure_queues_the_warning_call_exactly_once_across_a_reconstruction()
     {
-        var repository = new Release1KeepTheLightsOffHarness.FakeRepository();
+        var repository = new global::OrganizedCrime.Tests.TestKit.FakeStoryRepository();
         var world = new Release1KeepTheLightsOffHarness.FakeWorld();
         using (var first = Release1KeepTheLightsOffHarness.MakeGoodOffered(repository, world, withPhone: true))
         {
@@ -50,13 +50,13 @@ public sealed class Release1KeepTheLightsOffArthurTests
             first.Service.OnPreLoad();
         }
 
-        var context = new Release1KeepTheLightsOffHarness.FakeContext();
+        var context = new global::OrganizedCrime.Tests.TestKit.FakeEpoch88HostContext();
         var story = new Release1StoryRuntimeService(context, repository);
         story.OnPreLoad();
         story.OnLoadComplete();
         var queue = new Release1KeepTheLightsOffHarness.FakeQueue();
         var logs = new List<string>();
-        var phone = new Release1PhoneCallService(story, queue, new Release1KeepTheLightsOffHarness.FakeCue(), log: logs.Add);
+        var phone = new Release1PhoneCallService(story, queue, new global::OrganizedCrime.Tests.TestKit.FakePayphoneCue(), log: logs.Add);
         using var service = new Release1KeepTheLightsOffMissionService(story, world, phone, log: logs.Add);
 
         service.OnLoadComplete();

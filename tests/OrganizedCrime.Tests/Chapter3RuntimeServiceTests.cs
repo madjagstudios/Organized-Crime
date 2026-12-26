@@ -1,3 +1,4 @@
+using FakeGate = OrganizedCrime.Tests.TestKit.FakeStoryGate;
 using OrganizedCrime.Model;
 using OrganizedCrime.Persistence;
 using OrganizedCrime.Runtime;
@@ -20,7 +21,7 @@ public sealed class Chapter3RuntimeServiceTests
             new FakeContext(),
             folder => { requestedFolder = folder; return repository; },
             new FakeGate(),
-            new FakeClock());
+            new RuntimeReadabilityClock());
 
         service.OnPreLoad();
         service.OnLoadComplete();
@@ -35,7 +36,7 @@ public sealed class Chapter3RuntimeServiceTests
         // OC-108 lesson: PreLoad fires before the server starts, so the reset
         // must not consult host authority, and previous-scene state is dropped.
         var context = new FakeContext();
-        var service = new Chapter3RuntimeService(context, new FakeRepository(), new FakeGate(), new FakeClock());
+        var service = new Chapter3RuntimeService(context, new FakeRepository(), new FakeGate(), new RuntimeReadabilityClock());
         service.OnPreLoad();
         service.OnLoadComplete();
         service.OnDayPassed();
@@ -58,7 +59,7 @@ public sealed class Chapter3RuntimeServiceTests
         var context = new FakeContext();
         var repository = new FakeRepository();
         var gate = new FakeGate { Satisfied = true };
-        var clock = new FakeClock { ElapsedDays = 11 };
+        var clock = new RuntimeReadabilityClock { ElapsedDays = 11 };
         var service = new Chapter3RuntimeService(context, repository, gate, clock);
         service.OnPreLoad();
         service.OnLoadComplete();
@@ -86,7 +87,7 @@ public sealed class Chapter3RuntimeServiceTests
     public void Day_tick_logs_the_start_line_then_the_day_line()
     {
         var logs = new List<string>();
-        var clock = new FakeClock { ElapsedDays = 11 };
+        var clock = new RuntimeReadabilityClock { ElapsedDays = 11 };
         var service = new Chapter3RuntimeService(new FakeContext(), new FakeRepository(), new FakeGate { Satisfied = true }, clock, logs.Add);
         service.OnPreLoad();
         service.OnLoadComplete();
@@ -113,7 +114,7 @@ public sealed class Chapter3RuntimeServiceTests
     public void Stale_tick_changes_nothing_and_logs_nothing()
     {
         var logs = new List<string>();
-        var clock = new FakeClock { ElapsedDays = 11 };
+        var clock = new RuntimeReadabilityClock { ElapsedDays = 11 };
         var service = new Chapter3RuntimeService(new FakeContext(), new FakeRepository(), new FakeGate { Satisfied = true }, clock, logs.Add);
         service.OnPreLoad();
         service.OnLoadComplete();
@@ -133,7 +134,7 @@ public sealed class Chapter3RuntimeServiceTests
     public void Ticks_are_ignored_while_inactive()
     {
         var logs = new List<string>();
-        var service = new Chapter3RuntimeService(new FakeContext(), new FakeRepository(), new FakeGate { Satisfied = true }, new FakeClock { ElapsedDays = 11 }, logs.Add);
+        var service = new Chapter3RuntimeService(new FakeContext(), new FakeRepository(), new FakeGate { Satisfied = true }, new RuntimeReadabilityClock { ElapsedDays = 11 }, logs.Add);
 
         service.OnDayPassed();
 
@@ -146,7 +147,7 @@ public sealed class Chapter3RuntimeServiceTests
     {
         const string corrupt = "{ this is not valid chapter 3 json";
         var repository = new FakeRepository { LoadFailureContents = corrupt };
-        var service = new Chapter3RuntimeService(new FakeContext(), repository, new FakeGate(), new FakeClock());
+        var service = new Chapter3RuntimeService(new FakeContext(), repository, new FakeGate(), new RuntimeReadabilityClock());
         service.OnPreLoad();
 
         var load = service.OnLoadComplete();
@@ -168,7 +169,7 @@ public sealed class Chapter3RuntimeServiceTests
         {
             Stored = Chapter3State.CreateInitial("76561190000000002")
         };
-        var service = new Chapter3RuntimeService(new FakeContext(), repository, new FakeGate(), new FakeClock());
+        var service = new Chapter3RuntimeService(new FakeContext(), repository, new FakeGate(), new RuntimeReadabilityClock());
         service.OnPreLoad();
 
         var load = service.OnLoadComplete();
@@ -182,7 +183,7 @@ public sealed class Chapter3RuntimeServiceTests
     {
         var logs = new List<string>();
         var service = new Chapter3RuntimeService(
-            new FakeContext(), new FakeRepository(), new FakeGate { Satisfied = false }, new FakeClock { ElapsedDays = 20 }, logs.Add);
+            new FakeContext(), new FakeRepository(), new FakeGate { Satisfied = false }, new RuntimeReadabilityClock { ElapsedDays = 20 }, logs.Add);
         service.OnPreLoad();
         service.OnLoadComplete();
 
@@ -205,7 +206,7 @@ public sealed class Chapter3RuntimeServiceTests
     [Fact]
     public void Qa_start_refuses_while_inactive()
     {
-        var service = new Chapter3RuntimeService(new FakeContext(), new FakeRepository(), new FakeGate(), new FakeClock());
+        var service = new Chapter3RuntimeService(new FakeContext(), new FakeRepository(), new FakeGate(), new RuntimeReadabilityClock());
 
         Assert.False(service.TryQaStartNow());
     }
@@ -237,7 +238,7 @@ public sealed class Chapter3RuntimeServiceTests
     public void Day_tick_logs_each_scheduler_effect()
     {
         var logs = new List<string>();
-        var clock = new FakeClock { ElapsedDays = 11 };
+        var clock = new RuntimeReadabilityClock { ElapsedDays = 11 };
         var service = new Chapter3RuntimeService(new FakeContext(), new FakeRepository(), new FakeGate { Satisfied = true }, clock, logs.Add);
         service.OnPreLoad();
         service.OnLoadComplete();
@@ -270,7 +271,7 @@ public sealed class Chapter3RuntimeServiceTests
             new FakeContext(),
             _ => new FakeRepository(),
             new FakeGate { Satisfied = true },
-            new FakeClock { ElapsedDays = 11 },
+            new RuntimeReadabilityClock { ElapsedDays = 11 },
             logs.Add);
         service.OnPreLoad();
         service.OnLoadComplete();
@@ -283,7 +284,7 @@ public sealed class Chapter3RuntimeServiceTests
     public void Failed_job_feeds_the_ledger_and_logs_the_opening()
     {
         var logs = new List<string>();
-        var clock = new FakeClock { ElapsedDays = 11 };
+        var clock = new RuntimeReadabilityClock { ElapsedDays = 11 };
         var service = new Chapter3RuntimeService(new FakeContext(), new FakeRepository(), new FakeGate { Satisfied = true }, clock, logs.Add);
         service.OnPreLoad();
         service.OnLoadComplete();
@@ -309,7 +310,7 @@ public sealed class Chapter3RuntimeServiceTests
     public void Ledger_tick_logs_overdue_and_warning_due()
     {
         var logs = new List<string>();
-        var clock = new FakeClock { ElapsedDays = 11 };
+        var clock = new RuntimeReadabilityClock { ElapsedDays = 11 };
         var service = new Chapter3RuntimeService(new FakeContext(), new FakeRepository(), new FakeGate { Satisfied = true }, clock, logs.Add);
         service.OnPreLoad();
         service.OnLoadComplete();
@@ -341,7 +342,7 @@ public sealed class Chapter3RuntimeServiceTests
             new FakeContext(),
             _ => new FakeRepository(),
             new FakeGate { Satisfied = false },
-            new FakeClock { ElapsedDays = 11 },
+            new RuntimeReadabilityClock { ElapsedDays = 11 },
             logs.Add);
         service.OnPreLoad();
         service.OnLoadComplete();
@@ -363,7 +364,7 @@ public sealed class Chapter3RuntimeServiceTests
     public void Qa_methods_refuse_without_targets()
     {
         var service = new Chapter3RuntimeService(
-            new FakeContext(), new FakeRepository(), new FakeGate { Satisfied = true }, new FakeClock { ElapsedDays = 11 });
+            new FakeContext(), new FakeRepository(), new FakeGate { Satisfied = true }, new RuntimeReadabilityClock { ElapsedDays = 11 });
         service.OnPreLoad();
         service.OnLoadComplete();
         service.OnDayPassed();
@@ -388,7 +389,7 @@ public sealed class Chapter3RuntimeServiceTests
     public void Qa_mutations_bump_the_revision_so_later_saves_succeed()
     {
         var service = new Chapter3RuntimeService(
-            new FakeContext(), new FakeRepository(), new FakeGate { Satisfied = true }, new FakeClock { ElapsedDays = 11 });
+            new FakeContext(), new FakeRepository(), new FakeGate { Satisfied = true }, new RuntimeReadabilityClock { ElapsedDays = 11 });
         service.OnPreLoad();
         service.OnLoadComplete();
         service.OnDayPassed();
@@ -406,7 +407,7 @@ public sealed class Chapter3RuntimeServiceTests
     [Fact]
     public void Overnight_line_serves_once_per_night_through_the_factory_constructor()
     {
-        var clock = new FakeClock { ElapsedDays = 11 };
+        var clock = new RuntimeReadabilityClock { ElapsedDays = 11 };
         var service = new Chapter3RuntimeService(
             new FakeContext(),
             _ => new FakeRepository(),
@@ -432,7 +433,7 @@ public sealed class Chapter3RuntimeServiceTests
     public void Overnight_line_is_null_when_inactive_unstarted_or_unreadable()
     {
         var service = new Chapter3RuntimeService(
-            new FakeContext(), new FakeRepository(), new FakeGate(), new FakeClock { ElapsedDays = 11 });
+            new FakeContext(), new FakeRepository(), new FakeGate(), new RuntimeReadabilityClock { ElapsedDays = 11 });
         Assert.Null(service.GetOvernightLineForSleep());
 
         service.OnPreLoad();
@@ -440,7 +441,7 @@ public sealed class Chapter3RuntimeServiceTests
         service.OnDayPassed();
         Assert.Null(service.GetOvernightLineForSleep());
 
-        var clock = new FakeClock { ElapsedDays = 11, Readable = false };
+        var clock = new RuntimeReadabilityClock { ElapsedDays = 11, Readable = false };
         var unreadable = new Chapter3RuntimeService(
             new FakeContext(), new FakeRepository(), new FakeGate { Satisfied = true }, clock);
         unreadable.OnPreLoad();
@@ -451,7 +452,7 @@ public sealed class Chapter3RuntimeServiceTests
     [Fact]
     public void Overnight_line_prefers_Arthur()
     {
-        var clock = new FakeClock { ElapsedDays = 11 };
+        var clock = new RuntimeReadabilityClock { ElapsedDays = 11 };
         var service = new Chapter3RuntimeService(
             new FakeContext(), new FakeRepository(), new FakeGate { Satisfied = true }, clock);
         service.OnPreLoad();
@@ -473,7 +474,7 @@ public sealed class Chapter3RuntimeServiceTests
     public void PreLoad_resets_the_overnight_guard()
     {
         var repository = new FakeRepository();
-        var clock = new FakeClock { ElapsedDays = 11 };
+        var clock = new RuntimeReadabilityClock { ElapsedDays = 11 };
         var service = new Chapter3RuntimeService(
             new FakeContext(), repository, new FakeGate { Satisfied = true }, clock);
         service.OnPreLoad();
@@ -533,7 +534,7 @@ public sealed class Chapter3RuntimeServiceTests
     public void Checkpoint_target_read_fails_closed_and_write_fails_when_not_active()
     {
         var service = new Chapter3RuntimeService(
-            new FakeContext(), new FakeRepository(), new FakeGate { Satisfied = true }, new FakeClock { ElapsedDays = 11 });
+            new FakeContext(), new FakeRepository(), new FakeGate { Satisfied = true }, new RuntimeReadabilityClock { ElapsedDays = 11 });
 
         Assert.False(service.TryWriteCheckpointTarget(new Chapter3CheckpointTarget("barn", 12)));
         var target = service.ReadCheckpointTarget();
@@ -544,7 +545,7 @@ public sealed class Chapter3RuntimeServiceTests
     private static Chapter3RuntimeService ActiveRuntimeService()
     {
         var service = new Chapter3RuntimeService(
-            new FakeContext(), new FakeRepository(), new FakeGate { Satisfied = true }, new FakeClock { ElapsedDays = 11 });
+            new FakeContext(), new FakeRepository(), new FakeGate { Satisfied = true }, new RuntimeReadabilityClock { ElapsedDays = 11 });
         service.OnPreLoad();
         service.OnLoadComplete();
         service.OnDayPassed();
@@ -598,13 +599,7 @@ public sealed class Chapter3RuntimeServiceTests
         }
     }
 
-    private sealed class FakeGate : IChapter3StoryGate
-    {
-        public bool Satisfied { get; set; }
-        public bool IsEnvelopeSatisfied() => Satisfied;
-    }
-
-    private sealed class FakeClock : IChapter3DayClock
+    private sealed class RuntimeReadabilityClock : IChapter3DayClock
     {
         public int ElapsedDays { get; set; }
         public bool Readable { get; set; } = true;

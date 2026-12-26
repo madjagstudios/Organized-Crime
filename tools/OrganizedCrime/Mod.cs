@@ -1,21 +1,20 @@
 using MelonLoader;
 using OrganizedCrime.Runtime;
+using OrganizedCrime.Runtime.Multiplayer;
 using OrganizedCrime.Runtime.Composition;
 
 [assembly: MelonInfo(
     typeof(OrganizedCrime.OrganizedCrimeMod),
     "Organized Crime",
-    "2.0.0",
+    "3.0.0",
     "MadJag Studios")]
 
 namespace OrganizedCrime;
 
-// OC-151: the mod shell is a thin composition publisher. OnInitializeMelon keeps the
-// duplicate-init guard, publishes the root before Build (so a mid-build throw leaves
-// partial state visible exactly like the old partially assigned fields), and builds.
-// Update, GUI and teardown delegate through the root, null-safe like the old fields.
-// The lifetime object survives teardown, preserving the timer accumulators and QA toggles
-// across a later reinit exactly like the old MelonMod fields.
+// The mod's entry point. OnInitializeMelon publishes the root before Build, so if Build throws,
+// teardown can still dispose what was assigned. Update, GUI and teardown go through the root and
+// null-check it, because it is null before setup and after teardown. The lifetime object survives
+// teardown, so the timers and QA toggles carry over if the mod is initialized again.
 public sealed class OrganizedCrimeMod : MelonMod
 {
     private bool _initialized;
@@ -38,6 +37,8 @@ public sealed class OrganizedCrimeMod : MelonMod
         OrganizedCrimeLog.DiagnosticSink = logging.Diagnostic;
         OrganizedCrimeLog.FlushWarningSummaries = logging.FlushWarningSummaries;
         OrganizedCrimeLog.CommandResponse = logging.CommandResponse;
+        OcPeerHoldStartup.Initialize(logging.Warning);
+        OcPeerBroadcastStartup.Initialize(logging.Warning);
         var root = new OcCompositionRoot(
             new MelonEngineAdapters(HarmonyInstance, logging.Warning, enabled => logging.DiagnosticsEnabled = enabled),
             logging.Information,
@@ -45,6 +46,7 @@ public sealed class OrganizedCrimeMod : MelonMod
             _lifetime);
         _root = root;
         root.Build();
+        _lifetime.CheckNativeContracts(logging.Information, logging.Warning);
         logging.Startup(Info.Version);
     }
 
@@ -55,6 +57,7 @@ public sealed class OrganizedCrimeMod : MelonMod
             _root?.Teardown();
         }, _logging, message => LoggerInstance.Error(message), () =>
         {
+            OcPeerHoldStartup.Admission.DisableHold();
             _root = null;
             _logging = null;
             _initialized = false;

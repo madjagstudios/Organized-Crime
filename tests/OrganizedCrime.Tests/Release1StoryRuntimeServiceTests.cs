@@ -1,3 +1,4 @@
+using FakeContext = OrganizedCrime.Tests.TestKit.FakeStatusEpoch33HostContext;
 using OrganizedCrime.Model;
 using OrganizedCrime.Persistence;
 using OrganizedCrime.Runtime;
@@ -505,12 +506,7 @@ public sealed class Release1StoryRuntimeServiceTests
     private static Guid hSession(Release1MissionRecord _) => Guid.Parse("33333333-3333-3333-3333-333333333333");
 
     private sealed record Harness(Release1StoryRuntimeService Service, FakeContext Context, FakeRepository Repository);
-    private sealed class FakeContext : IRelease1StoryHostContext
-    {
-        public Release1StoryHostContextReadStatus Status { get; set; } = Release1StoryHostContextReadStatus.Ready;
-        public Release1StoryHostContextSnapshot Snapshot { get; } = new(Guid.Parse("33333333-3333-3333-3333-333333333333"), 1, "76561190000000001", System.IO.Path.GetTempPath());
-        public Release1StoryHostContextReadStatus TryRead(out Release1StoryHostContextSnapshot snapshot) { snapshot = Snapshot; return Status; }
-    }
+
     private sealed class FakeRepository : IRelease1StoryRepository, IRelease1StorySaveFolderBoundRepository
     {
         public string BoundSaveFolder { get; } = System.IO.Path.GetFullPath(System.IO.Path.GetTempPath());

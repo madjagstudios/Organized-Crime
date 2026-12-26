@@ -1,5 +1,7 @@
 using Il2CppFishNet;
 using Il2CppFishNet.Object;
+using Il2CppFishNet.Managing.Object;
+using OrganizedCrime.Runtime.Multiplayer;
 using Il2CppScheduleOne.DevUtilities;
 using Il2CppScheduleOne.Dialogue;
 using Il2CppScheduleOne.Law;
@@ -23,6 +25,8 @@ namespace OrganizedCrime.Runtime.Police;
 
 internal sealed class OcOfficerTemplateBuilder
 {
+    public static global::System.Collections.Generic.IReadOnlyList<global::OrganizedCrime.Runtime.Native.NativeContract> Contracts => global::OrganizedCrime.Runtime.Native.NativePoliceHqContracts.OcOfficerTemplateBuilder();
+
     private const long StableSourceMs = 5000;
     private readonly OcOfficerWorldContext _context;
 
@@ -33,15 +37,35 @@ internal sealed class OcOfficerTemplateBuilder
 
     public OcOfficerWorldStatus TryEnsureTemplate(string templateId, out OcOfficerTemplateStatus status, out string detail)
     {
+        if (!_context.IsHost)
+        {
+            status = new OcOfficerTemplateStatus(false, false, 0, null);
+            detail = "not host";
+            return OcOfficerWorldStatus.NotHost;
+        }
+        return TryEnsureLocalTemplate(templateId, out status, out detail);
+    }
+
+    internal OcOfficerWorldStatus RegisterGuestOfficerPrefab()
+    {
+        if (WarehouseNetworkPrefab.ReadPeerRole() != "Client") return OcOfficerWorldStatus.NotHost;
+        var result = TryEnsureLocalTemplate("oc_officer_template", out _, out var detail);
+        if (result == OcOfficerWorldStatus.Failed) _context._warn($"OC guest officer template: {detail}");
+        return result;
+    }
+
+    internal OcOfficerWorldStatus PrepareHostOfficerPrefab()
+    {
+        if (WarehouseNetworkPrefab.ReadPeerRole() != "ListenHost") return OcOfficerWorldStatus.NotHost;
+        return TryEnsureLocalTemplate("oc_officer_template", out _, out _);
+    }
+
+    private OcOfficerWorldStatus TryEnsureLocalTemplate(string templateId, out OcOfficerTemplateStatus status, out string detail)
+    {
         status = new OcOfficerTemplateStatus(Present: false, Registered: false, PrefabId: 0, TemplateId: null);
         detail = string.Empty;
         try
         {
-            if (!_context.IsHost)
-            {
-                detail = "not host";
-                return OcOfficerWorldStatus.NotHost;
-            }
             if (TemplateValid(out status))
             {
                 detail = $"template PrefabId {status.PrefabId} still registered";
@@ -77,13 +101,14 @@ internal sealed class OcOfficerTemplateBuilder
         detail = "template absent";
         try
         {
-            // Review fix (owner run 1): no host gate. The template is a local
-            // DontDestroyOnLoad object, and pre-load runs before the server is up
-            // (OC-108), so a host gate here leaked the template across loads.
+            // No host gate. The template is a local DontDestroyOnLoad object, and
+            // pre-load runs before the server is up, so a host gate here would
+            // leak the template across loads.
             DestroyTemplateObject();
-            // FishNet offers no single-entry removal: the numeric registration
-            // stays behind, but nothing ever spawns from it again.
-            detail = "template destroyed; its numeric spawnable registration stays unreferenced";
+            _context._stableRoot = null;
+            _context._stableId = null;
+            _context._stableSinceMs = 0;
+            detail = "template and owned officer collection removed";
             return OcOfficerWorldStatus.Ok;
         }
         catch (Exception exception)
@@ -121,13 +146,9 @@ internal sealed class OcOfficerTemplateBuilder
         {
             if (template.Root == null || template.Network == null || template.Officer == null)
                 return false;
-            var spawnables = InstanceFinder.NetworkManager?.SpawnablePrefabs;
-            if (spawnables is null)
-                return false;
-            var serverOk = spawnables.GetObject(true, template.PrefabId) == template.Network;
-            var clientOk = spawnables.GetObject(false, template.PrefabId) == template.Network;
-            status = new OcOfficerTemplateStatus(Present: true, Registered: serverOk && clientOk, template.PrefabId, template.TemplateId);
-            return serverOk && clientOk;
+            var registered = LocalRegistrationValid(template);
+            status = new OcOfficerTemplateStatus(Present: true, Registered: registered, template.PrefabId, template.TemplateId);
+            return registered;
         }
         catch
         {
@@ -139,6 +160,21 @@ internal sealed class OcOfficerTemplateBuilder
     {
         var template = _context._template;
         _context._template = null;
+        _context._prefabs.ForgetOfficer();
+        var manager = _context._templateManager;
+        var bucket = _context._templateBucket;
+        _context._templateManager = null;
+        _context._templateBucket = null;
+        try
+        {
+            if (manager != null && bucket != null &&
+                manager.GetPrefabObjects<SinglePrefabObjects>(OcPrefabRegistry.OfficerCollectionId, false) == bucket)
+                manager.RemoveSpawnableCollection(OcPrefabRegistry.OfficerCollectionId);
+        }
+        catch (Exception exception)
+        {
+            _context._warn($"OC officer collection cleanup failed ({exception.GetType().Name}).");
+        }
         if (template is null)
             return;
         try
@@ -183,7 +219,7 @@ internal sealed class OcOfficerTemplateBuilder
 
     internal OcOfficerWorldStatus FaultTemplate(OfficerTemplate template, string detail, out string detailOut)
     {
-        _context._faultedSourceId = template.SourceId;
+        _context._sourceSelection.Fault(template.SourceId);
         detailOut = detail;
         return OcOfficerWorldStatus.TemplateFault;
     }
@@ -199,15 +235,13 @@ internal sealed class OcOfficerTemplateBuilder
         var hidden = 0;
         var unreadable = 0;
         var rootless = 0;
-        PoliceOfficer? fallbackSource = null;
-        string? fallbackId = null;
-        GameObject? fallbackRoot = null;
         var officers = PoliceOfficer.Officers;
         if (officers is null)
         {
             detail = "native Officers list is unavailable";
             return false;
         }
+        var candidates = new List<(string Id, PoliceOfficer Officer, GameObject Root)>();
         var templatePointer = TemplateOfficerPointer();
         for (var i = 0; i < officers.Count; i++)
         {
@@ -253,28 +287,20 @@ internal sealed class OcOfficerTemplateBuilder
                 rootless++;
                 continue;
             }
-            if (!string.IsNullOrEmpty(_context._faultedSourceId) && id == _context._faultedSourceId)
-            {
-                fallbackSource = candidate;
-                fallbackId = id;
-                fallbackRoot = candidateRoot;
-                continue;
-            }
-            source = candidate;
-            sourceId = id;
-            root = candidateRoot;
-            detail = $"source {id} ({scanned} scanned, {pooled} pooled, {hidden} avatar-inactive, {unreadable} unreadable, {rootless} rootless)";
-            return true;
+            candidates.Add((id, candidate, candidateRoot));
         }
-        if (fallbackSource is not null && fallbackRoot is not null && !string.IsNullOrEmpty(fallbackId))
+        // Duplicate eligible IDs are ambiguous; the shared policy skips them.
+        var selectedId = _context._sourceSelection.Select(candidates.Select(candidate => candidate.Id));
+        if (selectedId is not null)
         {
-            source = fallbackSource;
-            sourceId = fallbackId;
-            root = fallbackRoot;
-            detail = $"source {fallbackId} (only faulted source available; {scanned} scanned, {pooled} pooled, {hidden} avatar-inactive, {unreadable} unreadable, {rootless} rootless)";
+            var selected = candidates.Single(candidate => string.Equals(candidate.Id, selectedId, StringComparison.Ordinal));
+            source = selected.Officer;
+            sourceId = selected.Id;
+            root = selected.Root;
+            detail = $"source {sourceId} ({scanned} scanned, {pooled} pooled, {hidden} avatar-inactive, {unreadable} unreadable, {rootless} rootless)";
             return true;
         }
-        detail = $"no usable source ({scanned} scanned, {pooled} pooled, {hidden} avatar-inactive, {unreadable} unreadable, {rootless} rootless)";
+        detail = $"no usable unambiguous non-faulted source ({scanned} scanned, {pooled} pooled, {hidden} avatar-inactive, {unreadable} unreadable, {rootless} rootless)";
         return false;
     }
 
@@ -436,38 +462,33 @@ internal sealed class OcOfficerTemplateBuilder
             }
             foreach (var member in templateRoot.GetComponentsInChildren<NetworkObject>(true))
                 member.SceneId = 0;
-            var spawnables = InstanceFinder.NetworkManager?.SpawnablePrefabs;
-            if (spawnables is null)
+            var manager = InstanceFinder.NetworkManager;
+            if (manager == null)
             {
-                detail = "NetworkManager.SpawnablePrefabs unavailable";
+                detail = "NetworkManager unavailable";
                 return false;
             }
-            var collectionId = spawnables.CollectionId;
-            network.SpawnableCollectionId = collectionId;
-            spawnables.AddObject(network, true);
+            if (manager.GetPrefabObjects<SinglePrefabObjects>(OcPrefabRegistry.OfficerCollectionId, false) != null)
+                throw new InvalidOperationException("Officer collection already exists; refusing to replace it.");
+            var collectionId = OcPrefabRegistry.OfficerCollectionId;
+            _context._prefabs.RegisterOfficer(id =>
+            {
+                network.SpawnableCollectionId = id;
+                _context._templateManager = manager;
+                var bucket = manager.GetPrefabObjects<SinglePrefabObjects>(id, true);
+                _context._templateBucket = bucket;
+                return new Registration(bucket, network, templateRoot);
+            }, _context.IsHost, sourceId);
             var prefabId = network.PrefabId;
-            if (!PrefabResolves(spawnables, false, prefabId, network))
-            {
-                try { spawnables.AddObject(network, false); }
-                catch (Exception exception)
-                {
-                    detail = $"template client registration threw ({exception.GetType().Name})";
-                    return false;
-                }
-                prefabId = network.PrefabId;
-            }
-            if (!PrefabResolves(spawnables, true, prefabId, network) || !PrefabResolves(spawnables, false, prefabId, network))
-            {
-                detail = $"template PrefabId {prefabId} does not resolve on both peers";
-                return false;
-            }
             _context._template = new OfficerTemplate(templateRoot, officers[0], network, prefabId, collectionId, templateId, sourceId);
             _context._stableRoot = null;
             _context._stableId = null;
-            _context._faultedSourceId = null;
             templateRoot = null;
             status = new OcOfficerTemplateStatus(Present: true, Registered: true, prefabId, templateId);
             TryWriteTemplateId(_context._template.Officer, source, templateId, out detail);
+            var entry = _context._prefabs.Manifest.Entries.Single(e => e.CollectionId == collectionId);
+            try { OrganizedCrimeLog.Receipt($"OC officer family registered: source={sourceId} collection={collectionId} prefab={prefabId} name={entry.StableName} behaviours=[{string.Join(",", entry.BehaviourSignature)}] manifest={Convert.ToHexString(_context._prefabs.Manifest.Hash())}"); }
+            catch { }
             return true;
         }
         catch (Exception exception)
@@ -488,15 +509,62 @@ internal sealed class OcOfficerTemplateBuilder
         }
     }
 
-    private static bool PrefabResolves(Il2CppFishNet.Managing.Object.PrefabObjects spawnables, bool asServer, ushort prefabId, NetworkObject network)
+    private bool LocalRegistrationValid(OfficerTemplate template)
     {
         try
         {
-            return spawnables.GetObject(asServer, prefabId) == network;
+            var manager = _context._templateManager;
+            var bucket = _context._templateBucket;
+            return _context._prefabs.OfficerRegistered && manager != null && bucket != null &&
+                manager == InstanceFinder.NetworkManager &&
+                manager.GetPrefabObjects<SinglePrefabObjects>(OcPrefabRegistry.OfficerCollectionId, false) == bucket &&
+                template.Network.SpawnableCollectionId == OcPrefabRegistry.OfficerCollectionId &&
+                template.Network.PrefabId == 0 && bucket.GetObject(_context.IsHost, 0) == template.Network;
         }
         catch
         {
             return false;
+        }
+    }
+
+    private sealed class Registration : IOcPrefabRegistration
+    {
+        private readonly PrefabObjects _bucket;
+        private readonly NetworkObject _network;
+        private readonly GameObject _root;
+        internal Registration(PrefabObjects bucket, NetworkObject network, GameObject root)
+        {
+            _bucket = bucket;
+            _network = network;
+            _root = root;
+        }
+        public int Count => _bucket.GetObjectCount();
+        public ushort PrefabId => _network.PrefabId;
+        public ushort CollectionId => _network.SpawnableCollectionId;
+        public void Add() => _bucket.AddObject(_network, true);
+        public bool Resolves(bool asServer, ushort prefabId) => _bucket.GetObject(asServer, prefabId) == _network;
+
+        public IReadOnlyList<string> ReadBehaviourSignature()
+        {
+            // The indexed array is FishNet's wire order and includes child behaviours.
+            // Check the whole hierarchy, not just GetComponents on the officer root.
+            var networks = _root.GetComponentsInChildren<NetworkObject>(true);
+            if (networks.Length != 1 || networks[0] != _network)
+                throw new InvalidOperationException("Officer template has an unexpected nested network layout.");
+            var ordered = _network.NetworkBehaviours;
+            var children = _root.GetComponentsInChildren<NetworkBehaviour>(true);
+            if (ordered is null || ordered.Length == 0 || ordered.Length != children.Length)
+                throw new InvalidOperationException("Officer network behaviour layout is incomplete.");
+            var seen = new HashSet<long>();
+            var names = new List<string>();
+            foreach (var behaviour in ordered)
+            {
+                if (behaviour == null || !seen.Add(behaviour.Pointer.ToInt64()) ||
+                    !children.Any(child => child != null && child.Pointer == behaviour.Pointer))
+                    throw new InvalidOperationException("Officer network behaviour is missing, duplicated or outside the template.");
+                names.Add(behaviour.GetIl2CppType().FullName);
+            }
+            return names;
         }
     }
 

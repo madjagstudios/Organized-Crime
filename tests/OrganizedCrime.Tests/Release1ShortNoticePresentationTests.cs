@@ -100,7 +100,7 @@ public sealed class Release1ShortNoticePresentationTests
         Assert.Contains($"Drop: {assignment.HandoffDropName}. All of it in one slot.", view.Body, StringComparison.Ordinal);
         Assert.DoesNotContain(assignment.HandoffDropDescription, view.Body, StringComparison.Ordinal);
         Assert.Contains($"Deadline: {deadlineText}", view.Body, StringComparison.Ordinal);
-        Assert.Contains("I pay 175 percent of what you leave, the moment it lands.", view.Body, StringComparison.Ordinal);
+        Assert.Contains("I pay 175 percent of what you leave. Save after delivery and check your quest for payment.", view.Body, StringComparison.Ordinal);
         Assert.Contains("It comes out of your own stock. I am not sending you any.", view.Body, StringComparison.Ordinal);
         Assert.EndsWith("Are you taking it?", view.Body, StringComparison.Ordinal);
         AssertPlayerCopy(view);
@@ -314,7 +314,7 @@ public sealed class Release1ShortNoticePresentationTests
         Assert.False(presenter.View.Visible);
     }
 
-    // ---- Step 1: every card stage carries the shared Active-shape invariants -----------------
+    // ---- The active stages share these card invariants -------------------------
 
     [Theory]
     [MemberData(nameof(ActiveShapedViews))]

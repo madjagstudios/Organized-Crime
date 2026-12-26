@@ -53,7 +53,7 @@ public sealed class Oc178CombatWeaponTests
         Assert.DoesNotContain(".Unequip(", strip);
         var template = Read("OcOfficerTemplateBuilder.cs");
         Assert.True(template.IndexOf("StripCopies(templateRoot", StringComparison.Ordinal) <
-            template.IndexOf("spawnables.AddObject", StringComparison.Ordinal));
+            template.IndexOf("_context._prefabs.RegisterOfficer", StringComparison.Ordinal));
         var spawn = Read("OcOfficerSpawner.cs");
         Assert.True(spawn.IndexOf("StripCopies(instance", StringComparison.Ordinal) <
             spawn.IndexOf("WakeTargets(instance", StringComparison.Ordinal));

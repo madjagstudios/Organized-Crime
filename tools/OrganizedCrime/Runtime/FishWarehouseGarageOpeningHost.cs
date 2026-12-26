@@ -18,6 +18,8 @@ public sealed record FishWarehouseGarageOpeningPreflightResult(
 /// </summary>
 public sealed class FishWarehouseGarageOpeningHost
 {
+    public static IReadOnlyList<Native.NativeContract> Contracts => Native.NativeWarehouseContracts.FishWarehouseGarageOpeningHost();
+
     private const float FloorSupportTolerance = 0.20f;
     private const float FloorRayStartAboveCeiling = 1f;
 
