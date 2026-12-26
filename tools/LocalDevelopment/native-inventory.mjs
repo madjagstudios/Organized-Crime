@@ -5,7 +5,7 @@ import { isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const production = 'tools/OrganizedCrime';
-const mapping = 'docs/worknotes/refactor/native-inventory.md';
+const mapping = 'tests/OrganizedCrime.Tests/Fixtures/native-inventory.md';
 const signals = [
   ['native type or namespace', /\b(?:Il2Cpp\w*|S1API|UnityEngine|FishNet)\b/],
   ['Harmony lookup or target', /\b(?:AccessTools|TypeByName|HarmonyPatch|HarmonyTargetMethod|HarmonyTargetMethods)\b/],

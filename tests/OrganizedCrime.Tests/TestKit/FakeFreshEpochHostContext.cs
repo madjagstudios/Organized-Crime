@@ -6,7 +6,6 @@ using OrganizedCrime.PhoneCallProof;
 
 namespace OrganizedCrime.Tests.TestKit;
 
-// OC-157: original behavior characterized before extraction. See worknote mapping.
 internal sealed class FakeFreshEpochHostContext : IRelease1StoryHostContext
 {
     public Release1StoryHostContextReadStatus TryRead(out Release1StoryHostContextSnapshot snapshot)

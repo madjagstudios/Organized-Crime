@@ -6,7 +6,6 @@ using OrganizedCrime.PhoneCallProof;
 
 namespace OrganizedCrime.Tests.TestKit;
 
-// OC-157: original behavior characterized before extraction. See worknote mapping.
 internal sealed class FakeCountingPhoneQueue : IRelease1PhoneCallQueue
 {
     public int Invocations { get; private set; }
