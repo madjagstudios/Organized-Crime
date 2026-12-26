@@ -47,7 +47,7 @@ public sealed class Release1LockdownGatePatchReachabilityTests
         }
         finally
         {
-            state.Release();
+            Release1LockdownGatePatch.ClearForLoad();
         }
 
         Assert.False(Release1LockdownGatePatch.LockdownActive);
@@ -228,35 +228,74 @@ public sealed class Release1LockdownGateStateTests
     }
 
     [Fact]
-    public void Release_clears_active_and_returns_whether_curfew_should_be_disabled()
+    public void Release_disables_curfew_once_then_clears_when_this_gate_enabled_it()
     {
         var state = new Release1LockdownGateState();
         state.Engage(true);
+        var disableCalls = 0;
 
-        var shouldDisableCurfew = state.Release();
+        Assert.True(state.TryRelease(() => { disableCalls++; return true; }));
 
-        Assert.True(shouldDisableCurfew);
+        Assert.Equal(1, disableCalls);
         Assert.False(state.LockdownActive);
         Assert.False(state.CurfewEnabledByGate);
     }
 
     [Fact]
-    public void Release_when_curfew_was_already_enabled_reports_no_disable_needed()
+    public void Release_leaves_curfew_alone_when_it_was_already_enabled()
     {
         var state = new Release1LockdownGateState();
         state.Engage(false);
 
-        Assert.False(state.Release());
+        Assert.True(state.TryRelease(() => throw new InvalidOperationException("must not disable")));
+
         Assert.False(state.LockdownActive);
     }
 
     [Fact]
-    public void Release_while_not_active_is_a_no_op_and_returns_false()
+    public void Release_while_not_active_is_a_no_op_and_returns_true()
     {
         var state = new Release1LockdownGateState();
 
-        Assert.False(state.Release());
+        Assert.True(state.TryRelease(() => throw new InvalidOperationException("must not disable")));
+
         Assert.False(state.LockdownActive);
+        Assert.False(state.CurfewEnabledByGate);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void A_release_that_fails_once_keeps_the_lockdown_so_the_retry_disables_curfew(bool throws)
+    {
+        var state = new Release1LockdownGateState();
+        state.Engage(true);
+
+        if (throws)
+            Assert.Throws<InvalidOperationException>(() => state.TryRelease(() => throw new InvalidOperationException()));
+        else
+            Assert.False(state.TryRelease(() => false));
+        Assert.True(state.LockdownActive);
+        Assert.True(state.CurfewEnabledByGate);
+
+        var disabled = false;
+        Assert.True(state.TryRelease(() => disabled = true));
+        Assert.True(disabled);
+        Assert.False(state.LockdownActive);
+    }
+
+    [Fact]
+    public void After_a_load_clears_it_the_next_save_can_engage_its_own_lockdown()
+    {
+        var state = new Release1LockdownGateState();
+        state.Engage(true);
+
+        state.Clear();
+        Assert.False(state.LockdownActive);
+        Assert.False(state.CurfewEnabledByGate);
+
+        state.Engage(false);
+        Assert.True(state.LockdownActive);
         Assert.False(state.CurfewEnabledByGate);
     }
 }

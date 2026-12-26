@@ -17,10 +17,10 @@ public interface ILockdownWorld
     Release1SmallCourtesyWorldMutationStatus TryEngageLockdown(out string reason);
 
     /// <summary>
-    /// The mirror of <see cref="TryEngageLockdown"/>. Clears the lockdown flag so the very next native
-    /// per minute recompute restores the vanilla schedule, and disables curfew on the save through the
-    /// game's own Disable path only when this gate itself enabled it. Idempotent on an already
-    /// released lockdown.
+    /// The mirror of <see cref="TryEngageLockdown"/>. Disables curfew on the save through the game's own
+    /// Disable path only when this gate itself enabled it, then clears the lockdown flag so the very
+    /// next native per minute recompute restores the vanilla schedule. If curfew can't be disabled, the
+    /// lockdown stays engaged so the caller can retry. Idempotent on an already released lockdown.
     /// </summary>
     Release1SmallCourtesyWorldMutationStatus TryReleaseLockdown(out string reason);
 }

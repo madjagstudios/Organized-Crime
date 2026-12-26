@@ -116,6 +116,7 @@ internal sealed class LifecycleTables
                 new LifecycleStep("pre-load/hq", () => root.Hq?.OnPreLoad()),
                 new LifecycleStep("pre-load/production", () => root.Production?.OnPreLoad()),
                 new LifecycleStep("pre-load/chief", () => root.Chief?.OnPreLoad()),
+                new LifecycleStep("pre-load/lockdown", engine.ClearLockdownForLoad),
                 new LifecycleStep("pre-load/story", () => Release1StoryLifecycleLogging.LogIfRejected("OnPreLoad", root.Story?.OnPreLoad())),
                 new LifecycleStep("pre-load/chapter3", () => Chapter3LifecycleLogging.LogIfRejected("OnPreLoad", root.Chapter3?.OnPreLoad())),
                 new LifecycleStep("pre-load/chapter3-projector", () => root.Chapter3Projector?.OnPreLoad()),

@@ -89,6 +89,7 @@ internal interface IOcEngineAdapters
     void BeginHqLoadCycle();
     void CompleteHqLoad();
     void ConfigureProtectionGate(Func<bool>? isCovered, Func<bool>? isHost, Func<int?>? today);
+    void ClearLockdownForLoad();
     void ResetLockdownGate();
     void ResetProtectionGate();
     void ResetHqStorageLoad();
