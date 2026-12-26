@@ -29,7 +29,7 @@ public sealed class Release1ProductionReachabilityTests
     // than invent a second, parallel result type, this adds one more member, NeedsOptionB, to the
     // same shared enum, so the constant is re-pinned once more here, same convention.
     private const string WrongAddressStagingHarnessAe43a07Sha256 =
-        "7785CC20083E076419F6B3142115F2ABCFA983D3D465624F5AB4A58EE529B5E2";
+        "C831FC79404575A3FFA476B2DC03D2BE66B33A856603B63299831D47228A8FE2";
 
     // Recorded by SHA-256 straight off tools/OrganizedCrime/Runtime/Qa/Release1ShortNoticeQuantityHarness.cs
     // at commit 739a88b (its last owning commit, "widen the slot decrement and prove it with a
