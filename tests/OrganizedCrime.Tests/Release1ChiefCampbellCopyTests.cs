@@ -30,7 +30,7 @@ public sealed class Release1ChiefCampbellCopyTests
     // The wording is written out here as literals, so a copy edit has to change both this test
     // and the text itself.
     [Fact]
-    public void Every_string_reads_exactly_as_written_here()
+    public void Demand_payment_and_lockdown_text_reads_exactly_as_written_here()
     {
         Assert.Equal("This is Chief Campbell of the Hyland Point police. Your file is on my desk. Prints, statements, an arrest record with your name on it. Twenty five thousand in cash and the file is gone.", Release1ChiefCampbellCopy.DemandText(1));
         Assert.Equal(Release1ChiefCampbellCopy.SecondDemandText, Release1ChiefCampbellCopy.DemandText(2));

@@ -102,8 +102,8 @@ internal sealed class OcOfficerTemplateBuilder
         try
         {
             // No host gate. The template is a local DontDestroyOnLoad object, and
-            // pre-load runs before the server is up, so a host gate here leaked
-            // the template across loads.
+            // pre-load runs before the server is up, so a host gate here would
+            // leak the template across loads.
             DestroyTemplateObject();
             _context._stableRoot = null;
             _context._stableId = null;

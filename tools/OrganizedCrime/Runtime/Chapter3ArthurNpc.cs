@@ -3,12 +3,10 @@ using S1API.Entities;
 namespace OrganizedCrime.Runtime;
 
 /// <summary>
-/// Arthur Selby. Uses S1API's parameterless <c>protected NPC()</c>
-/// constructor, the one for physical NPCs. Nell uses the deprecated
-/// four-argument constructor, which is for contacts with no body, and four
-/// missions depend on her contact identity, so hers isn't reused. Arthur is
-/// persistent: S1API writes custom NPCs to the save's <c>NPCs.json</c> with
-/// no opt-out, and he should survive a reload.
+/// Arthur Selby. Uses S1API's parameterless <c>protected NPC()</c> constructor, the one for
+/// physical NPCs. Nell uses the deprecated four-argument constructor, which is for contacts with no
+/// body. Arthur is persistent: S1API writes custom NPCs to the save's <c>NPCs.json</c> with no
+/// opt-out, and he should survive a reload.
 /// </summary>
 public sealed class Chapter3ArthurNpc : NPC
 {

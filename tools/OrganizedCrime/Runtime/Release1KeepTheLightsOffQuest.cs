@@ -6,14 +6,14 @@ using UnityEngine;
 namespace OrganizedCrime.Runtime;
 
 /// <summary>
-/// The Keep the Lights Off quest rendered through S1API. Structurally identical to <see
-/// cref="Release1ShortNoticeQuest"/>, except this quest's one entry never carries a marker, at any
-/// stage: nothing is ever selected at any dead drop or HQ closet for this mission, so <see
-/// cref="Release1DesiredEntry.Marker"/> is always null in every plan built for it, and <see
-/// cref="ApplyEntry"/> clears its POI through <see cref="QuestEntry.ClearPOI"/> while preserving the
-/// desired journal entry state. Located through <c>QuestManager.GetQuestByName</c>, which matches the
-/// quest's (get-only, abstract) <see cref="Title"/>; <see cref="DisplayTitle"/> doubles as both the
-/// player-facing title and the S1API lookup key for this quest.
+/// The Keep the Lights Off quest rendered through S1API. Structurally identical to
+/// <see cref="Release1ShortNoticeQuest"/>, except this quest's one entry never carries a marker, at
+/// any stage: nothing is ever selected at any dead drop or HQ closet for this mission, so
+/// <see cref="Release1DesiredEntry.Marker"/> is always null in every plan built for it, and
+/// <see cref="ApplyEntry"/> clears its POI through <see cref="QuestEntry.ClearPOI"/> while
+/// preserving the desired journal entry state. Located through <c>QuestManager.GetQuestByName</c>,
+/// which matches the quest's (get-only, abstract) <see cref="Title"/>; <see cref="DisplayTitle"/>
+/// doubles as both the player-facing title and the S1API lookup key for this quest.
 /// </summary>
 public sealed class Release1KeepTheLightsOffQuest : Quest
 {

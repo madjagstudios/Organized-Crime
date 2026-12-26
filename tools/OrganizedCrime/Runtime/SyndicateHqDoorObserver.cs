@@ -116,9 +116,10 @@ public sealed class SyndicateHqDoorObserver : ISyndicateHqDoorSource, IDisposabl
         UnityLife.IsAlive(_resolution?.InteractableObject);
 
     /// <summary>
-    /// Always scans, never answers from the cache. <see
-    /// cref="SyndicateHqRuntimeService.TryReturnForTeardown"/> calls it after a return has already
-    /// failed once, when the world may have changed and the teleport must not aim at an old door.
+    /// Always scans, never answers from the cache.
+    /// <see cref="SyndicateHqRuntimeService.TryReturnForTeardown"/> calls it after a return has
+    /// already failed once, when the world may have changed and the teleport must not aim at an old
+    /// door.
     /// </summary>
     public bool TryResolveFresh(out SyndicateHqDoorFingerprint fingerprint)
     {
@@ -199,10 +200,10 @@ public sealed class SyndicateHqDoorObserver : ISyndicateHqDoorSource, IDisposabl
     }
 
     /// <summary>
-    /// Forgets the cached door, so the next <see cref="TryResolveRetainedOrScan"/> scans the scene and
-    /// checks for duplicates. Call it once per real load (<see
-    /// cref="SyndicateHqRuntimeComposition.OnLoadComplete"/>), because a load can restore a second door
-    /// for the same identity. Saves keep the cache.
+    /// Forgets the cached door, so the next <see cref="TryResolveRetainedOrScan"/> scans the scene
+    /// and checks for duplicates. Call it once per real load
+    /// (<see cref="SyndicateHqRuntimeComposition.OnLoadComplete"/>), because a load can restore a
+    /// second door for the same identity. Saves keep the cache.
     /// </summary>
     public void EvictRetainedForLoad() => _retainedResolution = null;
 

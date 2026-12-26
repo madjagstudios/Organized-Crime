@@ -982,7 +982,7 @@ public sealed class Release1ChiefServiceTests
         finally { OrganizedCrimeLog.Warning = previous; }
     }
 
-    // The lockdown engage and lift path on the proven curfew seam.
+    // The lockdown engage and lift path.
 
     [Fact]
     public void The_lockdown_only_engages_once_its_own_announcement_receipt_exists()

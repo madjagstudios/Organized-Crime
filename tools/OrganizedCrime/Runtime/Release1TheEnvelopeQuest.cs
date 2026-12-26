@@ -6,11 +6,10 @@ using UnityEngine;
 namespace OrganizedCrime.Runtime;
 
 /// <summary>
-/// The Envelope quest rendered through S1API. Structurally identical to
-/// <see cref="Release1ShortNoticeQuest"/>: exactly one entry, created at construction: leave the
-/// whole cash amount in the closet at the Syndicate HQ. Located through <c>QuestManager.GetQuestByName</c>, which
-/// matches the quest's (get-only, abstract) <see cref="Title"/>; <see cref="DisplayTitle"/> doubles as
-/// both the player-facing title and the S1API lookup key for this quest.
+/// The Envelope quest rendered through S1API: one entry, created at construction, telling the
+/// player to leave the whole amount in one closet at the Syndicate HQ. Quests are found through
+/// <c>QuestManager.GetQuestByName</c>, which matches <see cref="Title"/>, so
+/// <see cref="DisplayTitle"/> is both the title the player sees and the lookup key.
 /// </summary>
 public sealed class Release1TheEnvelopeQuest : Quest
 {

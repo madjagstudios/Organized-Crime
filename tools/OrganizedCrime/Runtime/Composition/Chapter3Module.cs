@@ -1,5 +1,5 @@
 using OrganizedCrime.Runtime.Release1.World;
-// Sets up Chapter 3. Order matters: the service is built and made available to the QA keys before
+// Sets up Chapter 3. Order matters: the service is built and given to the QA console command before
 // Arthur. Deferred lambdas read the composition root when they run, not when they are created.
 // The log and warn parameters are the raw sinks; service delegates add the "[Organized Crime] " prefix.
 using OrganizedCrime.Model;

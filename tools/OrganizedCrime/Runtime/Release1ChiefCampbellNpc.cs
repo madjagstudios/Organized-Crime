@@ -29,10 +29,10 @@ public sealed class Release1ChiefCampbellNpc : NPC, IRelease1MessagingNpc
 #pragma warning restore CS0618
 
     /// <summary>
-    /// The vanilla NPC whose portrait the Chief borrows by default. If the id is ever wrong, <see
-    /// cref="TryApplyPortrait"/> logs it once and the Chief keeps the S1API icon.
+    /// The vanilla NPC whose portrait the Chief borrows by default. If the id is ever wrong,
+    /// <see cref="TryApplyPortrait"/> logs it once and the Chief keeps the S1API icon.
     /// </summary>
-    private const string DefaultPortraitNpcId = "officerdavis"; // Proposed, pending the Insert dump
+    private const string DefaultPortraitNpcId = "officerdavis";
 
     /// <summary>
     /// Borrows a vanilla NPC's portrait. When <see cref="Release1ChiefPortraitNpcIdPreference"/> names

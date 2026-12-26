@@ -110,8 +110,8 @@ public sealed class Release1TheEnvelopeMissionServiceTests
     }
 
     // The quote is fully determined by mode, attempt, and authorization correlation, so nothing in the
-    // world can make it drift between review and accept. QuoteChanged still exists and still fires,
-    // though, whenever the mission itself moves out from under a cached review without going through
+    // world can make it drift between review and accept. QuoteChanged can still fire
+    // whenever the mission itself moves out from under a cached review without going through
     // TryDismiss/TryDefer (which would short circuit accept earlier); this proves that path directly
     // by deferring the mission on the story straight through TryExecuteDurably, bypassing the service.
     [Fact]
@@ -572,10 +572,9 @@ public sealed class Release1TheEnvelopeMissionServiceTests
         Assert.Empty(harness.World.ClosetCashChangeCalls);
     }
 
-    // 21 slots of $500 encode to about 191 characters at small slot indices, under the 256 character
-    // limit on an effect ID. Five digit indices push the same 21 groups to 266, so this closet has
-    // 10,021 slots with the cash at 10000-10020. Slots hold $999 each: twenty leave $20 of the $20,000
-    // outstanding for a 21st, partial group.
+    // An encoded plan can't exceed 256 characters. With five digit slot indices, 21 groups come to
+    // 266, so the cash sits at slots 10000-10020. At $999 a slot, twenty leave $20 of the $20,000
+    // for a 21st.
     [Fact]
     public void A_plan_that_cannot_be_encoded_within_the_bound_holds()
     {

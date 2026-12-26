@@ -9,10 +9,11 @@ namespace OrganizedCrime.Tests;
 [Collection("OC-151 composition scope")]
 public sealed class Release1ProductionReachabilityTests
 {
-    // The owner QA harnesses are pinned by SHA-256, so an accidental edit to one fails here. Update the hash
-    // when a change is intended.
+    // Four of the owner QA harnesses are pinned by SHA-256, so an accidental edit to one fails
+    // here. The hash is of the text ReadLineEndingNormalizedBytes returns, not of the raw file.
+    // Update it when a change is intended.
     private const string WrongAddressStagingHarnessAe43a07Sha256 =
-        "C831FC79404575A3FFA476B2DC03D2BE66B33A856603B63299831D47228A8FE2";
+        "0E6AE7BD5EF48743674D6CCA711C513BFCD8080B39F6A57CE22CFFB537A6C3FD";
 
     private const string ShortNoticeQuantityHarness739a88bSha256 =
         "F4C86B448536DBB5AACAC7B83C58FF3343975E8DCDFACCD9FEA150AA721F6523";
@@ -245,10 +246,8 @@ public sealed class Release1ProductionReachabilityTests
     [Fact]
     public void Try_change_dead_drop_slot_cash_balance_has_no_production_call_site_outside_the_harness()
     {
-        // The Envelope takes its cash from the hold room closets through TryChangeHoldRoomSlotCashBalance
-        // (see
-        // Try_change_hold_room_slot_cash_balance_has_one_production_call_site_outside_the_harness_and_the_facade
-        // below), so nothing calls this member.
+        // The Envelope takes its cash from the hold room closets through
+        // TryChangeHoldRoomSlotCashBalance, tested below, so only the QA harness calls this member.
         var root = FindRepositoryRoot();
         var runtimeDir = Path.Combine(root, "tools", "OrganizedCrime", "Runtime");
         var sites = 0;

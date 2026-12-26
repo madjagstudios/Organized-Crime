@@ -5,8 +5,8 @@ internal static class OcPeerMatchPolicy
     internal static bool IsHqLocker(string? guid) =>
         Guid.TryParse(guid, out var id) && Model.SyndicateHqStorageContract.Definitions.Any(d => d.Guid == id);
 
-    // The game or another mod may already use these IDs, so the caller checks all four live maps
-    // before choosing one.
+    // Tries 16 fixed match IDs. The game or another mod may already use one, so the caller checks
+    // all four live maps first, and checks again for foreign members on later use.
     internal static int SelectUnused(Func<int, bool> used)
     {
         for (var i = 0; i < 16; i++)

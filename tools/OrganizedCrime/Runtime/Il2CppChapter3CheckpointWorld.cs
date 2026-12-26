@@ -771,11 +771,11 @@ public sealed class Il2CppChapter3CheckpointWorld : IChapter3CheckpointWorld, IO
     // nearest upward-facing, non-trigger hit below it that isn't part of the
     // checkpoint's own hierarchy. Cached once per session.
     //
-    // On 0.4.7f12 the live Docks root measured -1.90 m (-0.03 m on f9) while the
+    // On 0.4.7f12 the live Docks root measured -1.90 m (-0.03 m on 0.4.7f9) while the
     // copied geometry was unchanged (lowest child 0.68 m below the root on both
     // builds), so every barrier sank under the road. The native checkpoint's live
     // height isn't a stable reference; a reading outside +/-0.5 m falls back to the
-    // f9 measurement.
+    // 0.4.7f9 measurement.
     private const float KnownDocksRoadOffset = -0.03f;
     private const float MaxPlausibleRoadOffset = 0.5f;
     private float? _nativeRoadOffset;

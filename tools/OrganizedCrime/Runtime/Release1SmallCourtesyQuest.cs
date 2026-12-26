@@ -7,8 +7,8 @@ namespace OrganizedCrime.Runtime;
 
 /// <summary>
 /// The Small Courtesy quest rendered through S1API. Quests are found through
-/// <c>QuestManager.GetQuestByName</c>, which matches <see cref="Title"/>, so <see
-/// cref="DisplayTitle"/> is both the title the player sees and the lookup key.
+/// <c>QuestManager.GetQuestByName</c>, which matches <see cref="Title"/>, so
+/// <see cref="DisplayTitle"/> is both the title the player sees and the lookup key.
 /// </summary>
 public sealed class Release1SmallCourtesyQuest : Quest
 {

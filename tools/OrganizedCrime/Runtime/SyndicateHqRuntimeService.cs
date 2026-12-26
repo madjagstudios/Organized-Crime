@@ -104,10 +104,10 @@ public sealed class SyndicateHqRuntimeService : IDisposable
     public bool IsDisposed => _disposed;
 
     /// <summary>
-    /// Makes the next door resolve scan the scene, because a load can restore a second door. Called only
-    /// by <see cref="SyndicateHqRuntimeComposition.OnLoadComplete"/>. It isn't inside <see
-    /// cref="OnLoadComplete"/> because <see cref="OnSaveComplete"/> can fall through to that, and a save
-    /// should keep the cached door.
+    /// Makes the next door resolve scan the scene, because a load can restore a second door. Called
+    /// only by <see cref="SyndicateHqRuntimeComposition.OnLoadComplete"/>. It isn't inside
+    /// <see cref="OnLoadComplete"/> because <see cref="OnSaveComplete"/> can fall through to that,
+    /// and a save should keep the cached door.
     /// </summary>
     public void EvictRetainedDoorIdentityForLoad() => _doorObserver.EvictRetainedForLoad();
 
