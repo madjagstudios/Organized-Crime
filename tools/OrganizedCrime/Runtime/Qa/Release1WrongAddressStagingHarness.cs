@@ -19,8 +19,8 @@ public enum Release1StagingHarnessStatus
     Ambiguous,
     // OC-73: the lockdown gate could not safely take a host side action (specifically, enabling
     // curfew on a save where it was not yet unlocked by the story) because this session is not the
-    // authoritative host. This is not a fault: the read succeeded and nothing was left half changed,
-    // the host has to do it instead.
+    // authoritative host. This is not a fault: the read succeeded and nothing was left half changed.
+    // Option B is for the host to do it.
     NeedsOptionB
 }
 

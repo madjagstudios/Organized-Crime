@@ -13,7 +13,7 @@ namespace OrganizedCrime;
 
 // The mod's entry point. OnInitializeMelon publishes the root before Build, so if Build throws,
 // teardown can still dispose what was assigned. Update, GUI and teardown go through the root and
-// null-check it, because callbacks can arrive before setup finishes. The lifetime object survives
+// null-check it, because it is null before setup and after teardown. The lifetime object survives
 // teardown, so the timers and QA toggles carry over if the mod is initialized again.
 public sealed class OrganizedCrimeMod : MelonMod
 {

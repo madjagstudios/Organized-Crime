@@ -6,9 +6,10 @@ using Xunit;
 namespace OrganizedCrime.Tests;
 
 /// <summary>
-/// The multi slot closet consumption transaction, blocking on the first failure, and completion with no
-/// payout. Every money assertion below names the exact per slot pre and post balance. <c>A</c> is <see
-/// cref="Release1TheEnvelopeHarness.FakeWorld.AllClosetGuids"/>'s first closet GUID throughout.
+/// The multi slot closet consumption transaction, blocking on the first failure, and completion
+/// with no payout. Every money assertion below names the exact per slot pre and post balance.
+/// <c>A</c> is <see cref="Release1TheEnvelopeHarness.FakeWorld.AllClosetGuids"/>'s first closet
+/// GUID throughout.
 /// </summary>
 public sealed class Release1TheEnvelopeDepositTests
 {

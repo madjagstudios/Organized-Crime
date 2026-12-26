@@ -56,8 +56,7 @@ public sealed class Release1LockdownGatePatchReachabilityTests
     [Fact]
     public void Exactly_one_production_site_calls_into_the_lockdown_gate_patch_from_the_world_boundary()
     {
-        // The End key handler goes through the two world boundary members, as
-        // S1ApiRelease1SmallCourtesyWorld.TryEngageLockdown and TryReleaseLockdown do. It never calls
+        // The End key handler calls the world's TryEngageLockdown and TryReleaseLockdown, never
         // Release1LockdownGatePatch directly.
         var root = FindRepositoryRoot();
         var qaKeys = File.ReadAllText(Path.Combine(root, "tools", "OrganizedCrime", "Runtime", "Qa", "OwnerQaKeys.cs"));

@@ -91,10 +91,8 @@ public sealed record Release1FieldContactSnapshot(
 }
 
 /// <summary>
-/// The one place S1API entity, movement, combat, and law types are touched, the mirror of <see
-/// cref="ISyndicateHqStorageRuntime"/> for closets. Implemented by
-/// <c>S1ApiRelease1FieldContactRuntime</c>; when it is absent the world access layer answers
-/// Unavailable or Rejected, exactly as it does for a null hold room storage runtime.
+/// Reads and changes a field contact, as <see cref="ISyndicateHqStorageRuntime"/> does for closets.
+/// Nothing implements it at the moment, so the world access layer answers Unavailable or Rejected.
 /// </summary>
 public interface IRelease1FieldContactRuntime : IDisposable
 {

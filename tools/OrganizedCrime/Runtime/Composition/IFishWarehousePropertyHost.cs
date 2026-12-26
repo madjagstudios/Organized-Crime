@@ -1,6 +1,6 @@
 // The fish warehouse property host as the composition modules see it.
 // RuntimePropertyHost implements it. Tests never name that class, because it needs
-// the game's assemblies. IRuntimePropertyHost stays separate because three test fakes
+// the game's assemblies. IRuntimePropertyHost stays separate because several test fakes
 // implement it.
 using Il2CppScheduleOne.Persistence.Datas;
 using Il2CppScheduleOne.Property;

@@ -1,7 +1,8 @@
 namespace OrganizedCrime.Runtime.Native;
 
-// What the warehouse files expect of the game's types, written out by hand rather than read from the
-// game's metadata. The assignable checks cover members a file reaches through a base type.
+// What the warehouse files expect of the game's types, written as literals so that startup compares
+// them with the game instead of deriving them from it. The assignable checks cover
+// members a file reaches through a base type.
 public static class NativeWarehouseContracts
 {
     public static IReadOnlyList<NativeContract> FishWarehouseBuildSurfaceHost() => new NativeContract[]

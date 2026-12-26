@@ -94,7 +94,7 @@ public sealed class Release1NativePresentationBoundaryTests
     }
 
     [Fact]
-    public void Quest_is_located_by_title_since_the_installed_S1API_has_no_QuestName_attribute()
+    public void Quest_is_located_by_title_not_by_a_QuestName_attribute()
     {
         // The installed S1API build has a [QuestName] attribute, but quests are found through
         // QuestManager.GetQuestByName, which matches the quest's Title. The Title is therefore

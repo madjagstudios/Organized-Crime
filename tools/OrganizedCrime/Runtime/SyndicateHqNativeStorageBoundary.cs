@@ -228,10 +228,10 @@ public sealed class SyndicateHqNativeStorageBoundary : ISyndicateHqNativeStorage
     }
 
     /// <summary>
-    /// Forgets the cached closets, so the next <see cref="FindRestoredCloset"/> scans the scene and checks
-    /// each GUID for duplicates. Called once per real load by <see
-    /// cref="SyndicateHqNativeStorageRuntime.CompleteVanillaLoadBoundary"/>, because a load can restore a
-    /// second object for a GUID already in the cache. Saves keep the cache.
+    /// Forgets the cached closets, so the next <see cref="FindRestoredCloset"/> scans the scene and
+    /// checks each GUID for duplicates. Called once per real load by
+    /// <see cref="SyndicateHqNativeStorageRuntime.CompleteVanillaLoadBoundary"/>, because a load
+    /// can restore a second object for a GUID already in the cache. Saves keep the cache.
     /// </summary>
     public void EvictRetainedClosetsForLoad()
     {

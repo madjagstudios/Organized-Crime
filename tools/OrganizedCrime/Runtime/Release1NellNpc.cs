@@ -28,7 +28,7 @@ public sealed class Release1NellNpc : NPC, IRelease1MessagingNpc
     public static IReadOnlyList<Native.NativeContract> Contracts => Native.NativeStoryContracts.Release1NellNpc();
 
 #pragma warning disable CS0618 // S1API deprecates this constructor for physical NPCs. Its own message says it is
-// still the supported one for a contact with no body, like Nell.
+    // still the supported one for a contact with no body, like Nell.
     public Release1NellNpc() : base(Release1NativePresentationSupport.NellNpcId, "Nell", "Grey", null)
     {
         TryApplyPortrait();
@@ -37,8 +37,8 @@ public sealed class Release1NellNpc : NPC, IRelease1MessagingNpc
 
     /// <summary>
     /// The vanilla NPC whose portrait Nell borrows by default: Lily Turner. The
-    /// <c>OrganizedCrime.NellPortraitNpcId</c> preference overrides it. If the id is ever wrong, <see
-    /// cref="TryApplyPortrait"/> logs it once and Nell keeps the S1API icon.
+    /// <c>OrganizedCrime.NellPortraitNpcId</c> preference overrides it. If the id is ever wrong,
+    /// <see cref="TryApplyPortrait"/> logs it once and Nell keeps the S1API icon.
     /// </summary>
     private const string DefaultPortraitNpcId = "lily_turner";
 

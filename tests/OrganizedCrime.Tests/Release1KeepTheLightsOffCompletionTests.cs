@@ -7,9 +7,9 @@ namespace OrganizedCrime.Tests;
 /// <summary>
 /// Completion once the shutdown window has fully elapsed. Nell's offer pays nothing on its own
 /// terms, so completion is a single durable transition and nothing else: no cash mutation, no
-/// native effect, no reward math. Reuses the offer/accept/census harness from <see
-/// cref="Release1KeepTheLightsOffMissionServiceTests"/> and <see
-/// cref="Release1KeepTheLightsOffCensusTests"/> so every stage transition and every
+/// native effect, no reward math. Reuses the offer/accept/census harness from
+/// <see cref="Release1KeepTheLightsOffMissionServiceTests"/> and
+/// <see cref="Release1KeepTheLightsOffCensusTests"/> so every stage transition and every
 /// mission-key/attempt wiring stays identical to the rest of the suite.
 /// </summary>
 public sealed class Release1KeepTheLightsOffCompletionTests
