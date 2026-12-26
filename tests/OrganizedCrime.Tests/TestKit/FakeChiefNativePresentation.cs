@@ -6,7 +6,6 @@ using OrganizedCrime.PhoneCallProof;
 
 namespace OrganizedCrime.Tests.TestKit;
 
-// OC-157: original behavior characterized before extraction. See worknote mapping.
 /// <summary>
 /// A leaner native presentation fake than the projector's own (no quest support at all: quest
 /// methods throw, which doubles as a regression check that the Chief's projector never calls

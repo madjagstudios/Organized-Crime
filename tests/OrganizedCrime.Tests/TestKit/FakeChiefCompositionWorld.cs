@@ -6,7 +6,6 @@ using OrganizedCrime.PhoneCallProof;
 
 namespace OrganizedCrime.Tests.TestKit;
 
-// OC-157: original behavior characterized before extraction. See worknote mapping.
 /// <summary>Mirrors Release1ChiefWorldStub's own Chief-relevant subset exactly.</summary>
 internal sealed class FakeChiefCompositionWorld : Release1ChiefWorldStub
 {

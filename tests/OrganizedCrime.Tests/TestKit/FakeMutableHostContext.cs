@@ -6,7 +6,6 @@ using OrganizedCrime.PhoneCallProof;
 
 namespace OrganizedCrime.Tests.TestKit;
 
-// OC-157: original behavior characterized before extraction. See worknote mapping.
 internal sealed class FakeMutableHostContext : IRelease1StoryHostContext
 {
     public Release1StoryHostContextReadStatus Status { get; set; } = Release1StoryHostContextReadStatus.Ready;

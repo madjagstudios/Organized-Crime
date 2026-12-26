@@ -9,8 +9,7 @@ namespace OrganizedCrime.Runtime;
 /// <summary>
 /// OC-73 lockdown gate. Owner QA harness, gate key End, OwnerQaKeys only. Forces the native curfew
 /// manager to hold curfew active at any hour, so police treat the player as a curfew violator around
-/// the clock, the same genuine arrest on sight path a real curfew violation uses (see
-/// docs/research/2026-09-05-curfew-seam-notes.md). Built against
+/// the clock, the same genuine arrest on sight path a real curfew violation uses. Built against
 /// <see cref="Il2CppScheduleOne.Law.CurfewManager"/>, whose IsCurrentlyActive and IsHardCurfewActive
 /// setters are in fact public C# wrappers (the Protected text in the IL2CPP metadata pointer field
 /// names describes the original native accessor, not the generated wrapper), reached here through
@@ -19,8 +18,7 @@ namespace OrganizedCrime.Runtime;
 /// Assembly-CSharp.dll and which AccessTools.Method resolves either way, is the smallest verified
 /// seam, so the only mod side hook is a Harmony postfix on that method plus one AccessTools reach
 /// into the two setters. Every member this file touches on CurfewManager, TimeManager, and Player was
-/// verified by reflection against the referenced Il2Cpp assemblies, not assumed from the research
-/// note.
+/// verified by reflection against the referenced Il2Cpp assemblies.
 ///
 /// The Harmony patch is applied lazily: <see cref="TryEngage"/> is the only path that ever calls
 /// <see cref="EnsurePatched"/>, and Mod.cs reaches <see cref="TryEngage"/> from its End key handler

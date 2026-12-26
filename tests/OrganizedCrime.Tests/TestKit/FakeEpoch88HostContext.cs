@@ -6,7 +6,6 @@ using OrganizedCrime.PhoneCallProof;
 
 namespace OrganizedCrime.Tests.TestKit;
 
-// OC-157: original behavior characterized before extraction. See worknote mapping.
 internal sealed class FakeEpoch88HostContext : FakeReadyStoryHostContext
 {
     public FakeEpoch88HostContext() : base(Guid.Parse("88888888-8888-8888-8888-888888888888")) { }

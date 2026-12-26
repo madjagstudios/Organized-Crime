@@ -26,10 +26,10 @@ public sealed class NativeContractCatalogTests
     public void Oc156_every_mapped_source_is_in_catalog_with_no_extra_or_duplicate_consumer()
     {
         var root = new DirectoryInfo(AppContext.BaseDirectory);
-        while (root is not null && !File.Exists(Path.Combine(root.FullName, "docs/worknotes/refactor/native-inventory.md")))
+        while (root is not null && !File.Exists(Path.Combine(root.FullName, "tests/OrganizedCrime.Tests/Fixtures/native-inventory.md")))
             root = root.Parent;
         Assert.NotNull(root);
-        var mapped = File.ReadLines(Path.Combine(root!.FullName, "docs/worknotes/refactor/native-inventory.md"))
+        var mapped = File.ReadLines(Path.Combine(root!.FullName, "tests/OrganizedCrime.Tests/Fixtures/native-inventory.md"))
             .Where(line => line.StartsWith("| tools/OrganizedCrime/", StringComparison.Ordinal))
             .Select(line => line.Split('|').Select(s => s.Trim().Trim('`')).ToArray())
             .Where(cells => cells[4] == "declared").Select(cells => cells[1]).ToHashSet(StringComparer.Ordinal);

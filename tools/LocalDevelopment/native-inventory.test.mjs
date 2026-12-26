@@ -51,7 +51,7 @@ test('OC-156 comments do not turn pure consumers into native consumers or hide r
 
 test('OC-156 planted unmapped consumer outside repo fails the command', () => fixture(({ root, write }) => {
   write('tools/OrganizedCrime/Runtime/AnonymousHost.cs', 'using Il2CppScheduleOne.PlayerScripts; class AnonymousHost {}');
-  write('docs/worknotes/refactor/native-inventory.md', '| Consumer | Declaration | Member | Disposition |\n|---|---|---|---|\n');
+  write('tests/OrganizedCrime.Tests/Fixtures/native-inventory.md', '| Consumer | Declaration | Member | Disposition |\n|---|---|---|---|\n');
   const result = spawnSync(process.execPath, [script, '--root', root], { encoding: 'utf8' });
   assert.equal(result.status, 1);
   assert.match(result.stderr, /unmapped.*AnonymousHost/);
@@ -59,7 +59,7 @@ test('OC-156 planted unmapped consumer outside repo fails the command', () => fi
 
 test('OC-156 a mapping must name an existing declaration member', () => fixture(({ root, write }) => {
   write('tools/OrganizedCrime/Runtime/Host.cs', 'using S1API.Entities; class Host {}');
-  write('docs/worknotes/refactor/native-inventory.md',
+  write('tests/OrganizedCrime.Tests/Fixtures/native-inventory.md',
     '| Consumer | Declaration | Member | Disposition |\n|---|---|---|---|\n' +
     '| tools/OrganizedCrime/Runtime/Host.cs | tools/OrganizedCrime/Runtime/Declarations.cs | Contracts | declared |\n');
   assert.match(inventory(root).errors.join('\n'), /declaration file missing/);
@@ -73,7 +73,7 @@ test('OC-156 a mapping must name an existing declaration member', () => fixture(
 test('OC-156 pending entries and duplicate mappings fail acceptance', () => fixture(({ root, write }) => {
   write('tools/OrganizedCrime/Runtime/Host.cs', 'AccessTools.Method(t, "Run");');
   const row = '| tools/OrganizedCrime/Runtime/Host.cs | - | - | pending |\n';
-  write('docs/worknotes/refactor/native-inventory.md', row + row);
+  write('tests/OrganizedCrime.Tests/Fixtures/native-inventory.md', row + row);
   const errors = inventory(root).errors.join('\n');
   assert.match(errors, /duplicate mapping/);
   assert.match(errors, /pending/);
@@ -81,7 +81,7 @@ test('OC-156 pending entries and duplicate mappings fail acceptance', () => fixt
 
 test('OC-156 reviewed non-native matches need a reason, not a folder exclusion', () => fixture(({ root, write }) => {
   write('tools/OrganizedCrime/Runtime/PlainReflection.cs', 'type.GetProperty("OwnSetting");');
-  write('docs/worknotes/refactor/native-inventory.md',
+  write('tests/OrganizedCrime.Tests/Fixtures/native-inventory.md',
     '| tools/OrganizedCrime/Runtime/PlainReflection.cs | - | - | review: only reflects the mod-owned preference object |\n');
   assert.deepEqual(inventory(root).errors, []);
   write('tools/OrganizedCrime/Runtime/Native/NewHost.cs', 'using S1API.Entities;');
@@ -91,10 +91,10 @@ test('OC-156 reviewed non-native matches need a reason, not a folder exclusion',
 test('OC-156 exclusions must be explicit reasoned rows without declaration placeholders', () => fixture(({ root, write }) => {
   write('tools/OrganizedCrime/Runtime/Plain.cs', 'type.GetProperty("OwnSetting");');
   const row = reason => '| tools/OrganizedCrime/Runtime/Plain.cs | - | - | ' + reason + ' |\n';
-  write('docs/worknotes/refactor/native-inventory.md', row('review: '));
+  write('tests/OrganizedCrime.Tests/Fixtures/native-inventory.md', row('review: '));
   assert.match(inventory(root).errors.join('\n'), /pending or invalid/);
-  write('docs/worknotes/refactor/native-inventory.md', row('review: reflects only an OC-owned managed preference'));
+  write('tests/OrganizedCrime.Tests/Fixtures/native-inventory.md', row('review: reflects only an OC-owned managed preference'));
   assert.deepEqual(inventory(root).errors, []);
-  write('docs/worknotes/refactor/native-inventory.md', row('review: reflects only an OC-owned managed preference').replace('| - | - |', '| Fake.cs | Contracts |'));
+  write('tests/OrganizedCrime.Tests/Fixtures/native-inventory.md', row('review: reflects only an OC-owned managed preference').replace('| - | - |', '| Fake.cs | Contracts |'));
   assert.match(inventory(root).errors.join('\n'), /exclusion must/);
 }));

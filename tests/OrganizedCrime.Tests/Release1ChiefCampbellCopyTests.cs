@@ -61,11 +61,7 @@ public sealed class Release1ChiefCampbellCopyTests
     // One AssertPlayerCopy call per entry of a sixteen element array literal holding every player
     // facing string the class exposes: the three demand texts, the decline reply, a short cash line,
     // the paid, watch list, lockdown announcement, both lift lines and the payment blocked line, a
-    // pay label, the decline label, the fallback log line, and both name parts. OC-73 review fix,
-    // finding 3: the five status strings (AdoptedStatusText, DemandOpenStatusText, DeclinedStatusText,
-    // LockdownStatusText, SettledStatusText) were dropped along with the dead BuildView/ViewModel that
-    // was their only production consumer; see docs/worknotes/OC-73.md for the choice between wiring
-    // them into ImguiFallback or deleting them.
+    // pay label, the decline label, the fallback log line, and both name parts.
     [Fact]
     public void Every_player_facing_string_passes_the_copy_bar()
     {

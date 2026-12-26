@@ -6,7 +6,6 @@ using OrganizedCrime.PhoneCallProof;
 
 namespace OrganizedCrime.Tests.TestKit;
 
-// OC-157: original behavior characterized before extraction. See worknote mapping.
 internal sealed class FakeArthurPhone : IChapter3ArthurPhone
 {
     public sealed record Call(Chapter3ArthurVisitKind Kind, IReadOnlyList<string> Stages, int ChapterDay);

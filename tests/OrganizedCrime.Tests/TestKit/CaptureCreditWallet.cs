@@ -6,7 +6,6 @@ using OrganizedCrime.PhoneCallProof;
 
 namespace OrganizedCrime.Tests.TestKit;
 
-// OC-157: original behavior characterized before extraction. See worknote mapping.
 internal sealed class CaptureCreditWallet : IChapter3Wallet
 {
     private readonly IChapter3Wallet _inner; private readonly Action _capture;

@@ -20,8 +20,7 @@ public enum Release1StagingHarnessStatus
     // OC-73: the lockdown gate could not safely take a host side action (specifically, enabling
     // curfew on a save where it was not yet unlocked by the story) because this session is not the
     // authoritative host. This is not a fault: the read succeeded and nothing was left half changed,
-    // there is simply a second, owner driven path needed instead (see
-    // docs/worknotes/evidence/oc-73-lockdown-gate-owner-protocol.md).
+    // the host has to do it instead.
     NeedsOptionB
 }
 
