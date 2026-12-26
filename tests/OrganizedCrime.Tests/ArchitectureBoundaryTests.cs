@@ -31,9 +31,9 @@ public sealed class ArchitectureBoundaryTests
 
     // String literals are data, not references: Model compares native type NAMES
     // (FishWarehouseInteriorShellDefinition, SyndicateHqIdentity). Those name-string
-    // dependencies are covered by Task 11's native inventory, not by this boundary.
-    // Match strings before comments so comment markers inside a string cannot
-    // hide a real reference later on the line. Keep whitespace between tokens.
+    // dependencies are covered by the native inventory, not by this boundary. Match
+    // strings before comments so comment markers inside a string cannot hide a real
+    // reference later on the line. Keep whitespace between tokens.
     private static readonly Regex NonCode = new(
         @"@""(?:[^""]|"""")*""|""(?:[^""\\]|\\.)*""|//.*|/\*.*?\*/",
         RegexOptions.CultureInvariant);

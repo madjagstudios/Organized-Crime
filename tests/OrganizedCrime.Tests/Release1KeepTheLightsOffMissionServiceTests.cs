@@ -509,9 +509,9 @@ internal static class Release1KeepTheLightsOffHarness
         return harness;
     }
 
-    // Task 4 production-world knobs, shared by every suite that drives the shutdown census so the
-    // whole test file speaks one vocabulary. SetQuietWorld and SetWorkingWorld cover the ordinary
-    // "is anyone working" read; SetRunningStation drives the fingerprint-comparison rows (a station
+    // Production-world knobs, shared by every suite that drives the shutdown census so the whole
+    // test file speaks one vocabulary. SetQuietWorld and SetWorkingWorld cover the ordinary "is
+    // anyone working" read; SetRunningStation drives the fingerprint-comparison rows (a station
     // already running, or one that starts a fresh operation) directly, since those need a named
     // operation identity SetWorkingWorld has no reason to expose.
     internal static void SetQuietWorld(Harness harness, int properties = 1, bool withEmployee = true) =>
@@ -782,8 +782,7 @@ internal static class Release1KeepTheLightsOffHarness
         public float CashBalance { get; set; } = 500f;
         public bool SubscribeCalled { get; private set; }
 
-        // Census-only knobs (Task 4). Defaults reproduce this fake's original always-empty,
-        // always-unavailable behaviour exactly, so no test outside the census suite is affected.
+        // Census-only knobs. By default the world is empty and unavailable.
         public Dictionary<string, IReadOnlyList<Release1SmallCourtesySlotSnapshot>> DropSlots { get; } = new(StringComparer.Ordinal);
         public Release1HoldRoomSnapshot HoldRoom { get; set; } = Release1HoldRoomSnapshot.Unavailable();
         public bool ThrowOnMutation { get; set; }
@@ -847,8 +846,8 @@ internal static class Release1KeepTheLightsOffHarness
 
         // Keep the Lights Off never debits the wallet either; this fake is not Chief-specific.
 
-        // Task 5 completion knobs. Cash mutations are counted, and the balance a real native save
-        // would durably capture is snapshotted lazily on the first mutation since the last
+        // Completion knobs. Cash mutations are counted, and the balance a real native save would
+        // durably capture is snapshotted lazily on the first mutation since the last
         // MarkSaved()/RevertToLastSave(), mirroring Release1RoomWithNoNameHarness.FakeWorld exactly:
         // RevertToLastSave() undoes only what this session's own unsaved mutations did, the same way
         // quitting without saving discards them.

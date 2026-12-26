@@ -101,9 +101,9 @@ public sealed class Release1KeepTheLightsOffProductionGateHarnessTests
             line.Contains("progress 40", StringComparison.Ordinal) &&
             line.Contains("cookTime 100", StringComparison.Ordinal) &&
             line.Contains("remainingCookTime 60", StringComparison.Ordinal));
-        // A running drying rack's progress is permanently 0 by design (decision 4/Task 4's
-        // identity-only rule): it carries no cookTime/remainingCookTime pair at all, unlike the
-        // cauldron, since only the Cauldron has that raw counter.
+        // A running drying rack's progress is permanently 0 by design: it carries no
+        // cookTime/remainingCookTime pair at all, unlike the cauldron, since only the Cauldron
+        // has that raw counter.
         Assert.Contains(dump.Lines, line =>
             line.Contains("station rack-guid", StringComparison.Ordinal) &&
             line.Contains("kind DryingRack", StringComparison.Ordinal) &&

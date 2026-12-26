@@ -1,12 +1,11 @@
 namespace OrganizedCrime.Runtime.Native;
 
-// OC-156: literal CLR surface expectations from the consumer source survey.
-// Metadata is never used to construct expectations at startup.
+// What the warehouse files expect of the game's types, written out by hand rather than read from the
+// game's metadata. The assignable checks cover members a file reaches through a base type.
 public static class NativeWarehouseContracts
 {
     public static IReadOnlyList<NativeContract> FishWarehouseBuildSurfaceHost() => new NativeContract[]
     {
-        // Preserve the consumer receiver relationship for inherited native members.
         new NativeAssignableContract("FishWarehouseBuildSurfaceHost", typeof(global::UnityEngine.Collider), typeof(global::UnityEngine.BoxCollider), true),
         new NativeAssignableContract("FishWarehouseBuildSurfaceHost", typeof(global::UnityEngine.Component), typeof(global::Il2CppScheduleOne.Employees.EmployeeHome), true),
         new NativeAssignableContract("FishWarehouseBuildSurfaceHost", typeof(global::UnityEngine.Component), typeof(global::Il2CppScheduleOne.Property.Property), true),
@@ -164,7 +163,6 @@ public static class NativeWarehouseContracts
 
     public static IReadOnlyList<NativeContract> FishWarehouseEmployeeInfrastructureTarget() => new NativeContract[]
     {
-        // Preserve the consumer receiver relationship for inherited native members.
         new NativeAssignableContract("FishWarehouseEmployeeInfrastructureTarget", typeof(global::Il2CppInterop.Runtime.InteropTypes.Arrays.Il2CppArrayBase<global::UnityEngine.Transform>), typeof(global::Il2CppInterop.Runtime.InteropTypes.Arrays.Il2CppReferenceArray<global::UnityEngine.Transform>), true),
         new NativeAssignableContract("FishWarehouseEmployeeInfrastructureTarget", typeof(global::UnityEngine.Component), typeof(global::Il2CppScheduleOne.Property.Property), true),
         new NativeAssignableContract("FishWarehouseEmployeeInfrastructureTarget", typeof(global::UnityEngine.Object), typeof(global::UnityEngine.Transform), true),
@@ -196,7 +194,6 @@ public static class NativeWarehouseContracts
 
     public static IReadOnlyList<NativeContract> FishWarehouseFrontageClearanceHost() => new NativeContract[]
     {
-        // Preserve the consumer receiver relationship for inherited native members.
         new NativeAssignableContract("FishWarehouseFrontageClearanceHost", typeof(global::UnityEngine.Component), typeof(global::Il2CppScheduleOne.Property.Property), true),
         new NativeAssignableContract("FishWarehouseFrontageClearanceHost", typeof(global::UnityEngine.Component), typeof(global::UnityEngine.Transform), true),
         new NativeAssignableContract("FishWarehouseFrontageClearanceHost", typeof(global::UnityEngine.Object), typeof(global::UnityEngine.GameObject), true),
@@ -238,7 +235,6 @@ public static class NativeWarehouseContracts
 
     public static IReadOnlyList<NativeContract> FishWarehouseGarageCrossingHost() => new NativeContract[]
     {
-        // Preserve the consumer receiver relationship for inherited native members.
         new NativeAssignableContract("FishWarehouseGarageCrossingHost", typeof(global::Il2CppScheduleOne.NPCs.NPC), typeof(global::Il2CppScheduleOne.Employees.Employee), true),
         new NativeAssignableContract("FishWarehouseGarageCrossingHost", typeof(global::UnityEngine.Component), typeof(global::UnityEngine.AI.NavMeshAgent), true),
         new NativeAssignableContract("FishWarehouseGarageCrossingHost", typeof(global::UnityEngine.Object), typeof(global::UnityEngine.AI.NavMeshAgent), true),
@@ -281,7 +277,6 @@ public static class NativeWarehouseContracts
 
     public static IReadOnlyList<NativeContract> FishWarehouseGarageJambHost() => new NativeContract[]
     {
-        // Preserve the consumer receiver relationship for inherited native members.
         new NativeAssignableContract("FishWarehouseGarageJambHost", typeof(global::UnityEngine.Renderer), typeof(global::UnityEngine.MeshRenderer), true),
         new NativeConstructorContract("FishWarehouseGarageJambHost", typeof(global::UnityEngine.Color), new Type[] { typeof(float), typeof(float), typeof(float), typeof(float) }),
         new NativeConstructorContract("FishWarehouseGarageJambHost", typeof(global::UnityEngine.GameObject), new Type[] { typeof(string) }),
@@ -327,7 +322,6 @@ public static class NativeWarehouseContracts
 
     public static IReadOnlyList<NativeContract> FishWarehouseGarageOpeningHost() => new NativeContract[]
     {
-        // Preserve the consumer receiver relationship for inherited native members.
         new NativeAssignableContract("FishWarehouseGarageOpeningHost", typeof(global::UnityEngine.Component), typeof(global::UnityEngine.Renderer), true),
         new NativeAssignableContract("FishWarehouseGarageOpeningHost", typeof(global::UnityEngine.Component), typeof(global::UnityEngine.Transform), true),
         new NativeAssignableContract("FishWarehouseGarageOpeningHost", typeof(global::UnityEngine.Object), typeof(global::UnityEngine.Collider), true),
@@ -384,7 +378,6 @@ public static class NativeWarehouseContracts
 
     public static IReadOnlyList<NativeContract> FishWarehouseHudBannerTarget() => new NativeContract[]
     {
-        // Preserve the consumer receiver relationship for inherited native members.
         new NativeAssignableContract("FishWarehouseHudBannerTarget", typeof(global::Il2CppTMPro.TMP_Text), typeof(global::Il2CppTMPro.TextMeshProUGUI), true),
         new NativeAssignableContract("FishWarehouseHudBannerTarget", typeof(global::UnityEngine.Component), typeof(global::UnityEngine.RectTransform), true),
         new NativeMethodContract("FishWarehouseHudBannerTarget", typeof(global::Il2CppScheduleOne.UI.HUD), "HideTopScreenText", new Type[] {  }, typeof(void), false, false),
@@ -401,7 +394,6 @@ public static class NativeWarehouseContracts
 
     public static IReadOnlyList<NativeContract> FishWarehouseInteriorRoomHost() => new NativeContract[]
     {
-        // Preserve the consumer receiver relationship for inherited native members.
         new NativeAssignableContract("FishWarehouseInteriorRoomHost", typeof(global::UnityEngine.Component), typeof(global::UnityEngine.Renderer), true),
         new NativeAssignableContract("FishWarehouseInteriorRoomHost", typeof(global::UnityEngine.Component), typeof(global::UnityEngine.Transform), true),
         new NativeAssignableContract("FishWarehouseInteriorRoomHost", typeof(global::UnityEngine.Object), typeof(global::UnityEngine.Transform), true),
@@ -459,7 +451,6 @@ public static class NativeWarehouseContracts
 
     public static IReadOnlyList<NativeContract> FishWarehouseLightingHost() => new NativeContract[]
     {
-        // Preserve the consumer receiver relationship for inherited native members.
         new NativeAssignableContract("FishWarehouseLightingHost", typeof(global::UnityEngine.Behaviour), typeof(global::UnityEngine.Light), true),
         new NativeAssignableContract("FishWarehouseLightingHost", typeof(global::UnityEngine.Component), typeof(global::Il2CppScheduleOne.Misc.ToggleableLight), true),
         new NativeAssignableContract("FishWarehouseLightingHost", typeof(global::UnityEngine.Component), typeof(global::UnityEngine.Renderer), true),
@@ -517,7 +508,6 @@ public static class NativeWarehouseContracts
 
     public static IReadOnlyList<NativeContract> FishWarehouseLoadingDockHost() => new NativeContract[]
     {
-        // Preserve the consumer receiver relationship for inherited native members.
         new NativeAssignableContract("FishWarehouseLoadingDockHost", typeof(global::Il2CppInterop.Runtime.InteropTypes.Arrays.Il2CppArrayBase<global::Il2CppScheduleOne.Delivery.LoadingDock>), typeof(global::Il2CppInterop.Runtime.InteropTypes.Arrays.Il2CppReferenceArray<global::Il2CppScheduleOne.Delivery.LoadingDock>), true),
         new NativeAssignableContract("FishWarehouseLoadingDockHost", typeof(global::Il2CppInterop.Runtime.InteropTypes.Arrays.Il2CppArrayBase<global::UnityEngine.Collider>), typeof(global::Il2CppInterop.Runtime.InteropTypes.Arrays.Il2CppReferenceArray<global::UnityEngine.Collider>), true),
         new NativeAssignableContract("FishWarehouseLoadingDockHost", typeof(global::Il2CppInterop.Runtime.InteropTypes.Il2CppObjectBase), typeof(global::Il2CppScheduleOne.Delivery.LoadingDock), true),
@@ -631,7 +621,6 @@ public static class NativeWarehouseContracts
 
     public static IReadOnlyList<NativeContract> FishWarehouseNativeEmployeeReplayAdapter() => new NativeContract[]
     {
-        // Preserve the consumer receiver relationship for inherited native members.
         new NativeAssignableContract("FishWarehouseNativeEmployeeReplayAdapter", typeof(global::Il2CppScheduleOne.Employees.Employee), typeof(global::Il2CppScheduleOne.Employees.Botanist), true),
         new NativeAssignableContract("FishWarehouseNativeEmployeeReplayAdapter", typeof(global::Il2CppScheduleOne.Employees.Employee), typeof(global::Il2CppScheduleOne.Employees.Chemist), true),
         new NativeAssignableContract("FishWarehouseNativeEmployeeReplayAdapter", typeof(global::Il2CppScheduleOne.Employees.Employee), typeof(global::Il2CppScheduleOne.Employees.Cleaner), true),
@@ -726,7 +715,6 @@ public static class NativeWarehouseContracts
 
     public static IReadOnlyList<NativeContract> FishWarehouseNativeGridPlacementPatches() => new NativeContract[]
     {
-        // Preserve the consumer receiver relationship for inherited native members.
         new NativeAssignableContract("FishWarehouseNativeGridPlacementPatches", typeof(global::UnityEngine.Component), typeof(global::Il2CppScheduleOne.Tiles.FootprintTile), true),
         new NativeAssignableContract("FishWarehouseNativeGridPlacementPatches", typeof(global::UnityEngine.Component), typeof(global::Il2CppScheduleOne.Tiles.Grid), true),
         new NativeConstructorContract("FishWarehouseNativeGridPlacementPatches", typeof(global::HarmonyLib.HarmonyMethod), new Type[] { typeof(global::System.Reflection.MethodInfo) }),
@@ -750,7 +738,6 @@ public static class NativeWarehouseContracts
 
     public static IReadOnlyList<NativeContract> FishWarehouseNativeNavigationHost() => new NativeContract[]
     {
-        // Preserve the consumer receiver relationship for inherited native members.
         new NativeAssignableContract("FishWarehouseNativeNavigationHost", typeof(global::UnityEngine.Component), typeof(global::Il2CppScheduleOne.ObjectScripts.PackagingStation), true),
         new NativeConstructorContract("FishWarehouseNativeNavigationHost", typeof(global::UnityEngine.Bounds), new Type[] { typeof(global::UnityEngine.Vector3), typeof(global::UnityEngine.Vector3) }),
         new NativeConstructorContract("FishWarehouseNativeNavigationHost", typeof(global::UnityEngine.Vector3), new Type[] { typeof(float), typeof(float), typeof(float) }),
@@ -774,7 +761,6 @@ public static class NativeWarehouseContracts
 
     public static IReadOnlyList<NativeContract> FishWarehouseNativePropertyReplayAdapter() => new NativeContract[]
     {
-        // Preserve the consumer receiver relationship for inherited native members.
         new NativeAssignableContract("FishWarehouseNativePropertyReplayAdapter", typeof(global::Il2CppInterop.Runtime.InteropTypes.Arrays.Il2CppArrayBase<global::Il2CppScheduleOne.Persistence.Datas.DynamicSaveData>), typeof(global::Il2CppInterop.Runtime.InteropTypes.Arrays.Il2CppReferenceArray<global::Il2CppScheduleOne.Persistence.Datas.DynamicSaveData>), true),
         new NativeAssignableContract("FishWarehouseNativePropertyReplayAdapter", typeof(global::Il2CppScheduleOne.Persistence.Datas.SaveData), typeof(global::Il2CppScheduleOne.Persistence.Datas.DynamicSaveData), true),
         new NativeAssignableContract("FishWarehouseNativePropertyReplayAdapter", typeof(global::UnityEngine.Component), typeof(global::Il2CppScheduleOne.EntityFramework.BuildableItem), true),
@@ -808,7 +794,6 @@ public static class NativeWarehouseContracts
 
     public static IReadOnlyList<NativeContract> FishWarehousePlayerSpawnTarget() => new NativeContract[]
     {
-        // Preserve the consumer receiver relationship for inherited native members.
         new NativeAssignableContract("FishWarehousePlayerSpawnTarget", typeof(global::UnityEngine.Component), typeof(global::Il2CppScheduleOne.Property.Property), true),
         // Additional retained native pins from FishWarehousePlayerSpawnBoundaryTests.
         // LastVisitedProperty is exposed by S1API on both builds. The 0.4.8
@@ -840,7 +825,6 @@ public static class NativeWarehouseContracts
 
     public static IReadOnlyList<NativeContract> FishWarehousePropertyBoundsHost() => new NativeContract[]
     {
-        // Preserve the consumer receiver relationship for inherited native members.
         new NativeAssignableContract("FishWarehousePropertyBoundsHost", typeof(global::Il2CppInterop.Runtime.InteropTypes.Arrays.Il2CppArrayBase<global::UnityEngine.BoxCollider>), typeof(global::Il2CppInterop.Runtime.InteropTypes.Arrays.Il2CppReferenceArray<global::UnityEngine.BoxCollider>), true),
         new NativeAssignableContract("FishWarehousePropertyBoundsHost", typeof(global::UnityEngine.Collider), typeof(global::UnityEngine.BoxCollider), true),
         new NativeAssignableContract("FishWarehousePropertyBoundsHost", typeof(global::UnityEngine.Component), typeof(global::Il2CppScheduleOne.Property.Property), true),
@@ -881,7 +865,6 @@ public static class NativeWarehouseContracts
 
     public static IReadOnlyList<NativeContract> FishWarehousePropertyLoadCapturePatch() => new NativeContract[]
     {
-        // Preserve the consumer receiver relationship for inherited native members.
         new NativeAssignableContract("FishWarehousePropertyLoadCapturePatch", typeof(global::Il2CppScheduleOne.Persistence.Datas.SaveData), typeof(global::Il2CppScheduleOne.Persistence.Datas.DynamicSaveData), true),
         new NativeConstructorContract("FishWarehousePropertyLoadCapturePatch", typeof(global::HarmonyLib.HarmonyMethod), new Type[] { typeof(global::System.Reflection.MethodInfo) }),
         new NativeMethodContract("FishWarehousePropertyLoadCapturePatch", typeof(global::HarmonyLib.AccessTools), "Method", new Type[] { typeof(global::System.Type), typeof(string), typeof(global::System.Type[]), typeof(global::System.Type[]) }, typeof(global::System.Reflection.MethodInfo), true, false),
@@ -906,7 +889,6 @@ public static class NativeWarehouseContracts
         new NativeMethodContract("RuntimePropertyHost", typeof(global::UnityEngine.GameObject), "AddComponent", Type.EmptyTypes, typeof(global::Il2CppScheduleOne.Map.POI), false, false) { GenericArguments = new Type[] { typeof(global::Il2CppScheduleOne.Map.POI) } },
         new NativeMethodContract("RuntimePropertyHost", typeof(global::UnityEngine.GameObject), "AddComponent", Type.EmptyTypes, typeof(global::Il2CppTMPro.TextMeshPro), false, false) { GenericArguments = new Type[] { typeof(global::Il2CppTMPro.TextMeshPro) } },
         new NativeAssignableContract("RuntimePropertyHost", typeof(global::UnityEngine.Object), typeof(global::Il2CppFishNet.Managing.Object.PrefabObjects), true),
-        // Preserve the consumer receiver relationship for inherited native members.
         new NativeAssignableContract("RuntimePropertyHost", typeof(global::Il2CppFishNet.Object.NetworkBehaviour), typeof(global::Il2CppScheduleOne.Property.Property), true),
         new NativeAssignableContract("RuntimePropertyHost", typeof(global::Il2CppInterop.Runtime.InteropTypes.Arrays.Il2CppArrayBase<global::UnityEngine.Transform>), typeof(global::Il2CppInterop.Runtime.InteropTypes.Arrays.Il2CppReferenceArray<global::UnityEngine.Transform>), true),
         new NativeAssignableContract("RuntimePropertyHost", typeof(global::UnityEngine.Component), typeof(global::Il2CppScheduleOne.Employees.EmployeeHome), true),
@@ -1020,7 +1002,6 @@ public static class NativeWarehouseContracts
 
     public static IReadOnlyList<NativeContract> RuntimePropertyReadiness() => new NativeContract[]
     {
-        // Preserve the consumer receiver relationship for inherited native members.
         new NativeAssignableContract("RuntimePropertyReadiness", typeof(global::Il2CppFishNet.Object.NetworkBehaviour), typeof(global::Il2CppScheduleOne.Property.Property), true),
         new NativeAssignableContract("RuntimePropertyReadiness", typeof(global::UnityEngine.Component), typeof(global::Il2CppScheduleOne.Property.Property), true),
         new NativeAssignableContract("RuntimePropertyReadiness", typeof(global::UnityEngine.Object), typeof(global::UnityEngine.Transform), true),

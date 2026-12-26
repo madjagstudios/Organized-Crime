@@ -1,4 +1,4 @@
-# Keep line endings stable across platforms; one test pins Mod.cs by its exact bytes.
+# Keep line endings stable across platforms; some tests pin source files by hash.
 * text=auto eol=lf
 *.png binary
 *.dll binary

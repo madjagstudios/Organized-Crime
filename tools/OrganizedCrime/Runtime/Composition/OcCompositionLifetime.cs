@@ -1,8 +1,5 @@
-// OC-151: mod-instance lifetime state preserved across deinit/reinit. Base Mod.cs kept
-// the two 1 Hz timer accumulators and the three QA toggle bools as MelonMod instance
-// fields, so they survived OnDeinitializeMelon and a later OnInitializeMelon. The
-// composition root is discarded on teardown, so the shell owns one lifetime object and
-// passes it into each root; the fanout and QA keys read/write through it.
+// State that outlives the composition root: the two once-a-second timers and the QA toggles. The root
+// is discarded on teardown, so the mod keeps this object and hands it to each new root.
 namespace OrganizedCrime.Runtime.Composition;
 
 internal sealed class OcCompositionLifetime

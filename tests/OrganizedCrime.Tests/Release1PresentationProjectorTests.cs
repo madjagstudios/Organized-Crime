@@ -10,7 +10,7 @@ public sealed class Release1PresentationProjectorTests
 {
     private const string PlayerId = "76561190000000001";
 
-    // ---- Step 1: gate tests -------------------------------------------------------------
+    // ---- Gate tests ---------------------------------------------------------------------
 
     [Fact]
     public void Inactive_story_produces_zero_native_calls()
@@ -64,7 +64,7 @@ public sealed class Release1PresentationProjectorTests
         Assert.Empty(harness.Native.Events);
     }
 
-    // ---- Step 2: message tests -----------------------------------------------------------
+    // ---- Message tests -------------------------------------------------------------------
 
     [Fact]
     public void Desired_message_with_no_receipt_sends_once_and_records_a_receipt()
@@ -295,7 +295,7 @@ public sealed class Release1PresentationProjectorTests
         Assert.Contains(harness.Native.Events, e => e == $"SendMessage:{text}");
     }
 
-    // ---- Step 3: decision tests -----------------------------------------------------------
+    // ---- Decision tests -------------------------------------------------------------------
 
     [Fact]
     public void Desired_decision_absent_natively_is_set_once()
@@ -473,7 +473,7 @@ public sealed class Release1PresentationProjectorTests
         Assert.Equal("EnsureContact", harness.Native.Events[eventsBefore]);
     }
 
-    // ---- Step 4: quest tests ---------------------------------------------------------------
+    // ---- Quest tests -----------------------------------------------------------------------
 
     [Fact]
     public void Desired_quest_absent_is_applied()
@@ -532,8 +532,8 @@ public sealed class Release1PresentationProjectorTests
     [Fact]
     public void Quest_with_an_active_entry_and_no_native_quest_is_still_created()
     {
-        // Guards the new all-Complete skip against over-triggering: a desired quest carrying any
-        // non-Complete entry must still be created when native has none, exactly as before this fix.
+        // A desired quest carrying any non-Complete entry must still be created when native has
+        // none.
         var harness = new Harness();
         var story = WithSmallCourtesyState(AcceptedStory(), Release1MissionState.Active);
         harness.ActivateStory(story);
@@ -798,7 +798,7 @@ public sealed class Release1PresentationProjectorTests
         Assert.Contains(logs, message => message.Contains("reported a fault reading the decision", StringComparison.Ordinal));
     }
 
-    // ---- Step 5: Wrong Address quest tests (Task 5) -----------------------------------------
+    // ---- Wrong Address quest tests ----------------------------------------------------------
 
     [Fact]
     public void Wrong_address_quest_is_applied_once_and_not_reapplied_when_entry_states_match()
@@ -856,7 +856,7 @@ public sealed class Release1PresentationProjectorTests
         Assert.Equal("EnsureContact", harness.Native.Events[eventsBefore]);
     }
 
-    // ---- Step 5b: Room With No Name quest tests (Task 7) --------------------------------------
+    // ---- Room With No Name quest tests --------------------------------------------------------
 
     [Fact]
     public void Room_with_no_name_quest_is_applied_once_and_not_reapplied_when_entry_states_match()

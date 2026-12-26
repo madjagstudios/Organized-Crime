@@ -485,8 +485,8 @@ internal static class Release1RoomWithNoNameHarness
     }
 
     // Seeds a story whose Small Courtesy mission (and, when requested, Wrong Address too) is Satisfied
-    // through the same pure Release1StoryTransitions path Task 3's Satisfy helper uses, then loads it
-    // into a fresh runtime service backed by the given repository.
+    // through the same pure Release1StoryTransitions path the Satisfy helper uses, then loads it into
+    // a fresh runtime service backed by the given repository.
     private static Release1StoryRuntimeService SeededStory(FakeContext context, FakeRepository repository, bool satisfyWrongAddress)
     {
         var state = Release1StoryState.CreateAccepted(context.Snapshot.PlayerId, Release1LogicalCorrelation.Create(
@@ -638,9 +638,8 @@ internal static class Release1RoomWithNoNameHarness
         // Keyed by dead drop GUID so a read of one drop can never observe another drop's slots.
         public Dictionary<string, Dictionary<int, Release1SmallCourtesySlotSnapshot>> DropSlots { get; } = new(StringComparer.Ordinal);
 
-        // Keyed by the nine SyndicateHqStorageContract.Definitions GUIDs in "D" form. Task 4 never
-        // reads or mutates this; it exists so Task 5's hold check and Task 6's delivery can reuse this
-        // same harness without touching this file again.
+        // Keyed by the nine SyndicateHqStorageContract.Definitions GUIDs in "D" form. Used by the hold
+        // and delivery suites.
         public Dictionary<string, Dictionary<int, Release1SmallCourtesySlotSnapshot>> ClosetSlots { get; } = new(StringComparer.Ordinal);
 
         public List<string> MutationLog { get; } = new();
@@ -674,9 +673,8 @@ internal static class Release1RoomWithNoNameHarness
         // count, the same way ResetAllDropsToEmpty never touches QuantityChanges.
         public int ClosetMutations { get; private set; }
 
-        // Counts production-code closet subscriptions. No such method exists on
-        // IRoomMissionWorld yet, so this stays zero through Task 4; OC never subscribes to a
-        // closet at all, per the plan.
+        // Counts closet subscriptions made by production code. The mod never subscribes to a
+        // closet, so this stays zero.
         public int ClosetSubscriptions { get; private set; }
 
         // Simulates an unrelated, out-of-band cash change (not one of ours) that lands between the
@@ -882,7 +880,7 @@ internal static class Release1RoomWithNoNameHarness
         }
 
         // Resets every one of the nine HQ closets to twenty genuine empty slots. Test-fixture setup
-        // only; Task 4 production code never reads or writes a closet.
+        // only.
         public void ResetAllClosetsToEmpty()
         {
             foreach (var guid in AllClosetGuids)

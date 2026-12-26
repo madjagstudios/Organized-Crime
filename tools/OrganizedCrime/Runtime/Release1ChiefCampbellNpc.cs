@@ -29,22 +29,18 @@ public sealed class Release1ChiefCampbellNpc : NPC, IRelease1MessagingNpc
 #pragma warning restore CS0618
 
     /// <summary>
-    /// The vanilla NPC id the Chief's portrait borrows from by default. Proposed, not owner ratified:
-    /// an NPC id is game data, not a game or S1API member, so it is confirmed live through the existing
-    /// Insert registry dump, never by reflection. Spec open question 4 gates this exact string on that
-    /// dump before it ships as the default. If it is ever wrong, <see cref="TryApplyPortrait"/> fails
-    /// soft, the same way a bad preference does.
+    /// The vanilla NPC whose portrait the Chief borrows by default. If the id is ever wrong, <see
+    /// cref="TryApplyPortrait"/> logs it once and the Chief keeps the S1API icon.
     /// </summary>
     private const string DefaultPortraitNpcId = "officerdavis"; // Proposed, pending the Insert dump
 
     /// <summary>
-    /// Owner-configured portrait borrowing (OC-56 spec, section 5; OC-73 spec decision 2). When
-    /// <see cref="Release1ChiefPortraitNpcIdPreference"/> names a vanilla NPC id, this borrows that
-    /// NPC's current <see cref="NPC.Icon"/> sprite for the Chief's own icon and repaints the
-    /// conversation list through <see cref="NPC.RefreshMessagingIcons"/>. Every step is wrapped in one
-    /// try/catch: any failure (unknown id, no icon on that NPC, a future S1API change) is logged once
-    /// and the Chief silently keeps the S1API default icon. No art ships in this ticket; an empty
-    /// preference falls back to the fixed default instead of skipping the borrow.
+    /// Borrows a vanilla NPC's portrait. When <see cref="Release1ChiefPortraitNpcIdPreference"/> names
+    /// a vanilla NPC id, this borrows that NPC's current <see cref="NPC.Icon"/> sprite for the Chief's
+    /// own icon and repaints the conversation list through <see cref="NPC.RefreshMessagingIcons"/>.
+    /// Every step is wrapped in one try/catch: any failure (unknown id, no icon on that NPC, a future
+    /// S1API change) is logged once and the Chief silently keeps the S1API default icon. An empty
+    /// preference uses the fixed default.
     /// </summary>
     private void TryApplyPortrait()
     {

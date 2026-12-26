@@ -322,14 +322,9 @@ public sealed class Release1TheEnvelopeCompositionTests
         story.Dispose();
     }
 
-    // Seeds the repository with a story whose Small Courtesy, Wrong Address, Room With No Name,
-    // Short Notice, and Keep the Lights Off missions are all already Satisfied, through the same
-    // pure Release1StoryTransitions path Release1TheEnvelopeHarness's own private Satisfy helper
-    // uses (that helper is private to its file, so this composition test carries its own copy, the
-    // same way Release1ShortNoticeCompositionTests carries its own copy rather than reaching into
-    // another file's private helpers). Keep the Lights Off has no mission service on this branch (it
-    // lands on a separate branch), so it is satisfied the same generic way as every other prior
-    // mission here, never through a working service of its own.
+    // Seeds a story whose five earlier missions are already Satisfied, through the same pure
+    // Release1StoryTransitions path Release1TheEnvelopeHarness uses. That helper is private to its
+    // file, so this test has its own copy.
     private static void SeedKeepTheLightsOffSatisfied(
         Release1TheEnvelopeHarness.FakeContext context, global::OrganizedCrime.Tests.TestKit.FakeStoryRepository repository)
     {

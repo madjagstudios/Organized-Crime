@@ -6,12 +6,9 @@ using UnityEngine;
 namespace OrganizedCrime.Runtime;
 
 /// <summary>
-/// The Small Courtesy quest rendered through S1API. The installed S1API build does carry a naming
-/// attribute for quest classes (verified against the referenced assembly; see task-5-report.md),
-/// but this quest is still located through <c>QuestManager.GetQuestByName</c>, which matches the
-/// quest's (get-only, abstract) <see cref="Title"/>, because that lookup is the proven path;
-/// <see cref="DisplayTitle"/> doubles as both the player-facing title and the S1API lookup key
-/// for this quest.
+/// The Small Courtesy quest rendered through S1API. Quests are found through
+/// <c>QuestManager.GetQuestByName</c>, which matches <see cref="Title"/>, so <see
+/// cref="DisplayTitle"/> is both the title the player sees and the lookup key.
 /// </summary>
 public sealed class Release1SmallCourtesyQuest : Quest
 {

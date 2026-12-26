@@ -717,7 +717,7 @@ public sealed class Release1PresentationPlannerTests
         Assert.True(plan.Decision is null || !plan.Decision.Id.StartsWith("release1-rn-", StringComparison.Ordinal));
     }
 
-    // ---- Short Notice (Task 7) ----------------------------------------------------------------
+    // ---- Short Notice -------------------------------------------------------------------------
 
     [Fact]
     public void The_short_notice_offer_is_the_review_decision_prompt_and_is_never_also_a_message()
@@ -864,7 +864,7 @@ public sealed class Release1PresentationPlannerTests
         Assert.True(plan.Decision is null || !plan.Decision.Id.StartsWith("release1-sn-", StringComparison.Ordinal));
     }
 
-    // ---- Keep the Lights Off (Task 6) ----------------------------------------------------------
+    // ---- Keep the Lights Off -------------------------------------------------------------------
 
     [Fact]
     public void The_keep_the_lights_off_offer_is_the_review_decision_prompt_and_is_never_also_a_message()
@@ -1017,7 +1017,7 @@ public sealed class Release1PresentationPlannerTests
         Assert.True(plan.Decision is null || !plan.Decision.Id.StartsWith("release1-ktlo-", StringComparison.Ordinal));
     }
 
-    // ---- Task 5: the shutdown copy, and the assignment free Completed stage ------------------
+    // ---- The shutdown copy, and the assignment free Completed stage --------------------------
 
     [Fact]
     public void The_open_quest_entry_is_a_plain_string_with_no_format_placeholder()
@@ -1085,7 +1085,7 @@ public sealed class Release1PresentationPlannerTests
         Assert.All(satisfied.Entries, entry => Assert.Null(entry.Marker));
     }
 
-    // ---- The Envelope (Task 6) ----------------------------------------------------------------
+    // ---- The Envelope -------------------------------------------------------------------------
 
     [Fact]
     public void The_envelope_offer_is_the_review_decision_prompt_and_is_never_also_a_message()
@@ -1331,7 +1331,7 @@ public sealed class Release1PresentationPlannerTests
         Assert.True(plan.Decision is null || !plan.Decision.Id.StartsWith("release1-te-", StringComparison.Ordinal));
     }
 
-    // ---- OC-61 Task 5 Step 2: the closet copy table and the hq door marker --------------------
+    // ---- The closet copy table and the hq door marker -----------------------------------------
 
     [Fact]
     public void The_envelope_quest_has_exactly_one_entry_carrying_the_hq_door_marker_when_it_resolves()

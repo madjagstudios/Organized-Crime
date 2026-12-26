@@ -109,9 +109,8 @@ public sealed class Release1TheEnvelopeMissionServiceTests
         Assert.Equal(harness.Story.State.Revision, harness.Story.LastPersistedRevision);
     }
 
-    // Fold-in from the Task 2 review: the redesigned quote is fully determined by mode, attempt, and
-    // authorization correlation, so nothing in the world can make it drift between review and accept
-    // the way a shifting dead drop candidate once could. QuoteChanged still exists and still fires,
+    // The quote is fully determined by mode, attempt, and authorization correlation, so nothing in the
+    // world can make it drift between review and accept. QuoteChanged still exists and still fires,
     // though, whenever the mission itself moves out from under a cached review without going through
     // TryDismiss/TryDefer (which would short circuit accept earlier); this proves that path directly
     // by deferring the mission on the story straight through TryExecuteDurably, bypassing the service.
@@ -515,9 +514,9 @@ public sealed class Release1TheEnvelopeMissionServiceTests
 
         var status = harness.Service.ReconcileDeposit();
 
-        // Task 4 wires the real transaction, so a sufficient, unspread closet now actually consumes;
-        // what this test still proves is that the pass never misclassified the room as Spread on
-        // account of closet B's non-cash product. The consumption itself, per slot, is Release1TheEnvelopeDepositTests's scope.
+        // The closet has enough unspread cash, so it is consumed. What this test proves is that closet B's
+        // non-cash product doesn't make the room read as Spread. Release1TheEnvelopeDepositTests covers the
+        // consumption slot by slot.
         Assert.Equal(Release1TheEnvelopeDepositStatus.AwaitingAppliedSave, status);
         Assert.DoesNotContain(harness.Logs, line => line.Contains("more than one closet", StringComparison.Ordinal));
     }
@@ -532,8 +531,8 @@ public sealed class Release1TheEnvelopeMissionServiceTests
 
         var status = harness.Service.ReconcileDeposit();
 
-        // Task 4 wires the real transaction: slots 0-4 (5000 whole dollars) are the plan and are fully
-        // consumed; slot 5 is surplus, never in the plan, and stays untouched.
+        // Slots 0-4 (5000 whole dollars) are the plan and are fully consumed; slot 5 is surplus, never
+        // in the plan, and stays untouched.
         Assert.Equal(Release1TheEnvelopeDepositStatus.AwaitingAppliedSave, status);
         Assert.Equal(5, harness.World.ClosetCashChangeCalls.Count);
         for (var slotIndex = 0; slotIndex <= 4; slotIndex++)
@@ -553,8 +552,7 @@ public sealed class Release1TheEnvelopeMissionServiceTests
             Assert.Equal(0d, plan.Slots[slotIndex].PostBalance);
         }
 
-        // The prepared-effect identity Task 4 adds: the consumption's own encoded payload matches this
-        // independently built plan's serialization exactly.
+        // The consumption's encoded payload matches this independently built plan exactly.
         Assert.Equal(plan.Serialize(), harness.Consumption().AmountOrCargoIdentity);
         Assert.Equal(closetA, harness.Consumption().SourceIdentity);
     }
@@ -574,14 +572,10 @@ public sealed class Release1TheEnvelopeMissionServiceTests
         Assert.Empty(harness.World.ClosetCashChangeCalls);
     }
 
-    // The brief's own literal numbers (21 slots at $500 against $10,500) do not reach the 256 character
-    // identity bound at small slot indices: 21 groups of a 1-2 digit index, a 3 digit whole dollar pre
-    // balance, and a mostly 1 digit post balance land at 191 characters, the same shortfall Task 2's
-    // closet plan model test found for the identical digit shape. Reaching the bound against one of The
-    // Envelope's own fixed stage amounts (this uses Primary, $20,000) needs wider index digits, so this
-    // closet is given 10,021 slots and the 21 occupied ones sit at indices 10000-10020: the same
-    // 21-groups-needed arithmetic (20 slots of $999 leave $20 outstanding for a 21st, partial, group),
-    // but with five digit indices the encoding lands at 266 characters, past the 256 bound.
+    // 21 slots of $500 encode to about 191 characters at small slot indices, under the 256 character
+    // limit on an effect ID. Five digit indices push the same 21 groups to 266, so this closet has
+    // 10,021 slots with the cash at 10000-10020. Slots hold $999 each: twenty leave $20 of the $20,000
+    // outstanding for a 21st, partial group.
     [Fact]
     public void A_plan_that_cannot_be_encoded_within_the_bound_holds()
     {

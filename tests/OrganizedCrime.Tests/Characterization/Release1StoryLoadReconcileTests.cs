@@ -6,16 +6,12 @@ using Xunit;
 
 namespace OrganizedCrime.Tests;
 
-// OC-148 characterization (fix round, Major): the five non-Small-Courtesy
-// load reconciliations (Wrong Address, Room With No Name, Short Notice, Keep
-// The Lights Off, The Envelope). The first characterization round only
-// exercised Small Courtesy, which is the lenient one: a missing assignment
-// returns null there, while these five reject with EffectNotFound. Each
-// mission pins Accepted-with-assignment activation, Deferred reoffer, and the
-// missing-assignment rejection boundary; the order tests pin the fixed
-// reconcile sequence through short-circuit and intermediate persists. Passes
-// on the d850ff8 logic unchanged: the reconcile bodies and their call order
-// moved verbatim into AfterLoadForLifecycle.
+// Load reconciliation for the five missions after Small Courtesy. Small
+// Courtesy is lenient: a missing assignment returns null there, while these
+// five reject with EffectNotFound. Each mission covers activation with an
+// assignment, a deferred reoffer, and the missing assignment. The order tests
+// cover the fixed reconcile sequence through short-circuits and intermediate
+// saves.
 public sealed class Release1StoryLoadReconcileTests
 {
     private const string PlayerId = "76561190000000001";

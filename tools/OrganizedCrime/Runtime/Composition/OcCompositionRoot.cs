@@ -1,8 +1,7 @@
-// OC-151: the composition root. Owns every service the mod shell used to hold as
-// fields and builds them in construction order through the setup modules. The shell
-// publishes the root before Build runs, so a throw mid-build leaves the earlier fields
-// assigned, and teardown disposes exactly those. Lifecycle handlers and teardown
-// null-check every property, as before.
+// Owns every service in the mod and builds them in order through the setup modules.
+// The mod publishes the root before Build runs, so if Build throws, teardown can still
+// dispose whatever was assigned. Lifecycle handlers and teardown null-check every
+// property for the same reason.
 using OrganizedCrime.Model;
 using OrganizedCrime.Persistence;
 using OrganizedCrime.Runtime;

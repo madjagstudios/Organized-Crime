@@ -16,6 +16,14 @@ graph LR
   tools["tools"]
 ```
 
+**Entry points:**
+- tools/OrganizedCrime/Mod.cs: the mod MelonLoader starts
+- tools/OrganizedCrime/Runtime/Composition: builds and orders every service
+
+**Commands:**
+- build: `dotnet build tools/OrganizedCrime/OrganizedCrime.csproj -c Release`
+- test: `dotnet test tests/OrganizedCrime.Tests -c Release`
+
 ## docs
 
 Roots: docs

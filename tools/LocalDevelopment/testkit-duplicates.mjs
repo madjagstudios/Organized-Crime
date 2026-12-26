@@ -55,8 +55,8 @@ export function declarations(source, file) {
   return result;
 }
 
-// Exceptions pin the complete group and its shape. A new copy or changed declaration
-// cannot silently inherit an exception. Reasons and per-file bindings live in OC-157-steps.md.
+// Exceptions pin the complete group and its shape. A new copy or changed declaration cannot
+// silently inherit an exception. The reasons are in testkit-duplicate-exceptions.json.
 export const nestedExceptions = JSON.parse(fs.readFileSync(new URL('./testkit-duplicate-exceptions.json', import.meta.url), 'utf8'));
 const digest = shape => createHash('sha256').update(shape).digest('hex');
 function identity(type) {

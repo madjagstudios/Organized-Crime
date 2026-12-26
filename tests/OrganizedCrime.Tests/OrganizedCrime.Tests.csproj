@@ -9,10 +9,7 @@
     <Il2CppAssemblyPath>$(ScheduleOnePath)\MelonLoader\Il2CppAssemblies</Il2CppAssemblyPath>
     <MelonLoaderNet6Path>$(ScheduleOnePath)\MelonLoader\net6</MelonLoaderNet6Path>
 
-    <!-- OC-70: this test project always defines OC_OWNER_SPIKES, regardless of its own configuration,
-         so any remaining owner-spike code stays compiled and tested under "dotnet test ... -c Release"
-         even though the shipping mod's own -c Release build excludes it. OC-150 deleted the Release 1
-         Arthur field-contact spike and its tests (archived at tag archive/oc-owner-spikes-release1-arthur). -->
+    <!-- Always on here, so any experimental code is compiled and tested in Release too. -->
     <DefineConstants>$(DefineConstants);OC_OWNER_SPIKES</DefineConstants>
   </PropertyGroup>
 

@@ -177,8 +177,7 @@ public sealed class Release1RoomWithNoNameDeliveryTests
             // the drop's own slots. What RevertToLastSave() genuinely undoes is the mod's own
             // TryChangeSlotQuantity(-1) consumption, which *is* captured, so the package correctly
             // reappears in the same handoff-drop slot it was consumed from once the unsaved session
-            // ends without a save, the same way it would in the real game. Kept as the poke per Task
-            // 6 fix 3's fallback: the fake's snapshot semantics do not extend to a raw placement.
+            // ends without a save, the same way it would in the real game.
             first.World.PlaceExactPackage(first.Assignment, first.Assignment.HandoffDropGuid, slotIndex: 2, value: 1_000f);
             first.Service.ReconcileDelivery();
             Assert.Equal(cashBefore + 1_500f, first.World.CashBalance);

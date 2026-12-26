@@ -67,8 +67,8 @@ public sealed class OcOfficerRosterCompositionTests
         Assert.Equal(OcOfficerWorldStatus.NotHost, world.TryReadClonePosition(clone, out _));
         Assert.Equal(OcOfficerWorldStatus.NotHost, world.TryReadBehaviourState(clone, out _, out _));
         Assert.Equal(OcOfficerWorldStatus.NotHost, world.TryRemoveClone(clone, out _));
-        // Review fix: destroying the local template is ungated (pre-load runs before
-        // the server is up), and with no template it is a clean no-op.
+        // Destroying the local template is ungated (pre-load runs before the server
+        // is up), and with no template it is a clean no-op.
         Assert.Equal(OcOfficerWorldStatus.Ok, world.TryDestroyTemplate(out _));
         Assert.Equal(OcOfficerWorldStatus.NotHost, world.TryReadTemplateStatus(out _));
         Assert.Equal(OcOfficerWorldStatus.NotHost, world.TryReadNativeCounts(out _));

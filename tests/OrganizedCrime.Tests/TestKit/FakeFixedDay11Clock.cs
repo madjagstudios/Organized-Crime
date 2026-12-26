@@ -4,7 +4,6 @@ using OrganizedCrime.Runtime;
 
 namespace OrganizedCrime.Tests.TestKit;
 
-// OC-157: preserves the characterized clock variant; see OC-157-steps.md.
 #pragma warning disable CS0067 // These events intentionally never fire, as in the original copies.
 internal sealed class FakeFixedDay11Clock : IChapter3DayClock
 {

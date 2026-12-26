@@ -314,7 +314,7 @@ public sealed class Release1ShortNoticePresentationTests
         Assert.False(presenter.View.Visible);
     }
 
-    // ---- Step 1: every card stage carries the shared Active-shape invariants -----------------
+    // ---- Every card stage carries the shared Active-shape invariants -------------------------
 
     [Theory]
     [MemberData(nameof(ActiveShapedViews))]

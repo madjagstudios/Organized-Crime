@@ -96,10 +96,9 @@ public sealed class Release1NativePresentationBoundaryTests
     [Fact]
     public void Quest_is_located_by_title_since_the_installed_S1API_has_no_QuestName_attribute()
     {
-        // Verified against the referenced S1API assembly (see task-5-report.md): the installed
-        // build does have a [QuestName] attribute, but quests are still located through
-        // QuestManager.GetQuestByName, which matches the quest's Title, because that lookup is the
-        // proven path; the quest's Title doubles as its lookup key.
+        // The installed S1API build has a [QuestName] attribute, but quests are found through
+        // QuestManager.GetQuestByName, which matches the quest's Title. The Title is therefore
+        // also the lookup key.
         var quest = ReadNormalized(QuestPath);
         var boundary = ReadNormalized(BoundaryPath);
 
@@ -233,7 +232,7 @@ public sealed class Release1NativePresentationBoundaryTests
             boundary, StringComparison.Ordinal);
     }
 
-    // ---- Wrong Address quest routing (Task 5) -------------------------------------------------
+    // ---- Wrong Address quest routing ----------------------------------------------------------
 
     [Fact]
     public void Boundary_routes_quest_calls_by_key_to_two_different_quest_instances_and_rejects_unknown_keys()
@@ -318,7 +317,7 @@ public sealed class Release1NativePresentationBoundaryTests
             Release1WrongAddressQuestDisplayTitleLiteral(smallCourtesyQuest));
     }
 
-    // ---- Room With No Name quest routing and shape (Task 7) -----------------------------------
+    // ---- Room With No Name quest routing and shape --------------------------------------------
 
     [Fact]
     public void Room_with_no_name_quest_derives_from_quest_and_reports_its_display_title()
@@ -360,7 +359,7 @@ public sealed class Release1NativePresentationBoundaryTests
         Assert.Contains("TryResolveRoomWithNoNameQuest(out var native)) return Release1NativePresentationStatus.Faulted;", boundary, StringComparison.Ordinal);
     }
 
-    // ---- Short Notice quest routing and shape (Task 7) -----------------------------------------
+    // ---- Short Notice quest routing and shape --------------------------------------------------
 
     [Fact]
     public void Short_notice_quest_derives_from_quest_and_reports_its_display_title()
@@ -425,7 +424,7 @@ public sealed class Release1NativePresentationBoundaryTests
             Release1WrongAddressQuestDisplayTitleLiteral(roomWithNoNameQuest));
     }
 
-    // ---- Keep the Lights Off quest routing and shape (Task 6) ---------------------------------
+    // ---- Keep the Lights Off quest routing and shape ------------------------------------------
 
     [Fact]
     public void Keep_the_lights_off_quest_derives_from_quest_and_reports_its_display_title()
@@ -521,7 +520,7 @@ public sealed class Release1NativePresentationBoundaryTests
         Assert.Contains("_keepTheLightsOffQuest = null;", boundary, StringComparison.Ordinal);
     }
 
-    // ---- The Envelope quest routing and shape (Task 6) -----------------------------------------
+    // ---- The Envelope quest routing and shape --------------------------------------------------
 
     [Fact]
     public void The_envelope_quest_derives_from_quest_and_reports_its_display_title()

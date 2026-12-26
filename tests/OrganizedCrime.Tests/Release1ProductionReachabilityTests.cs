@@ -9,51 +9,20 @@ namespace OrganizedCrime.Tests;
 [Collection("OC-151 composition scope")]
 public sealed class Release1ProductionReachabilityTests
 {
-    // Recorded by SHA-256 straight off tools/OrganizedCrime/Runtime/Qa/Release1WrongAddressStagingHarness.cs
-    // at commit ae43a07 (the last commit to touch it, "make the staging dump report per-drop read
-    // status"). The OC-57 brief's own text names 99ec8ba, the harness's first commit, but the OC-52
-    // review packet already recorded and accepted that the file moved once more after that, to
-    // ae43a07, and has been untouched since; this guard follows that established, corrected baseline
-    // rather than reintroducing the superseded one.
-    //
-    // Re-recorded for the OC-65/OC-69 final review fix: this file also declares the shared
-    // Release1StagingHarnessStatus enum every owner QA harness returns through
-    // Release1StagingHarnessResult, and the OC-69 field contact harness's own Ambiguous-versus-
-    // Faulted mismatch (a world Ambiguous status silently printing as Faulted) can only be fixed by
-    // adding a member to that shared enum, so this constant is re-pinned once more here, the same
-    // re-pin-on-intentional-change convention every other byte-identity guard in this file uses.
-    //
-    // Re-recorded once more for OC-73: the lockdown gate harness needs to report a case that is not a
-    // fault but also is not a plain read status, specifically that a host side action (enabling
-    // curfew) could not safely be taken because this session is not the authoritative host. Rather
-    // than invent a second, parallel result type, this adds one more member, NeedsOptionB, to the
-    // same shared enum, so the constant is re-pinned once more here, same convention.
+    // The owner QA harnesses are pinned by SHA-256, so an accidental edit to one fails here. Update the hash
+    // when a change is intended.
     private const string WrongAddressStagingHarnessAe43a07Sha256 =
         "C831FC79404575A3FFA476B2DC03D2BE66B33A856603B63299831D47228A8FE2";
 
-    // Recorded by SHA-256 straight off tools/OrganizedCrime/Runtime/Qa/Release1ShortNoticeQuantityHarness.cs
-    // at commit 739a88b (its last owning commit, "widen the slot decrement and prove it with a
-    // quantity harness"). Task 7 never touches this file; this guard follows the same byte-identity
-    // pattern the Wrong Address staging harness guard above already establishes.
     private const string ShortNoticeQuantityHarness739a88bSha256 =
         "F4C86B448536DBB5AACAC7B83C58FF3343975E8DCDFACCD9FEA150AA721F6523";
 
-    // Recorded straight off the working tree at 66a60ae (the "draft the envelope spec" commit that
-    // opens this branch); OC-60's tasks never touch these owner QA harness files, so their content at
-    // 66a60ae and their content now must be byte-identical.
-    // Re-recorded for OC-146: the harness gains using OrganizedCrime.Model after its contract types moved to Model; no logic change.
     private const string RoomWithNoNameHoldRoomHarness66a60aeSha256 =
         "24536FE600903E7FA554C5DBDD3EAC4D021D0B3FD6211179187B660CE7B67AEF";
 
     private const string ShortNoticeQuantityHarness66a60aeSha256 =
         "F4C86B448536DBB5AACAC7B83C58FF3343975E8DCDFACCD9FEA150AA721F6523";
 
-    // Recorded by SHA-256 straight off tools/OrganizedCrime/Runtime/Qa/Release1TheEnvelopeCashGateHarness.cs
-    // at commit 4f95ad3 (the "draft the envelope closet deposit spec" commit that opens this branch,
-    // a docs-only commit that never touches this file). Task 1 keeps the OC-60 dead drop cash gate
-    // harness untouched while it adds the closet-level seam beside it, so this file's content at
-    // 4f95ad3 and its content now must be byte-identical, the same pattern the harness guards above
-    // already establish.
     private const string EnvelopeCashGateHarness4f95ad3Sha256 =
         "47427B2AFC8CB36F9B62641824A54CDD84CAA3B0CA0F848ED77F8096CFE9B63D";
 
@@ -276,12 +245,10 @@ public sealed class Release1ProductionReachabilityTests
     [Fact]
     public void Try_change_dead_drop_slot_cash_balance_has_no_production_call_site_outside_the_harness()
     {
-        // OC-61 Task 2 moves The Envelope's assignment to the Syndicate HQ hold room, so its shipped
-        // single-drop, single-slot consumption pipeline (the sole caller of this member) is deleted
-        // with the dead drop destination. Task 4 wires the closet based replacement against
-        // TryChangeHoldRoomSlotCashBalance instead (see
+        // The Envelope takes its cash from the hold room closets through TryChangeHoldRoomSlotCashBalance
+        // (see
         // Try_change_hold_room_slot_cash_balance_has_one_production_call_site_outside_the_harness_and_the_facade
-        // below), so this member's own call site count stays at zero for good.
+        // below), so nothing calls this member.
         var root = FindRepositoryRoot();
         var runtimeDir = Path.Combine(root, "tools", "OrganizedCrime", "Runtime");
         var sites = 0;
@@ -336,8 +303,7 @@ public sealed class Release1ProductionReachabilityTests
             if (name == "S1ApiRelease1SmallCourtesyWorld.cs") continue;
             sites += Count(File.ReadAllText(file), ".TryChangeHoldRoomSlotCashBalance(");
         }
-        // Task 4 wires the locked, multi-slot closet consumption transaction, so the seam now has
-        // exactly one mission-facing caller: Release1TheEnvelopeMissionService.cs's own ConsumeEnvelope.
+        // One mission-facing caller: ConsumeEnvelope in Release1TheEnvelopeMissionService.cs.
         Assert.Equal(1, sites);
 
         var envelopeText = File.ReadAllText(Path.Combine(runtimeDir, "Release1TheEnvelopeMissionService.cs"));
@@ -466,8 +432,8 @@ public sealed class Release1ProductionReachabilityTests
         }
 
         // The Envelope pays no cash reward: the player-wallet member is never called from its
-        // mission service at all, distinct from TryChangeDeadDropSlotCashBalance above. Task 4
-        // drops Keep the Lights Off's payout entirely, so it joins The Envelope at zero.
+        // mission service at all, distinct from TryChangeDeadDropSlotCashBalance above. Keep
+        // the Lights Off has no payout either.
         var envelopeText = File.ReadAllText(Path.Combine(runtimeDir, "Release1TheEnvelopeMissionService.cs"));
         Assert.Equal(0, Count(envelopeText, ".TryChangeCashBalance("));
 
@@ -630,8 +596,7 @@ public sealed class Release1ProductionReachabilityTests
         Assert.DoesNotContain("is not yet available; falling back", release1, StringComparison.Ordinal);
         Assert.DoesNotContain("is not yet available; falling back", chapter3, StringComparison.Ordinal);
 
-        // OC-151 Blocker 5: the production engine must read the real preferences, not only
-        // the fake seam.
+        // The production engine must read the real preferences, not only the fake seam.
         var melon = File.ReadAllText(Path.Combine(root, "tools", "OrganizedCrime", "Runtime", "Composition", "MelonEngineAdapters.cs"));
         Assert.Contains("Release1PresentationModePreference.Read()", melon, StringComparison.Ordinal);
         Assert.Contains("Release1QuestPersistencePolicyPreference.Read()", melon, StringComparison.Ordinal);
@@ -682,11 +647,9 @@ public sealed class Release1ProductionReachabilityTests
         Assert.DoesNotContain("MSGConversation", promptHost, StringComparison.Ordinal);
     }
 
-    // OC-73 Task 5. Reachability sweep: Release1ChiefService, Release1ChiefComposition,
-    // Release1ChiefTierObserver and LocalPressureTierTransitionFanOut are all live production types
-    // this task and Task 2 introduced; this pins that every one of them is actually reached from the
-    // mod shell, the same wiring guarantee Production_mod_wires_the_composition_through... already
-    // gives Release1ProductionComposition, so none of the four can quietly become dead code.
+    // Every one of Release1ChiefService, Release1ChiefComposition, Release1ChiefTierObserver and
+    // LocalPressureTierTransitionFanOut is reached from the mod shell, so none can become dead code
+    // unnoticed.
     [Fact]
     public void Production_mod_wires_the_chief_composition_through_load_update_and_reverse_teardown()
     {
@@ -764,7 +727,7 @@ public sealed class Release1ProductionReachabilityTests
         Assert.True(portraitReadIndex >= 0 && catchIndex > portraitReadIndex,
             "The portrait preference read and the icon borrow must both be inside TryApplyPortrait's try block.");
 
-        // The ctor now reads "Nell", not "Eleanor": the display-name decision (spec section 1.4).
+        // The constructor uses "Nell", her display name.
         Assert.Contains("base(Release1NativePresentationSupport.NellNpcId, \"Nell\", \"Grey\", null)", nellNpc, StringComparison.Ordinal);
         Assert.DoesNotContain("\"Eleanor\"", nellNpc, StringComparison.Ordinal);
     }
@@ -918,7 +881,7 @@ public sealed class Release1ProductionReachabilityTests
         Assert.Equal(0, Count(plan, "Release1WindowCopy"));
 
         // The engine has exactly three production callers: the two shims plus Keep the Lights Off's
-        // own direct call (Task 4 lifts it onto the shared engine without a shim of its own).
+        // own direct call.
         var callers = 0;
         var qaDir = Path.Combine(runtimeDir, "Qa");
         var scanned = Directory.EnumerateFiles(runtimeDir, "*.cs", SearchOption.TopDirectoryOnly)
@@ -1034,9 +997,9 @@ public sealed class Release1ProductionReachabilityTests
         var root = FindRepositoryRoot();
         var module = File.ReadAllText(Path.Combine(root, "tools", "OrganizedCrime", "Runtime", "Composition", "HqModule.cs"));
         Assert.Contains("new SyndicateHqNativeStorageBoundary { Timing = root.Timing }", module, StringComparison.Ordinal);
-        // Final review fix (carried over): pin the door observer's own object initializer by
-        // proximity to its own constructor call, so the other Timing assignments in the module
-        // cannot mask a deleted observer wiring.
+        // Pin the door observer's own object initializer by proximity to its own constructor
+        // call, so the other Timing assignments in the module cannot mask a deleted observer
+        // wiring.
         var observerIndex = module.IndexOf("new SyndicateHqDoorObserver(", StringComparison.Ordinal);
         Assert.True(observerIndex >= 0, "SyndicateHqDoorObserver construction was not found.");
         var observerTimingIndex = module.IndexOf("Timing = root.Timing", observerIndex, StringComparison.Ordinal);

@@ -3,9 +3,10 @@ using OrganizedCrime.Core.Multiplayer;
 namespace OrganizedCrime.Runtime.Multiplayer;
 
 /// <summary>
-/// Minimal Task 6 host state. Keys are live connection tokens, never log labels.
-/// Task 7 must serialize calls on the host thread, remove disconnected tokens
-/// before reuse, and reset on session end. Unknown/Pending tokens are not Ready.
+/// Which connections have been admitted, keyed by native connection token. Call
+/// it from the host thread. Remove a token on disconnect, before it can be
+/// reused, and reset when the session ends. A connection that is unknown or
+/// pending isn't ready.
 /// </summary>
 public sealed class OcPeerAdmissionHost
 {

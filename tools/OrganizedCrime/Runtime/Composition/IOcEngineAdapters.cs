@@ -1,9 +1,6 @@
-// OC-151: every engine-facing construction, preference read, patch registration and
-// lifecycle subscription the composition modules need, substitutable in tests. The
-// production implementation (MelonEngineAdapters, not linked into tests) news up the
-// real S1API/Il2Cpp adapters and calls the real patch Applies; the composition tests
-// substitute a recording fake. CompositionTrace is null in production (zero overhead)
-// and collects the exact setup/teardown step sequence in tests.
+// Everything the composition modules need from the engine: construction, preferences, patches and
+// lifecycle events. MelonEngineAdapters is the real one; the composition tests use a recording fake.
+// CompositionTrace is null in the game and records the setup and teardown order in tests.
 using OrganizedCrime.Model;
 using OrganizedCrime.Runtime.Multiplayer;
 using UnityEngine;

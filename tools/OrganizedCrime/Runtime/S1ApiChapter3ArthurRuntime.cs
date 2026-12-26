@@ -847,11 +847,10 @@ public sealed class S1ApiChapter3ArthurRuntime : IChapter3ArthurWorld, IChapter3
                 }
             }
             movement!.SetAgentEnabled(enabled);
-            // The movement's own switch was not enough: an owner run
-            // read the agent back on. The movement's agent may live on
-            // a child while another sits on the root, so every agent
-            // under his root goes the same way, and the count is
-            // reported for the log.
+            // The movement's own switch isn't enough: in the game, the
+            // agent came back on. The movement's agent may live on a child
+            // while another sits on the root, so every agent under his root
+            // goes the same way, and the count is reported for the log.
             var count = 0;
             try
             {

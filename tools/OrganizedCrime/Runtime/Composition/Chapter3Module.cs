@@ -1,13 +1,7 @@
 using OrganizedCrime.Runtime.Release1.World;
-// OC-151: the Chapter 3 setup module. Builds the day clock, the runtime service, the
-// Arthur adapters, the officer roster, the overnight line, the wallet, the
-// presentation projector, the HQ presence/exit links, the demand world, the visit
-// engine and the checkpoints, in construction order: the service is constructed
-// and QA-published before Arthur, and each collaborator is assigned via its setter
-// around the patch call in declaration order. Deferred lambdas read the
-// composition root at fire time, matching the Mod.cs field reads
-// they replace. The log/warn parameters are the raw sinks; service delegates prefix
-// "[Organized Crime] " like Mod.cs.
+// Sets up Chapter 3. Order matters: the service is built and made available to the QA keys before
+// Arthur. Deferred lambdas read the composition root when they run, not when they are created.
+// The log and warn parameters are the raw sinks; service delegates add the "[Organized Crime] " prefix.
 using OrganizedCrime.Model;
 using OrganizedCrime.Persistence;
 using OrganizedCrime.Runtime;

@@ -7,8 +7,8 @@ namespace OrganizedCrime.Tests;
 /// <summary>
 /// The observation table row by row: what ReconcileObservation reports and what it writes for
 /// every classification of the handoff drop, plus the shortfall and spread dedupe behavior that
-/// the progress fields exist to carry into Task 7's Nell messages. Nothing here mutates the world;
-/// every assertion is either a returned status or an in-memory progress row.
+/// the progress fields carry into Nell's messages. Nothing here mutates the world; every assertion
+/// is either a returned status or an in-memory progress row.
 /// </summary>
 public sealed class Release1ShortNoticeObservationTests
 {

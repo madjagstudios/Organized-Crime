@@ -38,8 +38,8 @@ internal static class OcPeerObserverHold
     {
         if (!FishNetHostGate.IsHostNow())
             throw new InvalidOperationException("Only the host may attach the OC peer hold.");
-        // Startup failure preserves single player. Task 7 refuses every remote
-        // while HoldAvailable is false; it must never admit via another path.
+        // If startup fails, single player still works and HoldAvailable stays
+        // false. No remote player may be admitted then.
         if (!HoldAvailable) return;
         try
         {
@@ -127,7 +127,7 @@ internal static class OcPeerObserverHold
 
     internal static void ResetOwned() { Owned.Clear(); LoggedFamilies.Clear(); LoggedDecisions.Clear(); }
 
-    // Task 7 supplies only the authenticated connection whose Admit action it consumes.
+    // Call only with an authenticated connection whose Admit action has been taken.
     internal static bool Ready(NetworkConnection connection)
     {
         if (!FishNetHostGate.IsHostNow()) return false;

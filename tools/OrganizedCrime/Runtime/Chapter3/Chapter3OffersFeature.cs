@@ -24,7 +24,7 @@ internal sealed class Chapter3OffersFeature
     /// pair plus the staged bricks, an EmergencySupply accept its named drop
     /// plus the 12-hour window: when the world has nothing to move, Nell
     /// refuses, the offer stays open, and the refusal marker carries her line.
-    /// Without a world the job stays unfrozen, as before.
+    /// Without a world the job stays unfrozen.
     /// </summary>
     internal Chapter3OfferResult AcceptOfferLocked(Chapter3JobOffer offer, int chapterDay)
     {

@@ -1,9 +1,13 @@
-# Code Map v2 annotations — the only hand-edited file (see repo standard).
+# Notes for the generated code map. Edit this file, not the map.
 meta:
-  entry_points: []   # how the app starts/is served, e.g. "web: npm run dev -w apps/web"
-  commands: {}       # real gates, e.g. gate: "npm run build && npx tsc --noEmit"
-  constraints: []    # repo-wide flags rendered atop INDEX.md
-  relationships: []  # optional area->area edges for the GUIDE diagram
+  entry_points:
+    - "tools/OrganizedCrime/Mod.cs: the mod MelonLoader starts"
+    - "tools/OrganizedCrime/Runtime/Composition: builds and orders every service"
+  commands:
+    build: "dotnet build tools/OrganizedCrime/OrganizedCrime.csproj -c Release"
+    test: "dotnet test tests/OrganizedCrime.Tests -c Release"
+  constraints: []
+  relationships: []
 areas:
   docs:
     - docs
@@ -11,4 +15,4 @@ areas:
     - tests
   tools:
     - tools
-paths: {}            # per-path: desc / flags [CANONICAL, NO-DUPLICATE, GOTCHA: ...] / narrative (GUIDE-only)
+paths: {}
